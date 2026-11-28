@@ -1,4 +1,4 @@
-# Traditional Preservation (Fish & Meat) — Build 42 prototype (v0.4.100)
+# Traditional Preservation (Fish & Meat) — Build 42 prototype (v0.4.103)
 
 **Status: experimental.** The stations build, open and hang fish and meat in the game, but a full year hasn't been played. Back up your save before enabling.
 
@@ -44,6 +44,9 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationFishMeat`, as a real 
 - **Fat from butchering**: pigs give Pork Fat, cattle Beef Suet, sheep Mutton Fat (on a Butchering Hook about 5-7, 8-10 and 2-4 for an average animal; 1 or 2 on the ground). Young animals and deer give none. See *Fat* below.
 
 ### The Salting Tub
+
+The tub is TP Core's station since Core 0.1.82 (it was this mod's); what is described here, fish and meat and the three
+cures, is this mod's, given to it. Nothing in play changed with the move.
 
 **Build** (Carpentry 2): 4 planks, 6 nails, 2 twine; hammer and saw kept. It holds 50 weight or 35 pieces, fish **or** meat: the first piece in decides. No crafting window: everything is on its right-click menu, and the **Salting Tub Info** window (from the menu) shows a band with its state, the place and its temperature, what is in it, the cure's bar and speed, and what a warm cure is taking; raw fish or meat dragged onto its cells goes in while it is packing, and its buttons start the cure, unpack, or take the cured pieces out. A tub with anything in it can't be picked up: put it where the cure should run before the first piece goes in.
 
@@ -279,7 +282,7 @@ Under Traditional Preservation (Fish & Meat): **Salt drying time** (12 days), **
 | System | Files | Notes |
 |---|---|---|
 | Stages, salt, the recipes' OnCreate | `shared/TraditionalPreservationFishMeat.lua` | Constants at the top; `F.STAGES` (what each stage keeps), `F.carry` (food, weight, name, icon onto the next stage), `F.saltFor`, `F.pressHours` / `F.meatPressHours`, `F.applySandbox`; requires the files below at its end |
-| The Salting Tub | `shared/TraditionalPreservationFishMeatTub.lua`, action `TPFMSaltingTub`, `client/...TubUI.lua` | The batch in the tub's movableData (`F.TUB_KEY` `tpfmTub`): stage Empty / Packing / Curing / Done, each piece a record (`F.tubPiece`: its food, weight, name, icon, modData, salt, timing weight; `F.tubItem` stands it in for `F.carry`); `F.tubItemRefusal` / `F.tubRefusal` (put in), `F.startRefusal`, `F.startTub` (`F.tubHours`, `F.markTub`), `F.updateTub` (`F.pressDone`, then `F.cureSpoiled` once done), `F.takeFromTub` / `F.curedFromTub`, `F.unpackTub` / `F.itemFromTub`. The menu and the Salting Tub window (TP Core's `InfoWindow`); tests in `tests/test_tub.lua` and `test_curing.lua` |
+| The Salting Tub (TP Core's station; this mod's fish and meat on it) | `shared/TraditionalPreservationFishMeatTub.lua`, `client/...TubUI.lua` (this mod's words); Core's `SaltingTub.lua`, `SaltingTubUI.lua`, `SaltingTubWorld.lua`, action `TPSaltingTub` | Registers Core's kinds `fish` and `meat` (`SaltingTub.kind`) with their start rows fish / corn / long (their rules: `LegNeedsLongCure`, `HotOnlyShortCure`), each piece a record (`F.tubPiece`: its food, weight, name, icon, modData, salt, timing weight; `F.keptItem` stands it in for `F.carry`), `F.tubItemRefusal`, `F.tubHours`, the clock on this mod's ledger (`F.markTub`, `F.pressDone`, `F.cureSpoiled` once done), `F.tubStatus`, `F.curedFromTub`, the packing looks (`F.tubMeat`, tiles `TUB_FILLED` and `TUB_MEAT`). The batch is Core's record (`SaltingTub.KEY` `tpSaltingTub`); the old `F.tub*` names pass on to Core's. Tests in `tests/test_tub.lua`, `test_curing.lua`, `test_world.lua`; Core's machinery in Core's `test_salting_tub.lua` |
 | Weather ledger and the steps | `shared/TraditionalPreservationFishMeatLedger.lua` | The rates by temperature, wind and damp; `F.TOTALS` (each family's ledger key by place: Open, Covered, Shed, Room, Aired, Basement), `F.ledgerPlace` (a stack's `modData.place`, TP Core's word, to its ledger place), `F.gain` / `F.mark` (what a total added since a stack's last look); `F.advance` (the weather totals), `F.getLedger`; `F.saltStep` / `F.coldStep` / `F.charqueStep`, the tub's `F.cureSpoiled` / `F.pressDone`; the popups' `F.stackStatus` / `F.charqueStatus` / `F.pressStatus` |
 | Names | `shared/TraditionalPreservationFishMeatNames.lua` | `F.stageName`, `F.rename`, `F.stackOutcome` |
 | Stocks | `shared/TraditionalPreservationFishMeatStock.lua` | Fish Head Stock, Bone Broth, Chicken Stock (`F.STOCK_BONES`, `F.STOCK_PARTS`), boiled bones and Smash Bone's OnCreate |

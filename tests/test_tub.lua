@@ -1,5 +1,6 @@
--- Checks the Salting Tub's right-click menu and its hand jobs (TPFMSaltingTub) with stand-ins for the engine: put in,
--- unpack, the start rows, take out. Run from the mod folder: luajit tests/test_tub.lua
+-- Checks this mod's batches in TP Core's Salting Tub, through the tub's right-click menu and its hand jobs
+-- (Core's SaltingTubUI and TPSaltingTub, this mod's words) with stand-ins for the engine: put in, unpack, the start rows,
+-- take out. Run from the mod folder: luajit tests/test_tub.lua
 local H = dofile((os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/tests/harness.lua")
 local check, near = H.check, H.near
 H.useModPaths()
@@ -108,15 +109,16 @@ ScriptManager = { instance = { getItem = function(_, fullType) return { getNorma
 
 require "TraditionalPreservationFishMeat"
 local F = TraditionalPreservationFishMeat
-require "TimedActions/TPFMSaltingTub"
+require "TimedActions/TPSaltingTub"
 dofile("42/media/lua/server/TraditionalPreservationFishMeatWorld.lua")
+require "TraditionalPreservationCore/SaltingTubWorld"
 dofile("42/media/lua/client/TraditionalPreservationFishMeatTubUI.lua")
 local handlers = H.handlers.OnFillWorldObjectContextMenu
 local onFillMenu = handlers[#handlers]
 
 local modData = {}
 local tubObject = {
-    getSprite = function() return { getName = function() return "traditionalpreservationfishmeat_01_0" end } end,
+    getSprite = function() return { getName = function() return "traditionalpreservationcore_01_16" end } end,
     getModData = function() return modData end,
     getSquare = function() return square end,
     isOutside = function() return false end,
@@ -239,7 +241,7 @@ check("not unsealed while it cures; a tub started before the press was recorded 
     F.unsealTubRefusal({ stage = "Curing", press = true }) == "Curing" and F.tubPressed({ stage = "Done" }))
 
 -- Salting Tub Info: the band (the worst first) and what a drag onto the cells puts in.
-local TubUI = TraditionalPreservationFishMeatTubUI
+local TubUI = require "TraditionalPreservationCore/SaltingTubUI"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local function bandOf(tubRecord, status)
     status.stage = F.tubStage(tubRecord)

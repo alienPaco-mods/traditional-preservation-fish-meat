@@ -1,4 +1,4 @@
--- Checks the tubs' and racks' sprites and the weather record with stand-ins for the engine. Run from the mod
+-- Checks the tubs' (on TP Core's Salting Tub) and racks' sprites and the weather record with stand-ins for the engine. Run from the mod
 -- folder: luajit tests/test_world.lua
 local H = dofile((os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/tests/harness.lua")
 local check, near, list = H.check, H.near, H.list
@@ -100,10 +100,13 @@ dofile("42/media/lua/shared/TraditionalPreservationFishMeatSmokehouse.lua")
 for _, name in ipairs({ "Cow", "Pig", "Sheep", "Deer", "AnimalParts" }) do package.loaded["Definitions/animal/" .. name .. "Definitions"] = true end
 dofile("42/media/lua/shared/TraditionalPreservationFishMeatBlood.lua")
 dofile("42/media/lua/server/TraditionalPreservationFishMeatWorld.lua")
+require "TraditionalPreservationCore/SaltingTubWorld"
 local T, W = TraditionalPreservationFishMeat, TraditionalPreservationFishMeatWorld
+-- The Salting Tub is TP Core's (0.1.82): its World tracks and draws it, with this mod's look for fish and meat.
+local TubWorld = TraditionalPreservationCoreSaltingTub
 local PRESSED, GUTTED = "TraditionalPreservationFishMeat.SaltPressedFish", "TraditionalPreservationFishMeat.GuttedFish"
 
-check("the map loader knows the tub, the frame and both beams", loaders.traditionalpreservationfishmeat_01_0
+check("the map loader knows the tub (Core's), the frame and both beams", loaders.traditionalpreservationcore_01_16
     and loaders.traditionalpreservationfishmeat_01_7 and loaders.traditionalpreservationfishmeat_02_0 and loaders.traditionalpreservationfishmeat_02_3)
 check("and nothing else", loaders.traditionalpreservationfishmeat_01_8 == nil)
 local shedTilesLoaded = true
@@ -220,13 +223,13 @@ notHere.lastLook = 90
 W.refresh(doorTile)
 check("another tile of the shed steps nothing: the shed steps once", notHere.lastLook == 90)
 
--- Tubs: the batch is the tub's own record (movableData), not a crafting station's
+-- Tubs (TP Core's): the batch is the tub's own record (movableData), not a crafting station's
 local function tubStation(x, pieces, stage)
-    local tub = station("traditionalpreservationfishmeat_01_" .. (x % 2), x, true, {}, {}, {})
+    local tub = station("traditionalpreservationcore_01_" .. (16 + x % 2), x, true, {}, {}, {})
     local record = T.tubOf(tub)
     for _, piece in ipairs(pieces) do T.putInTub(record, piece) end
     if stage then record.stage = stage end
-    W.refresh(tub)
+    TubWorld.refresh(tub)
     return tub, record
 end
 local function piece(kind, extra)
@@ -235,7 +238,7 @@ local function piece(kind, extra)
     return made
 end
 local weighted = tubStation(3, { piece("fish") }, "Done")
-check("a cured tub keeps its board and stone on until the last piece is out", table.concat(weighted.sprites, " ") == "traditionalpreservationfishmeat_01_5")
+check("a cured tub keeps its board and stone on until the last piece is out", table.concat(weighted.sprites, " ") == "traditionalpreservationcore_01_19")
 local empty = tubStation(5, {})
 check("an empty tub shows nothing", #empty.sprites == 0)
 -- An uncovered tub shows its top layer: fish, or the meat by its kind (tiles 870-875, the second sheet from 408).
@@ -246,20 +249,20 @@ for n, case in ipairs({ { {}, "beef", "traditionalpreservationfishmeat_02_462" }
     local salted = tubStation(10 + n * 2, { piece("meat", case[1]) })
     check("a tub of " .. case[2] .. " waiting shows it", table.concat(salted.sprites, " ") == case[3])
 end
-check("the kind of a fish is none", W.tubMeat({ pieces = { piece("fish") } }) == nil and W.tubMeat({}) == nil)
-check("mixed cuts show the last put in", W.tubMeat({ pieces = { piece("meat"), piece("meat", { pork = true }) } }) == "pork"
-    and W.tubMeat({ pieces = { piece("meat", { pork = true }), piece("meat") } }) == "meat")
-check("a leg shows wherever it is", W.tubMeat({ pieces = { piece("meat", { leg = true }), piece("meat"), piece("meat") } }) == "leg")
+check("the kind of a fish is none", T.tubMeat({ pieces = { piece("fish") } }) == nil and T.tubMeat({}) == nil)
+check("mixed cuts show the last put in", T.tubMeat({ pieces = { piece("meat"), piece("meat", { pork = true }) } }) == "pork"
+    and T.tubMeat({ pieces = { piece("meat", { pork = true }), piece("meat") } }) == "meat")
+check("a leg shows wherever it is", T.tubMeat({ pieces = { piece("meat", { leg = true }), piece("meat"), piece("meat") } }) == "leg")
 local curing, record = tubStation(20, { piece("fish") })
 T.startTub(record, "fish", T.getLedger())
 -- The cure's hours in the open air come off the ledger's total there; put back after, for the weather checks below.
 local ledger = T.getLedger()
 local before = ledger.tubCureOpen
 ledger.tubCureOpen = (before or 0) + record.pressHours
-W.refresh(curing)
+TubWorld.refresh(curing)
 ledger.tubCureOpen = before
 check("a look brings the cure up to now, where the tub stands", record.stage == "Done" and record.place == "Open"
-    and table.concat(curing.sprites, " ") == "traditionalpreservationfishmeat_01_4")
+    and table.concat(curing.sprites, " ") == "traditionalpreservationcore_01_18")
 check("other mods' objects aren't tracked", W.track(station("carpentry_02_122", 4, true, {}, {}, {})) == nil)
 
 -- The stale-station fix: once its chunk unloads the cell no longer returns its square, though the object keeps it.

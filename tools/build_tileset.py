@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Builds the Traditional Preservation (Fish & Meat) tileset (42/media/traditionalpreservationfishmeat.tiles and texturepacks/traditionalpreservationfishmeat.pack).
 
-Tiles 0 and 1 are the empty Salting Tub, 2 and 3 its filled overlay, 4 and 5 its weighted overlay (the filled
-overlays for meat, pork and a leg are at TUB_MEAT, after everything else, so no tile number moves). Tiles 6 and 7
+Tiles 2 and 3 are what shows in TP Core's Salting Tub packed with fish (the tub itself and its weighted overlay are
+Core's since 0.1.82; 0, 1, 4 and 5 are left empty), and the overlays for meat, pork and a leg are at TUB_MEAT, after
+everything else, so no tile number moves. Tiles 6 and 7
 are the Drying Frame. From tile 8 each rack's spots have their hanging tiles (SPOT_TILES a spot and face: four looks at
 three stages and a rotten one a kind), made from vanilla's fish and meat icons, which
 TraditionalPreservationFishMeatWorld.lua layers on top. In every pair the even tile is face S and the odd one face E.
@@ -25,6 +26,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(os.environ.get("TPCORE", Path(__file__).resolve().parents[2] / "TraditionalPreservationCore")) / "tools"))
 import pzart  # noqa: E402
+import salting_tub_tiles as salting_tub  # noqa: E402  TP Core's: the tub and its bed of salt
 from pzart import FOOT, TILE_W, TILE_H, light_at, project, shrink, tint  # noqa: E402
 
 GAME = Path.home() / ".local/share/Steam/steamapps/common/ProjectZomboid/projectzomboid"
@@ -45,7 +47,9 @@ SS = 4
 MOD_ICON_KEEP = 0.72
 ICON_SIZE = 32
 
-TUB, TUB_FILLED, TUB_WEIGHTED, FRAME = 0, 2, 4, 6
+# The Salting Tub is TP Core's (0.1.82: its tub and weighted overlay are Core's tiles 16-19); tiles 0, 1, 4 and 5 that
+# held them are left empty, so no tile number moves. What shows in a tub being packed with fish or meat stays here.
+TUB_FILLED, FRAME = 2, 6
 MEDIUM_BEAM, LARGE_BEAM = 408, 410
 # What hangs on a rack, a spot at a time (0.4.76): SPOT_TILES tiles a spot and face, numbered as spot_index. The frame's
 # from 8 (where its stack fish were), the Beam's from 412, the Gantry's after it; the rest of the old hanging numbers
@@ -80,44 +84,16 @@ STACK_FISH = ["Fish_Walleye", "Fish_Sauger", "Fish_PerchYellow"]
 STACK_SHADE = 0.55  # the underside of each layer
 STACK_BOTTOM_LIGHT = 0.8  # the lowest layer; the top one is 1
 
-# The tub: a wide coopered bucket of tilted staves with two iron hoops. Radii and heights in pixels.
-TUB_BASE_RX, TUB_RIM_RX, TUB_HEIGHT = 27.0, 33.0, 44.0
 SQUASH = 0.5
-STAVES = 8
-HOOPS = [(0.08, 3.2), (0.5, 2.6), (0.85, 2.6)]  # height as a fraction of the tub, half the band's width
-# Colours follow vanilla's rain barrels: deep reddish wood and dark seams.
-STAVE = (130, 84, 50)
-SEAM = (38, 22, 14)
-TUB_INSIDE = (110, 74, 46)
-TUB_INSIDE_STAVES = 7
-TUB_INSIDE_DEPTH = 22.0
-TUB_FLOOR_SIZE = 0.78
-TUB_FLOOR_LIGHT = 0.62
-TUB_INSIDE_SHADE = 0.62
-TUB_RIM_LIGHT = 1.1
-TUB_FOOT_SHADE = 0.55
 IRON = (70, 71, 75)
 IRON_LIT = (104, 105, 110)
-RUST = (84, 60, 44)
-RUST_CHANCE = 0.07  # of a patch starting at each step round a hoop
-SALT = (192, 188, 170)
-SALT_SHADE = (150, 144, 124)
 SALT_GRAIN = (222, 218, 204, 255)
 BURIED_FISH = (122, 130, 128)
 BURIED_FISH_BACK = (78, 86, 88)
 BURIED_FISH_SPOTS = [(-10.0, -4.0, 24.0, 0.3), (11.0, -3.0, 22.0, 2.8), (0.0, 7.0, 26.0, -0.12)]  # x, y, length, angle
-WOOD_WEATHER = 0.3
 SALT_WEATHER = 0.3
 STICK_WEATHER = 0.32
 FISH_WEATHER = 0.14
-BOARD = (98, 68, 44)
-BOARD_EDGE = (60, 42, 28)
-STONE_BLUR = 1.2  # in the oversized layer, so its edges sit into the art
-# Field stones side by side on the board, back to front: x and y in tiles, half width in pixels.
-# One overhangs the board's edge, and the big one on the right fills the board for an even press.
-STONES = [(-0.02, -0.14, 9.5), (-0.1, 0.09, 10.5), (0.19, 0.03, 13.5)]
-TURNED_STONES = [(-0.02, -0.14, 9.5), (-0.07, 0.11, 13.5), (0.24, 0.02, 10.0)]
-BOARD_RX, BOARD_DROP = 22.0, 2.0  # the tub's opening is 30 wide
 
 # The frame: two A-shaped ends joined by a top and a low rail, with the fish on twine.
 FRAME_HALF_LENGTH = 0.44
@@ -299,12 +275,10 @@ TILE_PROPS[PALLET] = [("BlocksPlacement", ""), ("CanScrap", ""), ("container", "
 for level in range(len(PALLET_LEVELS)):
     TILE_PROPS[PALLET_STACK + level] = []
 for face_index, face in enumerate(FACES):
-    TILE_PROPS[TUB + face_index] = station_props("Tub", "Salting", face, "100")
     TILE_PROPS[FRAME + face_index] = station_props("Frame", "Drying", face, "100")
     TILE_PROPS[MEDIUM_BEAM + face_index] = station_props("BeamMedium", "Drying", face, "100")
     TILE_PROPS[LARGE_BEAM + face_index] = station_props("BeamLarge", "Drying", face, "150")
     TILE_PROPS[TUB_FILLED + face_index] = [("Facing", face)]
-    TILE_PROPS[TUB_WEIGHTED + face_index] = [("Facing", face)]
     for meat_index in range(len(TUB_MEATS)):
         TILE_PROPS[TUB_MEAT + meat_index * len(FACES) + face_index] = [("Facing", face)]
     for first, slots in RACKS:
@@ -335,91 +309,11 @@ def weather(tile, seed, depth, streaks=False):
     return pzart.weather(tile, random.Random(seed * 31 + 7), depth, streaks)
 
 
-def tub_rim_y():
-    return FOOT[1] - TUB_HEIGHT
-
-
-def paint_hoop(draw, rng, level, half_height):
-    """A flat iron band round the front of the tub, level being its height as a fraction of the tub's."""
-    base_y, rim_y = FOOT[1], tub_rim_y()
-    rx = TUB_BASE_RX + (TUB_RIM_RX - TUB_BASE_RX) * level + 0.7
-    cy = base_y + (rim_y - base_y) * level
-    for first, second, colour, shade in pzart.hoop_bands(rng, RUST_CHANCE, IRON, RUST):
-        band = [ring_point(cy - half_height, rx, first), ring_point(cy - half_height, rx, second),
-                ring_point(cy + half_height, rx, second), ring_point(cy + half_height, rx, first)]
-        draw.polygon(scaled(band), fill=tint(colour, shade))
-        draw.line(scaled(band[:2]), fill=tint(IRON_LIT, shade), width=SS // 2 + 1)
-        draw.line(scaled(band[2:]), fill=tint(IRON, shade * 0.45), width=SS)
-
-
-def paint_tub_inside(rng):
-    """The far wall's staves running down to the floor, as vanilla's buckets show. The light comes from the
-    left, so it lands on the inside of the right-hand wall."""
-    layer = new_layer()
-    draw = ImageDraw.Draw(layer)
-    rim_y = tub_rim_y() + 0.6
-    floor_y = rim_y + TUB_INSIDE_DEPTH
-    rim_rx = TUB_RIM_RX - 3
-    floor_rx = rim_rx * TUB_FLOOR_SIZE
-    ellipse(draw, FOOT[0], rim_y, rim_rx, rim_rx * SQUASH, TUB_INSIDE + (255,))
-
-    edges = pzart.stave_edges(rng, TUB_INSIDE_STAVES, 0.8, 1.2, start=math.pi)
-    for first, second in zip(edges, edges[1:]):
-        shade = pzart.inside_light((first + second) / 2) * rng.uniform(0.95, 1.05)
-        quad = [ring_point(rim_y, rim_rx, first), ring_point(rim_y, rim_rx, second),
-                ring_point(floor_y, floor_rx, second), ring_point(floor_y, floor_rx, first)]
-        draw.polygon(scaled(quad), fill=tint(TUB_INSIDE, shade))
-        for _ in range(14):
-            t = rng.random()
-            top = ring_point(rim_y, rim_rx, first + (second - first) * t)
-            bottom = ring_point(floor_y, floor_rx, first + (second - first) * t)
-            start, length = rng.random(), rng.uniform(0.2, 0.5)
-            line = [(top[0] + (bottom[0] - top[0]) * u, top[1] + (bottom[1] - top[1]) * u) for u in (start, min(1, start + length))]
-            draw.line(scaled(line), fill=tint(TUB_INSIDE, shade * rng.uniform(0.82, 1.14)), width=2)
-        draw.line(scaled([ring_point(rim_y, rim_rx, second), ring_point(floor_y, floor_rx, second)]), fill=SEAM + (255,), width=SS // 2 + 1)
-
-    ellipse(draw, FOOT[0], floor_y, floor_rx, floor_rx * SQUASH, tint(TUB_INSIDE, TUB_FLOOR_LIGHT))
-    return pzart.darken_down(layer, rim_y, floor_y + floor_rx * SQUASH, TUB_INSIDE_SHADE, SS)
-
-
-def paint_tub(seed):
-    layer = new_layer()
-    draw = ImageDraw.Draw(layer)
-    rng = random.Random(seed)
-    base_y, rim_y = FOOT[1], tub_rim_y()
-
-    ellipse(draw, FOOT[0] + 1, base_y + 1, TUB_BASE_RX + 2, (TUB_BASE_RX + 2) * SQUASH, SHADOW)
-    ellipse(draw, FOOT[0], rim_y, TUB_RIM_RX, TUB_RIM_RX * SQUASH, tint(STAVE, TUB_RIM_LIGHT))
-    layer.alpha_composite(clipped(paint_tub_inside(rng), inside_mask()))
-
-    edges = pzart.stave_edges(rng, STAVES, 0.75, 1.25)
-    for first, second in zip(edges, edges[1:]):
-        shade = light_at((first + second) / 2) * rng.uniform(0.94, 1.06)
-        quad = [ring_point(rim_y, TUB_RIM_RX, first), ring_point(rim_y, TUB_RIM_RX, second),
-                ring_point(base_y, TUB_BASE_RX, second), ring_point(base_y, TUB_BASE_RX, first)]
-        draw.polygon(scaled(quad), fill=tint(STAVE, shade))
-        draw.line(scaled([quad[0], quad[3]]), fill=SEAM + (255,), width=SS)
-
-    layer = pzart.darken_down(layer, rim_y, base_y, TUB_FOOT_SHADE, SS)
-    draw = ImageDraw.Draw(layer)
-    for level, half_height in HOOPS:
-        paint_hoop(draw, rng, level, half_height)
-    return weather(shrink(layer), seed, WOOD_WEATHER, streaks=True)
-
-
 def clipped(art, mask):
     """Keeps only the part of a layer inside mask. Pasting straight onto art would also copy its clear pixels."""
     result = Image.new("RGBA", art.size, (0, 0, 0, 0))
     result.paste(art, (0, 0), mask)
     return result
-
-
-def inside_mask():
-    """The tub's opening, which limits what sits inside it."""
-    mask = Image.new("L", (TILE_W * SS, TILE_H * SS), 0)
-    rx = TUB_RIM_RX - 3
-    ellipse(ImageDraw.Draw(mask), FOOT[0], tub_rim_y() + 0.6, rx, rx * SQUASH, 255)
-    return mask
 
 
 def paint_buried_fish(draw, x, y, length, angle):
@@ -512,72 +406,19 @@ def tub_meat_index(meat, face_index):
 
 
 def salt_layer(seed, fish=False, meat=None):
-    """A bed of salt just below the rim. Uncovered, the top layer of fish shows through it, or the meat's: cuts
-    ("meat", "pork") or one "leg"."""
-    contents = new_layer()
-    draw = ImageDraw.Draw(contents)
-    rng = random.Random(seed)
-    cy = tub_rim_y() + 4
-    ellipse(draw, FOOT[0], cy, TUB_RIM_RX, TUB_RIM_RX * SQUASH, SALT + (255,))
-    if fish:
-        for x, y, length, angle in BURIED_FISH_SPOTS:
-            paint_buried_fish(draw, FOOT[0] + x, cy + y, length, angle + rng.uniform(-0.15, 0.15))
-    if meat == "leg":
-        x, y, length, angle = BURIED_LEG
-        paint_buried_leg(draw, FOOT[0] + x, cy + y, length, angle + rng.uniform(-0.1, 0.1))
-    elif meat:
-        for x, y, length, angle in BURIED_CUT_SPOTS:
-            paint_buried_cut(draw, rng, FOOT[0] + x, cy + y, length, angle + rng.uniform(-0.15, 0.15), BURIED_CUTS[meat])
-    for _ in range(130 if fish or meat else 320):
-        angle = rng.uniform(0, math.tau)
-        reach = math.sqrt(rng.random()) * TUB_RIM_RX
-        x, y = FOOT[0] + reach * math.cos(angle), cy + reach * SQUASH * math.sin(angle)
-        ellipse(draw, x, y, 0.8, 0.5, rng.choice([SALT, SALT, SALT_SHADE]) + (255,))
-
-    return clipped(contents, inside_mask())
-
-
-def paint_stone(layer, rng, boulder, cx, cy, rx):
-    """Vanilla's large stone, turned and sized, with its base at (cx, cy)."""
-    draw = ImageDraw.Draw(layer)
-    ellipse(draw, cx + 1.5, cy + rx * 0.45, rx * 1.05, rx * 0.34, (30, 24, 18, 120))
-    stone = soften_outline(boulder).rotate(rng.choice([0, 12, -14, 170, 190]), resample=Image.BICUBIC, expand=True)
-    stone = stone.crop(stone.getbbox())
-    if rng.random() < 0.5:
-        stone = stone.transpose(Image.FLIP_LEFT_RIGHT)
-    width = round(rx * 2 * SS)
-    stone = stone.resize((width, round(width * stone.height / stone.width * rng.uniform(0.86, 1.0))), Image.BICUBIC)
-    stone = stone.filter(ImageFilter.GaussianBlur(STONE_BLUR))
-    layer.alpha_composite(stone, (round(cx * SS - stone.width / 2), round(cy * SS - stone.height / 2)))
-
-
-def paint_weighted(seed, turned, boulder):
-    """A round board sunk into the tub on the salt, which shows around it, held down by stones."""
-    layer = salt_layer(seed)
-    draw = ImageDraw.Draw(layer)
-    cy = tub_rim_y() + BOARD_DROP
-    rx = BOARD_RX
-    ellipse(draw, FOOT[0], cy + 3, rx + 2, (rx + 2) * SQUASH, tint(SALT_SHADE, 0.7))
-    ellipse(draw, FOOT[0], cy + 1.8, rx, rx * SQUASH, BOARD_EDGE + (255,))
-    ellipse(draw, FOOT[0], cy, rx, rx * SQUASH, BOARD + (255,))
-
-    grain = new_layer()
-    grain_draw = ImageDraw.Draw(grain)
-    slope = -0.5 if turned else 0.5
-    for i in range(-2, 3):
-        offset = i * 5.5
-        first = (FOOT[0] - 40, cy + offset - 40 * slope)
-        second = (FOOT[0] + 40, cy + offset + 40 * slope)
-        grain_draw.line(scaled([first, second]), fill=BOARD_EDGE + (255,), width=SS // 2 + 1)
-    mask = Image.new("L", layer.size, 0)
-    ellipse(ImageDraw.Draw(mask), FOOT[0], cy, rx, rx * SQUASH, 255)
-    layer.alpha_composite(clipped(grain, mask))
-
-    rng = random.Random(seed + 40)
-    for x, y, rx in TURNED_STONES if turned else STONES:
-        px, py = project(y, x, TUB_HEIGHT - BOARD_DROP + 3) if turned else project(x, y, TUB_HEIGHT - BOARD_DROP + 3)
-        paint_stone(layer, rng, boulder, px, py, rx)
-    return shrink(layer)
+    """TP Core's bed of salt in the tub (its tools/salting_tub_tiles.py), the top layer of fish showing through it, or
+    the meat's: cuts ("meat", "pork") or one "leg"."""
+    def contents(draw, rng, cy):
+        if fish:
+            for x, y, length, angle in BURIED_FISH_SPOTS:
+                paint_buried_fish(draw, FOOT[0] + x, cy + y, length, angle + rng.uniform(-0.15, 0.15))
+        if meat == "leg":
+            x, y, length, angle = BURIED_LEG
+            paint_buried_leg(draw, FOOT[0] + x, cy + y, length, angle + rng.uniform(-0.1, 0.1))
+        elif meat:
+            for x, y, length, angle in BURIED_CUT_SPOTS:
+                paint_buried_cut(draw, rng, FOOT[0] + x, cy + y, length, angle + rng.uniform(-0.15, 0.15), BURIED_CUTS[meat])
+    return salting_tub.salt_layer(seed, contents if fish or meat else None)
 
 
 def rail_point(face, along, across=0.0, z=0.0):
@@ -1226,11 +1067,9 @@ def build_tiles(game=GAME):
     icons = read_icons(game)
     tiles = {}
     for index, face in enumerate(FACES):
-        tiles[TUB + index] = paint_tub(40 + index)
         tiles[TUB_FILLED + index] = weather(shrink(salt_layer(50 + index, fish=True)), 50 + index, SALT_WEATHER)
         for meat in TUB_MEATS:
             tiles[tub_meat_index(meat, index)] = weather(shrink(salt_layer(50 + index, meat=meat)), 50 + index, SALT_WEATHER)
-        tiles[TUB_WEIGHTED + index] = weather(shrink(paint_weighted(50 + index, face == "E", icons["Item_Boulder"].convert("RGBA"))), 60 + index, WOOD_WEATHER)
         tiles[FRAME + index] = paint_frame(face)
         for slot in range(len(SLOTS)):
             for tile in range(SPOT_TILES):
@@ -1252,7 +1091,7 @@ def build_tiles(game=GAME):
 
 
 def lua_tiles():
-    stations = [tile_name(base + face) for base in (TUB, FRAME, MEDIUM_BEAM, LARGE_BEAM) for face in range(len(FACES))]
+    stations = [tile_name(base + face) for base in (FRAME, MEDIUM_BEAM, LARGE_BEAM) for face in range(len(FACES))]
     beams = [tile_name(base + face) for base in (MEDIUM_BEAM, LARGE_BEAM) for face in range(len(FACES))]
     return {
         "SHEETS": [{"prefix": tileset + "_", "tiles": COLUMNS * rows} for tileset, rows in zip(TILESETS, SHEET_ROWS)],
@@ -1261,9 +1100,8 @@ def lua_tiles():
         "STATIONS": stations,
         # Stations kept out of the tile in front of a door (TP Core's Doors), indoors or out.
         "DOOR_KEPT": {name: True for name in beams},
-        "TUB": TUB,
+        # What shows in TP Core's Salting Tub being packed with fish (face S's tile), and with meat.
         "TUB_FILLED": TUB_FILLED,
-        "TUB_WEIGHTED": TUB_WEIGHTED,
         # The filled overlay when the tub holds meat: each meat's first tile (face S), as TUB_FILLED is for fish.
         "TUB_MEAT": {meat: tub_meat_index(meat, 0) for meat in TUB_MEATS},
         "FRAME": FRAME,
@@ -1299,9 +1137,6 @@ def main():
     write_textures(media / "textures", game)
     write_fish_models(media, game)
 
-    tub = tiles[TUB].copy()
-    tub.alpha_composite(tiles[TUB_WEIGHTED])
-    pzart.write_build_icon(tub, media / "textures" / "Item_SaltingTub.png")
     frame = tiles[FRAME].copy()
     dry_salt = len(RACK_STAGES) - 1  # look 0 (salt fish), dry
     for slot in range(len(SLOTS)):

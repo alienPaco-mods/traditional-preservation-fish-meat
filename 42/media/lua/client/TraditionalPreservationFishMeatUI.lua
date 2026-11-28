@@ -1,6 +1,7 @@
 -- Traditional Preservation (Fish & Meat): the stations' placement rules, the hourly renaming of fish and crocks, the
--- natural freezer's looks, Rinse at Sink, Tie / Untie Bale and the Stockfish Pallet's menu. The tub's, the racks' and
--- the Smokehouse's menus and Info windows are in ...TubUI.lua and ...RackUI.lua.
+-- natural freezer's looks, Rinse at Sink, Tie / Untie Bale and the Stockfish Pallet's menu. The racks' and the
+-- Smokehouse's menus and Info windows are in ...RackUI.lua; the Salting Tub is TP Core's (this mod's words for it in
+-- ...TubUI.lua).
 local UI = require "TraditionalPreservationCore/UI"
 local Transfer = require "TraditionalPreservationCore/Transfer"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
@@ -9,19 +10,9 @@ local Weather = require "TraditionalPreservationCore/Weather"
 local Tiles = require "TraditionalPreservationFishMeat/Tiles"
 local F = TraditionalPreservationFishMeat
 
--- A tub with anything in it stays where it is: pieces waiting, curing or cured, its time goes by its place (user,
--- 2026-11-19: no station is moved mid-process), and so does one with its board and stone on (Unseal first). Empty,
--- it picks up as any moveable.
-UI.keepInPlace(function(isoObject)
-    if not F.isTub(isoObject) or not isoObject:hasModData() then return nil end
-    local movableData = isoObject:getModData().movableData
-    local tub = movableData and movableData[F.TUB_KEY]
-    return (tub ~= nil and (F.tubStage(tub) ~= "Empty" or F.tubCount(tub) > 0 or F.tubPressed(tub))) or nil
-end)
-
 -- The Gantry and the Hanging Beam keep out of a door's front, indoors or out (TP Core's Smokehouse keeps its own rules).
 UI.keepDoorsFree(Tiles.DOOR_KEPT)
--- Nor the frame, the tub or the pallet, at any fill.
+-- Nor the frame or the pallet, at any fill.
 UI.keepDoorsFree(Tiles.STATIONS)
 UI.keepDoorsFree({ Tiles.PALLET })
 UI.keepDoorsFree(Tiles.PALLET_STACKS)

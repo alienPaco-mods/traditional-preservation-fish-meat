@@ -1,22 +1,22 @@
--- Traditional Preservation (Fish & Meat): the Salting Tub (0.4.66; was a crafting station). One batch at a time,
--- fish or meat, never both: the first piece in decides. Pieces go in raw (Put in Tub): fish whole up to
+-- Traditional Preservation (Fish & Meat): what this mod cures in TP Core's Salting Tub (the tub is Core's since 0.1.82,
+-- SaltingTub.lua; it was this mod's crafting station, then its own Lua station from 0.4.66). Two kinds of batch, fish
+-- and meat, never both: the first piece in decides (Core's rule, by kind). Pieces go in raw: fish whole up to
 -- MIN_SLICE_WEIGHT (a small fish keeps its guts, ripped out once it is dry), gutted, halved or as fillets; a whole fish
--- heavier than that is gutted first (Gut Fish), and one over SALT_WHOLE_MAX split. Meat as vanilla cuts it. Until the
--- batch starts everything comes back out (Unpack), aged as it would lying out. A start row salts the lot (each piece's
--- F.saltFor) and lays a board and a stone on it: Cure Fish, Corn the Meat (the short cure) or Country Cure (the long
--- one). The cure runs by the tub's place on the ledger's tubCure totals (F.pressDone), the warm and long cure spoil it
--- (F.cureSpoiled), and the cured pieces wait in the tub until taken out. The board and stone stay on until Unseal
--- lifts them off, once it is done (user, 2026-11-27): a tub with them on takes nothing new and stays where it is.
--- The batch sits in the tub's movableData, so it goes with a tub picked up. Required by TraditionalPreservationFishMeat.lua.
+-- heavier than that is gutted first (Gut Fish), and one over SALT_WHOLE_MAX split. Meat as vanilla cuts it. Its start
+-- rows salt the lot (each piece's F.saltFor): Cure Fish, Corn the Meat (the short cure) or Country Cure (the long one).
+-- The cure runs by the tub's place on the ledger's tubCure totals (F.pressDone), the warm and long cure spoil it
+-- (F.cureSpoiled), and the cured pieces wait in the tub until taken out. The F.tub* names below are kept for this
+-- mod's callers and pass on to Core's. Required by TraditionalPreservationFishMeat.lua.
 TraditionalPreservationFishMeat = TraditionalPreservationFishMeat or {}
 local F = TraditionalPreservationFishMeat
-local Station = require "TraditionalPreservationCore/Station"
+local SaltingTub = require "TraditionalPreservationCore/SaltingTub"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+local Tiles = require "TraditionalPreservationFishMeat/Tiles"
 
-F.TUB_KEY = "tpfmTub"         -- the tub's record in its movableData; never rename once the mod is out
-F.TUB_BOARD = "Base.Plank"    -- the press: board and stone, back when the tub is unsealed
-F.TUB_STONE = "Base.FlatStone"
-F.TUB_SALT_XP = 3             -- Cooking, a piece salted (the old Pack in Salt recipes' award)
+F.TUB_KEY = SaltingTub.KEY
+F.TUB_BOARD = SaltingTub.BOARD
+F.TUB_STONE = SaltingTub.STONE
+F.TUB_SALT_XP = SaltingTub.SALT_XP
 
 -- The start rows, in menu order: the kind of batch each takes, and the cured item it gives.
 F.TUB_METHODS = { "fish", "corn", "long" }
@@ -25,11 +25,6 @@ F.TUB_METHOD = {
     corn = { kind = "meat", cured = F.CURED_MEAT },
     long = { kind = "meat", cured = F.CURED_MEAT, countryCure = true },
 }
-
--- Empty, Packing, Curing or Done.
-function F.tubStage(tub)
-    return tub.stage or "Empty"
-end
 
 -- "fish", "meat", or nil for anything the tub doesn't take.
 function F.tubKindOf(item)
@@ -51,26 +46,22 @@ function F.tubItemRefusal(item)
     return nil
 end
 
-function F.tubCount(tub)
-    return #(tub.pieces or {})
-end
+F.tubStage = SaltingTub.stage
+F.tubCount = SaltingTub.count
+F.tubWeight = SaltingTub.weight
+F.tubSalt = SaltingTub.salt
+F.tubPressed = SaltingTub.pressed
+F.unsealTubRefusal = SaltingTub.unsealRefusal
+F.unsealTub = SaltingTub.unseal
+F.unpackTub = SaltingTub.unpack
+F.putInTub = SaltingTub.put
+F.tubPieceAge = SaltingTub.pieceAge
+F.takeFromTub = SaltingTub.take
+F.tubOf = SaltingTub.of
+F.isTub = SaltingTub.isTub
 
-function F.tubWeight(tub)
-    local weight = 0
-    for _, piece in ipairs(tub.pieces or {}) do weight = weight + piece.tubWeight end
-    return weight
-end
-
--- Why a piece of this kind and weight can't go in this tub now, or nil: "Busy" (salted, or cured and not all out),
--- "Mixed", "Full", "Pressed" (its board and stone still on: Unseal it).
-function F.tubRefusal(tub, kind, weight)
-    local stage = F.tubStage(tub)
-    if stage ~= "Empty" and stage ~= "Packing" then return "Busy" end
-    if F.tubPressed(tub) then return "Pressed" end
-    if tub.kind and tub.kind ~= kind then return "Mixed" end
-    if F.tubCount(tub) >= F.TUB_MAX_ITEMS or not F.hasRoom(F.TUB_CAPACITY, F.tubWeight(tub), weight) then return "Full" end
-    return nil
-end
+-- Why a piece of this kind and weight can't go in this tub now, or nil: "Busy", "Mixed", "Full", "Pressed".
+F.tubRefusal = SaltingTub.refusal
 
 local FOOD_FIELDS = { "Calories", "Proteins", "Lipids", "Carbohydrates", "BaseHunger", "HungChange" }
 
@@ -126,82 +117,9 @@ function F.keptItem(piece)
     return stored
 end
 
-function F.putInTub(tub, piece)
-    tub.stage, tub.kind = "Packing", piece.kind
-    tub.pieces = tub.pieces or {}
-    table.insert(tub.pieces, piece)
-end
-
--- A packed piece's age now: what it had, plus the days since it went in at vanilla's pace (Food Spoilage included),
--- so an unsalted tub is no cold store.
-function F.tubPieceAge(piece, now)
-    if not piece.hour or not now then return piece.age end
-    return piece.age + math.max(now - piece.hour, 0) / 24 * FluidAgeing.foodRotSpeed()
-end
-
--- Whether the board and stone are on it: laid on at the start, lifted off by Unseal. A tub started before this was
--- recorded has them on while it cures or holds cured pieces.
-function F.tubPressed(tub)
-    if tub.press ~= nil then return tub.press end
-    local stage = F.tubStage(tub)
-    return stage == "Curing" or stage == "Done"
-end
-
--- Why it can't be unsealed ("NotPressed", "Curing"), or nil.
-function F.unsealTubRefusal(tub)
-    if not F.tubPressed(tub) then return "NotPressed" end
-    if F.tubStage(tub) == "Curing" then return "Curing" end
-end
-
--- Lifts the board and stone off. Returns true if they came off.
-function F.unsealTub(tub)
-    if F.unsealTubRefusal(tub) then return false end
-    tub.press = false
-    return true
-end
-
--- Empties the tub's record, keeping whether its board and stone are on it.
-local function clear(tub)
-    local press = F.tubPressed(tub)
-    for key in pairs(tub) do tub[key] = nil end
-    -- false kept as false: no record reads as a tub started before Unseal, pressed once it cures again.
-    tub.press = press
-end
-
--- Everything packed comes back out, each piece with its age now, the tub empty again. Only before the start.
-function F.unpackTub(tub, now)
-    if F.tubStage(tub) ~= "Packing" then return {} end
-    local back = {}
-    for _, piece in ipairs(tub.pieces) do
-        piece.age = F.tubPieceAge(piece, now)
-        table.insert(back, piece)
-    end
-    clear(tub)
-    return back
-end
-
-function F.tubSalt(tub)
-    local salt = 0
-    for _, piece in ipairs(tub.pieces or {}) do salt = salt + piece.salt end
-    return salt
-end
-
--- Why a start row can't start, or nil: "Busy", "Empty", "WrongKind", "LegNeedsLongCure", "HotOnlyShortCure",
--- "NoSalt", "NoBoard", "NoStone". have: what the player has in reach { salt = uses, board, stone = true/false }.
-function F.startRefusal(tub, method, have)
-    local stage = F.tubStage(tub)
-    if stage == "Empty" then return "Empty" end
-    if stage ~= "Packing" then return "Busy" end
-    if F.TUB_METHOD[method].kind ~= tub.kind then return "WrongKind" end
-    for _, piece in ipairs(tub.pieces) do
-        if method == "corn" and piece.leg then return "LegNeedsLongCure" end
-        if method == "long" and piece.hotOnly then return "HotOnlyShortCure" end
-    end
-    if (have.salt or 0) < F.tubSalt(tub) then return "NoSalt" end
-    if not have.board then return "NoBoard" end
-    if not have.stone then return "NoStone" end
-    return nil
-end
+-- Why a start row can't start, or nil (Core's checks with this mod's: "WrongKind", "LegNeedsLongCure",
+-- "HotOnlyShortCure"). have: what the player has in reach { salt = uses, board, stone }.
+F.startRefusal = SaltingTub.startRefusal
 
 -- Hours a batch takes at full speed: the heaviest piece's (F.pressHours, F.meatPressHours), the long cure's own.
 function F.tubHours(tub, method)
@@ -214,45 +132,74 @@ function F.tubHours(tub, method)
     return tub.kind == "meat" and F.meatPressHours(heaviest) or F.pressHours(heaviest)
 end
 
--- Salts and weighs down a packed tub: the cure starts, marked on the ledger at the tub's place. The pieces' ages
--- stay behind: a cured piece starts fresh (less what a warm cure takes), as it always has.
+-- Salts and weighs down a packed tub: the cure starts, marked on the ledger at the tub's place (Core's start, then
+-- this mod's fields: startCure).
 function F.startTub(tub, method, ledger)
-    tub.stage, tub.method, tub.press = "Curing", method, true
-    tub.pressHours = F.tubHours(tub, method)
-    tub.countryCure = F.TUB_METHOD[method].countryCure == true
-    tub.tubDone = 0
-    F.markTub(tub, ledger)
+    SaltingTub.start(tub, method, ledger)
 end
 
--- Brings a curing tub up to now at its place (tub.place, the World's last look): hours of cure since the last look,
--- and once done, what a warm or long cure took from the batch's keeping.
+-- Brings a curing tub up to now at its place (tub.place, the World's last look).
 function F.updateTub(tub, ledger, now)
-    if F.tubStage(tub) ~= "Curing" then return end
+    SaltingTub.update(tub, now, ledger)
+end
+
+-- The cure's own fields, as Core's start lays the board and stone on: the hours it takes, whether it is the long
+-- cure, and its marks on the ledger. The pieces' ages stay behind: a cured piece starts fresh (less what a warm cure
+-- takes), as it always has.
+local function startCure(tub, method, ledger)
+    tub.pressHours = F.tubHours(tub, method.id)
+    tub.countryCure = F.TUB_METHOD[method.id].countryCure == true
+    tub.tubDone = 0
+    F.markTub(tub, ledger or F.getLedger())
+end
+
+-- Hours of cure since the last look; true once it has had them all.
+local function updateCure(tub, _, ledger)
+    ledger = ledger or F.getLedger()
     tub.tubDone = F.pressDone(tub, ledger)
     F.mark(tub, ledger, { "tubCure" })
-    if tub.tubDone >= tub.pressHours then
-        tub.stage, tub.doneHour = "Done", now
-        tub.spoiled = F.cureSpoiled(tub, ledger)
-    end
+    return tub.tubDone >= tub.pressHours
 end
 
--- Takes one cured piece out of a done tub: { piece, method, spoiled, doneHour, last }, or nil. The last one empties it.
-function F.takeFromTub(tub)
-    if F.tubStage(tub) ~= "Done" or F.tubCount(tub) == 0 or F.tubPressed(tub) then return nil end
-    local taken = { piece = table.remove(tub.pieces, 1), method = tub.method, spoiled = tub.spoiled or 0, doneHour = tub.doneHour }
-    if F.tubCount(tub) == 0 then
-        taken.last = true
-        clear(tub)
-    end
-    return taken
+-- Once done, what a warm or long cure took from the batch's keeping.
+local function cureDone(tub, _, ledger)
+    tub.spoiled = F.cureSpoiled(tub, ledger or F.getLedger())
 end
 
--- Engine side
+-- The temperature the tub's cure goes by at its place (the ledger's tubCure totals): the hour's in the open, under a
+-- roof or in the Smokehouse, Core's figure in a room or a basement.
+local function tubTemperature(ledger, place)
+    if place == "Sheltered" or place == "AiredRoom" or place == "Basement" then return F.ownTemperature(ledger, place) end
+    return ledger.temperature or 0
+end
 
-function F.tubOf(station)
-    local modData = Station.movableData(station)
-    modData[F.TUB_KEY] = modData[F.TUB_KEY] or {}
-    return modData[F.TUB_KEY]
+-- The window's and menu's reading of a tub: its place and temperature, and while it cures, the cure's progress.
+function F.tubStatus(tub)
+    local ledger = F.getLedger()
+    local place = F.placeWord(tub)
+    local status = { place = place, temperature = tubTemperature(ledger, place), stage = SaltingTub.stage(tub) }
+    if status.stage == "Curing" then
+        for key, value in pairs(F.pressStatus(tub, ledger)) do status[key] = value end
+    end
+    return status
+end
+
+-- What shows in an uncovered tub: fish (nil), or the meat on top, the last put in (a tub holds fish or meat, and
+-- cuts of any kind together). A leg always shows: it fills the tub.
+function F.tubMeat(tub)
+    local pieces = tub.pieces or {}
+    local last = pieces[#pieces]
+    if not last or last.kind ~= "meat" then return nil end
+    for _, piece in ipairs(pieces) do
+        if piece.leg then return "leg" end
+    end
+    return last.pork and "pork" or "meat"
+end
+
+-- The overlay of a tub being packed, this mod's art: the top layer of fish, or the meat.
+local function tubLook(tub, face)
+    local meat = F.tubMeat(tub)
+    return F.spriteName((meat and Tiles.TUB_MEAT[meat] or Tiles.TUB_FILLED) + face)
 end
 
 -- A kept piece as an item again (the raw piece Unpack gives back, as it went in and aged since).
@@ -298,3 +245,43 @@ function F.curedFromTub(taken, now)
     cured:setAge(age + waited)
     return cured
 end
+
+-- The two kinds and their start rows, on TP Core's Salting Tub.
+local function startRow(id, rule)
+    return { id = id, cured = F.TUB_METHOD[id].cured, startRefusal = rule, hours = function(tub) return F.tubHours(tub, id) end }
+end
+
+-- A row's own rule: a piece it can't take.
+local function refusedBy(field, word)
+    return function(tub)
+        for _, piece in ipairs(tub.pieces) do
+            if piece[field] then return word end
+        end
+    end
+end
+
+for _, kindId in ipairs({ "fish", "meat" }) do
+    local methods = kindId == "fish" and { startRow("fish") }
+        or { startRow("corn", refusedBy("leg", "LegNeedsLongCure")), startRow("long", refusedBy("hotOnly", "HotOnlyShortCure")) }
+    SaltingTub.kind({
+        id = kindId,
+        capacity = { weight = F.TUB_CAPACITY, pieces = F.TUB_MAX_ITEMS },
+        -- The cells' pattern by what the tub holds (tools/cell_patterns.py in TP Core).
+        pattern = "media/textures/TPCell_" .. (kindId == "fish" and "Fish" or "Meat") .. ".png",
+        takes = function(item) return F.tubKindOf(item) == kindId end,
+        -- Spoilt pieces aren't offered at all.
+        listed = function(item) return instanceof(item, "Food") and F.tubItemRefusal(item) ~= "Spoilt" end,
+        refusal = F.tubItemRefusal,
+        packedWeight = F.packedWeight,
+        piece = F.tubPiece,
+        unpacked = F.itemFromKept,
+        methods = methods,
+        start = startCure,
+        update = updateCure,
+        done = cureDone,
+        status = F.tubStatus,
+        output = F.curedFromTub,
+        look = tubLook,
+    })
+end
+

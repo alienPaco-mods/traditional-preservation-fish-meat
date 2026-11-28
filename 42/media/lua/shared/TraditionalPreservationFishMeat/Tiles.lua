@@ -13,16 +13,14 @@ return {
     },
     FIRST_SHEET_SIZE = 408,
     FACE_COUNT = 2,
-    STATIONS = { "traditionalpreservationfishmeat_01_0", "traditionalpreservationfishmeat_01_1", "traditionalpreservationfishmeat_01_6", "traditionalpreservationfishmeat_01_7", "traditionalpreservationfishmeat_02_0", "traditionalpreservationfishmeat_02_1", "traditionalpreservationfishmeat_02_2", "traditionalpreservationfishmeat_02_3" },
+    STATIONS = { "traditionalpreservationfishmeat_01_6", "traditionalpreservationfishmeat_01_7", "traditionalpreservationfishmeat_02_0", "traditionalpreservationfishmeat_02_1", "traditionalpreservationfishmeat_02_2", "traditionalpreservationfishmeat_02_3" },
     DOOR_KEPT = {
         traditionalpreservationfishmeat_02_0 = true,
         traditionalpreservationfishmeat_02_1 = true,
         traditionalpreservationfishmeat_02_2 = true,
         traditionalpreservationfishmeat_02_3 = true,
     },
-    TUB = 0,
     TUB_FILLED = 2,
-    TUB_WEIGHTED = 4,
     TUB_MEAT = {
         meat = 870,
         pork = 872,

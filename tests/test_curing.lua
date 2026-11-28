@@ -313,9 +313,12 @@ do
     check("no beam is kept out of rooms (the Smokehouse is TP Core's); both keep doors free", Tiles.OUTDOOR == nil
         and Tiles.DOOR_KEPT[medium] and Tiles.DOOR_KEPT[large])
 end
-for _, file in ipairs({ "Drying_Frame", "Salting_Tub", "Stockfish_Pallet" }) do
+-- The Salting Tub is TP Core's (0.1.82): its entity is there.
+local CORE_SCRIPTS = (os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/42/media/scripts/entities/"
+for file, folder in pairs({ Drying_Frame = "42/media/scripts/entities/", Salting_Tub = CORE_SCRIPTS,
+        Stockfish_Pallet = "42/media/scripts/entities/" }) do
     check(file .. ": the frame, tub and pallet only mind the doors",
-        io.open("42/media/scripts/entities/entity_" .. file .. ".txt"):read("*a"):find("OnIsValid = TraditionalPreservationCore.doorFits,", 1, true) ~= nil)
+        io.open(folder .. "entity_" .. file .. ".txt"):read("*a"):find("OnIsValid = TraditionalPreservationCore.doorFits,", 1, true) ~= nil)
 end
 check("sprites below the first sheet's end are on it", T.spriteName(407) == "traditionalpreservationfishmeat_01_407")
 check("the rest are on the second", T.spriteName(408) == "traditionalpreservationfishmeat_02_0" and T.spriteName(711) == "traditionalpreservationfishmeat_02_303")

@@ -551,22 +551,16 @@ function F.doorFree(params)
     return Doors.fits(params.square, name)
 end
 
--- The hanger a station's sprite belongs to, whichever way it faces, or nil for a tub.
+-- The hanger a station's sprite belongs to, whichever way it faces.
 function F.hangerFor(spriteIndex)
     return F.HANGERS[spriteIndex - spriteIndex % 2]
 end
 
--- The hanger of a station: one of this mod's, or either tile of TP Core's Smokehouse; nil for a tub or anything else.
+-- The hanger of a station: one of this mod's, or either tile of TP Core's Smokehouse; nil for anything else.
 function F.hangerOf(isoObject)
     local index = F.stationIndex(isoObject)
     if index then return F.hangerFor(index) end
     if Smokehouse.isChamber(isoObject) then return F.CHAMBER_HANGER end
-end
-
--- Whether an object is a Salting Tub (its first two sprites, one a face).
-function F.isTub(isoObject)
-    local index = F.stationIndex(isoObject)
-    return index ~= nil and index < Tiles.FRAME
 end
 
 -- Whether an object is one of the stations this mod works: its own, or the Smokehouse.

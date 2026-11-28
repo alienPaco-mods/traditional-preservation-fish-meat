@@ -1,5 +1,14 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.103
+- **The Salting Tub moved to TP Core** (user, 2026-11-28; Core 0.1.82, ROADMAP section 9), a refactor: nothing changes
+  in play. This mod now registers its fish and meat batches and the three cures on Core's tub (`SaltingTub.kind`),
+  keeps its own rules, clock, outputs and words (`...TubUI.lua` gives them to Core's menu and window), and its
+  packing looks (tiles 2-3 and 870-875, painted on Core's bed of salt); the tub, its weighted overlay, entity, action
+  (`TPFMSaltingTub` is Core's `TPSaltingTub`), tracking, window and names are Core's. Tiles 0, 1, 4 and 5 are left
+  empty. The old `F.tub*` names pass on to Core's; the save key is Core's `tpSaltingTub` (pre-release: a tub from an
+  older build is lost; empty and destroy it first). Needs Core 0.1.82. test_tub, test_world, test_curing, test_ui.
+
 ## 0.4.102
 - **Animals keep their days moved here from TP Core** (user, 2026-11-28: Core changes nothing of vanilla's on its
   own, so Salt, Yeast and Vinegar run without it). `shared/TraditionalPreservationFishMeat/AnimalDays.lua`, the

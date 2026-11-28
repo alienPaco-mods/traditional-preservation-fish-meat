@@ -1,5 +1,5 @@
 -- Checks the mod's menus and placement rules outside the game (not the racks' and the tub's: test_rack_menu,
--- test_tub). Run from the mod folder: luajit tests/test_ui.lua
+-- test_tub; picking the tub up is TP Core's, its test_salting_tub). Run from the mod folder: luajit tests/test_ui.lua
 local H = dofile((os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/tests/harness.lua")
 H.useModPaths()
 ModData = { getOrCreate = function() return {} end }
@@ -34,8 +34,6 @@ dofile("42/media/lua/client/TraditionalPreservationFishMeatUI.lua")
 local check = H.check
 
 local list = H.list
-
-local TUB = "traditionalpreservationfishmeat_01_0"
 
 -- The game can't format a bare %, so a line's own percent sign belongs in the value it is given.
 local translations = io.open("42/media/lua/shared/Translate/EN/IG_UI.json"):read("*a")
@@ -92,18 +90,6 @@ handlers.OnRefreshInventoryWindowContainers({ backpacks = { { inventory = contai
 check("one look finds the crocks too, kept and not renamed", #kept == 1 and kept[1] == crock and #renamed == 1)
 F.keepCrock = realKeep
 F.rename = realRename
-
--- Picking a tub up: only empty (user, 2026-11-19: no station is moved mid-process)
-local function tubObject(tub)
-    local modData = { movableData = { [F.TUB_KEY] = tub } }
-    return { getSprite = function() return { getName = function() return TUB end } end,
-        hasModData = function() return true end, getModData = function() return modData end }
-end
-local pickUp = function(isoObject) return ISMoveableSpriteProps.canPickUpMoveable({}, nil, nil, isoObject) end
-check("an empty tub picks up", pickUp(tubObject({})) == true)
-check("not with pieces waiting", pickUp(tubObject({ pieces = { {} } })) == false)
-check("nor curing or cured", pickUp(tubObject({ stage = "Curing", pieces = {} })) == false
-    and pickUp(tubObject({ stage = "Done", pieces = { {} } })) == false)
 
 -- Rinse at Sink
 local ui = H.installMenus()

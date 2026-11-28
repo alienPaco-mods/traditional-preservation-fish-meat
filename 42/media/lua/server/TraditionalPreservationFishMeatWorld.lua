@@ -1,6 +1,6 @@
--- Traditional Preservation (Fish & Meat): keeps the weather totals, brings each Salting Tub's batch and the pieces on
--- each rack (Drying Frame, Hanging Beam, Gantry) and in each Smokehouse up to now, and shows what is in each tub and
--- rack. SpriteOverlayConfig can't show one sprite per fish, so this reads each station and layers sprites itself.
+-- Traditional Preservation (Fish & Meat): keeps the weather totals, brings the pieces on each rack (Drying Frame,
+-- Hanging Beam, Gantry) and in each Smokehouse up to now, and shows what is on each rack (TP Core's World tracks the
+-- Salting Tub). SpriteOverlayConfig can't show one sprite per fish, so this reads each station and layers sprites itself.
 if isClient() then return end
 
 TraditionalPreservationFishMeatWorld = TraditionalPreservationFishMeatWorld or {}
@@ -13,50 +13,10 @@ local F = TraditionalPreservationFishMeat
 
 local FACE_COUNT = Tiles.FACE_COUNT
 
-local TUB_FILLED_SPRITE, TUB_WEIGHTED_SPRITE, TUB_MEAT_SPRITES = Tiles.TUB_FILLED, Tiles.TUB_WEIGHTED, Tiles.TUB_MEAT
-local FRAME_SPRITE = Tiles.FRAME
-
--- What shows in an uncovered tub: fish (nil), or the meat on top, the last put in (a tub holds fish or meat, and
--- cuts of any kind together). A leg always shows: it fills the tub.
-function TraditionalPreservationFishMeatWorld.tubMeat(tub)
-    local pieces = tub.pieces or {}
-    local last = pieces[#pieces]
-    if not last or last.kind ~= "meat" then return nil end
-    for _, piece in ipairs(pieces) do
-        if piece.leg then return "leg" end
-    end
-    return last.pork and "pork" or "meat"
-end
-
--- The board and stone stay on until the last cured piece is taken out. Before that the top layer shows: fish or meat.
-function TraditionalPreservationFishMeatWorld.tubSprite(tub)
-    local stage = F.tubStage(tub)
-    if stage == "Curing" or stage == "Done" then return TUB_WEIGHTED_SPRITE end
-    if stage == "Packing" then
-        local meat = TraditionalPreservationFishMeatWorld.tubMeat(tub)
-        return meat and TUB_MEAT_SPRITES[meat] or TUB_FILLED_SPRITE
-    end
-    return nil
-end
-
--- Brings a tub's batch up to now: where it stands now counts for the time since the last look, as the old crafting
--- station's did (F.pressDone). Returns the tub's record.
-function TraditionalPreservationFishMeatWorld.updateTub(station)
-    local tub = F.tubOf(station)
-    tub.place = Weather.placeOf(station)
-    F.updateTub(tub, F.getLedger(), getGameTime():getWorldAgeHours())
-    return tub
-end
-
 local function showSprites(station, sessionState, signature, sprites)
     local names = {}
     for slot, index in ipairs(sprites) do names[slot] = F.spriteName(index) end
     Station.showSprites(station, sessionState, signature, names)
-end
-
-local function refreshTub(station, sessionState)
-    local sprite = TraditionalPreservationFishMeatWorld.tubSprite(TraditionalPreservationFishMeatWorld.updateTub(station))
-    showSprites(station, sessionState, tostring(sprite), sprite and { sprite + sessionState.faceIndex } or {})
 end
 
 -- A spot's tile (F.spotTile) on a rack, numbered as spot_index in tools/build_tileset.py.
@@ -86,7 +46,6 @@ local function refreshChamber(station)
 end
 
 local function refresh(station, sessionState)
-    if sessionState.tub then return refreshTub(station, sessionState) end
     if sessionState.chamber then return refreshChamber(station) end
     return refreshRack(station, sessionState)
 end
@@ -96,7 +55,6 @@ local function newSessionState(station)
     local index = F.stationIndex(station)
     if not index then return nil end
 
-    if index < FRAME_SPRITE then return { tub = true, faceIndex = index % FACE_COUNT } end
     return { rack = true, hanger = F.hangerFor(index), faceIndex = index % FACE_COUNT }
 end
 
