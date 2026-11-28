@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.102
+- **Animals keep their days moved here from TP Core** (user, 2026-11-28: Core changes nothing of vanilla's on its
+  own, so Salt, Yeast and Vinegar run without it). `shared/TraditionalPreservationFishMeat/AnimalDays.lua`, the
+  ten-minute tick `server/TraditionalPreservationFishMeatAnimalDays.lua`, sandbox *Animals keep their days* (on) on
+  this mod's page, and its line on TP Core's animal report (`client/TraditionalPreservationFishMeatAnimalReport.lua`).
+  Behaviour unchanged; the records keep their save key (`TraditionalPreservationCoreAnimalDays`). Needs TP Core
+  0.1.79. tests/test_animal_days.lua.
+
 ## 0.4.101
 - **Unseal the Salting Tub** (user, 2026-11-27, as FV's Kraut Barrel): the plank and stone stay on after a start until
   **Unseal** (menu and window, once it is done; greyed while it cures) gives them back; the last piece no longer does.

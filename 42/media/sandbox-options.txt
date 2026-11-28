@@ -122,3 +122,10 @@ option TraditionalPreservationFishMeat.FishingBySeason {
     page = TraditionalPreservationFishMeat,
     translation = TraditionalPreservationFishMeat_FishingBySeason,
 }
+
+option TraditionalPreservationFishMeat.AnimalsKeepTheirDays {
+    type = boolean,
+    default = true,
+    page = TraditionalPreservationFishMeat,
+    translation = TraditionalPreservationFishMeat_AnimalsKeepTheirDays,
+}
