@@ -206,8 +206,8 @@ local SHED = require("TraditionalPreservationCore/Smokehouse").PLACE
 local COOL = { temperature = 8, humidity = 0.4, precipitation = 0 }
 local chamber, shedFire = {}, {}
 local CHAMBER = T.CHAMBER_HANGER
-check("the Smokehouse takes 90 kg, 150 pieces, 12 kg at most, and sausages", T.rackRefusal({}, CHAMBER, SHED, fish(PRESSED, 12)) == nil
-    and T.rackRefusal({}, CHAMBER, SHED, fish(PRESSED, 12.1)) == R.tooHeavy
+check("the Smokehouse takes 90 kg, 150 pieces, 15 kg at most, and sausages", T.rackRefusal({}, CHAMBER, SHED, fish(PRESSED, 15)) == nil
+    and T.rackRefusal({}, CHAMBER, SHED, fish(PRESSED, 15.1)) == R.tooHeavy
     and T.rackRefusal({}, CHAMBER, SHED, newFood(T.FRESH_SAUSAGE, { ActualWeight = 0.2 })) == nil
     and T.rackRefusal({}, CHAMBER, SHED, fish(GUTTED, 1)) == R.noColdIndoors)
 Fire.logFire(shedFire, hours, nil, nil)

@@ -260,7 +260,7 @@ local link = newFood(F.BLOOD_SAUSAGE, { ActualWeight = 0.2, OffAge = 5 })
 link.name, link.cooked = "Blood Sausage", true
 local hung = F.hangPiece(shed, link, SHED, ledger, 1000)
 shown = RackUI.view(shed, CHAMBER, SHED, ledger, 1000, "stoked")
-check("Smokehouse Info: what it holds by the Smokehouse's limits, and the fire", valueOf(shown, "InfoHolds") == "3 of 150 pieces, 2.2 of 90 kg, up to 12 kg each"
+check("Smokehouse Info: what it holds by the Smokehouse's limits, and the fire", valueOf(shown, "InfoHolds") == "3 of 150 pieces, 2.2 of 90 kg, up to 15 kg each"
     and valueOf(shown, "InfoFire") == "Stoked (hot)")
 check("a rack has no fire row", valueOf(RackUI.view({}, frame, "Open", ledger, 1000), "InfoFire") == nil)
 check("a fish's smoke under its bar", shown.pieces[1].note == "12.0 of 24 h of smoke")
@@ -281,8 +281,8 @@ check("a link's popup: its smoking, what it comes down as, the fire, when it goe
 groups = RackUI.hangGroups(shed, CHAMBER, SHED, { named(F.GUTTED_FISH, 1, "Perch (Gutted)"), sausage, country })
 check("the Smokehouse's Hang groups: gutted fish refused for its still air, Country Cured and sausages open", groupNames() == "cold,country,sausage"
     and groups[1].refusal == getText(F.REFUSALS.noColdIndoors) and groups[2].refusal == nil and groups[3].refusal == nil)
-check("too heavy for the Smokehouse names its own limit", RackUI.refusalText(F.REFUSALS.tooHeavy, CHAMBER, fish(F.PRESSED_FISH, 12.5))
-    == "Too heavy for the Smokehouse: 12.5 kg. It takes pieces up to 12 kg.")
+check("too heavy for the Smokehouse names its own limit", RackUI.refusalText(F.REFUSALS.tooHeavy, CHAMBER, fish(F.PRESSED_FISH, 15.5))
+    == "Too heavy for the Smokehouse: 15.5 kg. It takes pieces up to 15 kg.")
 check("a link has no hours left to wait on", RackUI.soonestHours({ pieces = { hung } }, ledger) == nil)
 
 H.done()

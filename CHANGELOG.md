@@ -1,5 +1,8 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.106
+- The Smokehouse (TP Core's) takes fish and meat up to 15 kg, as the Gantry: README, guide, rack tests.
+
 ## 0.4.105
 - **The racks are TP Core's** (user, 2026-11-29; Core 0.1.85, ROADMAP section 9): the Drying Frame, Hanging Beam,
   Gantry, their record, room, menu, Rack Info and Smokehouse Info, the hang and take action, their World, entities,
