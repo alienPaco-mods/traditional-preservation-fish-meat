@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.107
+- Each hanging piece's row carries its id, so Rack Info and Smokehouse Info take one off by a right click on its row
+  (TP Core 0.1.87).
+
 ## 0.4.106
 - The Smokehouse (TP Core's) takes fish and meat up to 15 kg, as the Gantry: README, guide, rack tests.
 

@@ -87,6 +87,8 @@ check("the window's take lists: done ids and every id, and why Take Done waits",
     and #shown.allIds == 3 and type(shown.waitText) == "string")
 check("an empty rack's wait says nothing hangs", RackUI.view({}, frame, "Open", ledger, 1000).waitText == "Nothing hangs on it.")
 check("every row has a popup", type(shown.pieces[1].popup) == "function" and type(shown.pieces[3].popup) == "function")
+check("each row carries its piece's id, for its right-click Take", shown.pieces[1].pieceId ~= nil
+    and shown.pieces[1].pieceId ~= shown.pieces[2].pieceId)
 
 local rotten = F.hangPiece(rack, fish(F.PRESSED_FISH, 0.5, "Perch (Salt Cured)"), "Open", ledger, 1000)
 rotten.state.spoiled, rotten.doneHour = 1, 1000

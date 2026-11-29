@@ -194,6 +194,7 @@ function RackUI.view(rack, hanger, place, ledger, now, fire)
     for _, piece in ipairs(rack.pieces or {}) do
         local row = RackUI.pieceRow(piece, ledger, now)
         row.icon = F.pieceDone(piece) and doneLook(piece, now).icon or iconOf(piece)
+        row.pieceId = piece.id
         table.insert(pieces, row)
         weather = weather or row.weather == true
         if F.pieceDone(piece) then done = done + 1 end
