@@ -51,10 +51,12 @@ local function placing(spriteName, inRoom)
     getCell = realCell
     return fits
 end
-check("a Gantry and a Hanging Beam can be put down in a room", placing("traditionalpreservationfishmeat_02_3", true)
-    and placing("traditionalpreservationfishmeat_02_2", true) and placing("traditionalpreservationfishmeat_02_0", true))
-check("but can outdoors or under an open roof", placing("traditionalpreservationfishmeat_02_2", false))
-check("and the frame can go anywhere", placing("traditionalpreservationfishmeat_01_0", true))
+-- The racks are TP Core's since 0.1.85 (RACK_SPRITES: the frame, the Beam, the Gantry, each S then E).
+local RACKS = require("TraditionalPreservationCore/Tiles").RACK_SPRITES
+check("a Gantry and a Hanging Beam can be put down in a room", placing(RACKS[6], true)
+    and placing(RACKS[5], true) and placing(RACKS[3], true))
+check("but can outdoors or under an open roof", placing(RACKS[5], false))
+check("and the frame can go anywhere", placing(RACKS[1], true))
 
 -- Names follow the days in any container the inventory shows
 local renamed = {}

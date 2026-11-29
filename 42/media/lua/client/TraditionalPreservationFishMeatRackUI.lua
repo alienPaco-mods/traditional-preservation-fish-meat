@@ -1,21 +1,17 @@
--- Traditional Preservation (Fish & Meat): the right-click menu of a Drying Frame, a Hanging Beam, a Gantry or TP Core's
--- Smokehouse (what it holds, Info, a Hang submenu a group (Salt Fish, Gutted Fish, Corned Meat, Country Cured Meat,
--- Sausages) with a row for each kind carried, One / All, Take Done, Take Everything Off; TPFMRack does the hand
--- jobs) and Rack Info, its info window (TP Core's InfoWindow, its pieces in TP Core's scrolling list). A rack's window
--- is on the settled look (all_info_mock): a band with its state, the Station rows, the load as cells (what is dragged
--- onto them hangs) with the racks' lore, then one row a piece: its bar and text from the stack status it always had
--- (Info.batch on the piece's own state), what holds it back as its warning, its process for the by-process sort, and
--- a popup with its method, what it comes out as, the time left and any warning. Opening it brings the rack up to
--- now, as the World's look does. Smokehouse Info is the same window with the joined Stone Hearth's fire as its band
--- (TP Core's SmokehouseUI.band), the farm smokehouse's lore, and each piece's own smoke under its bar.
+-- Traditional Preservation (Fish & Meat): what this mod's pieces show in TP Core's racks' menu and window (the racks
+-- and the Smokehouse's hanging are Core's since 0.1.85: RackUI, its menu and Rack Info, TPRack the hand jobs). The
+-- menu's Hang submenus a group (Salt Fish, Gutted Fish, Corned Meat, Country Cured Meat, Sausages) with a row for each
+-- kind carried, and Rack Info on the settled look (all_info_mock): a band with the rack's state, the Station rows,
+-- the load as cells (what is dragged onto them hangs) with the racks' lore, then one row a piece: its bar and text
+-- from the stack status it always had (Info.batch on the piece's own state), what holds it back as its warning, its
+-- process for the by-process sort, and a popup with its method, what it comes out as, the time left and any warning.
+-- Smokehouse Info is the same window with the joined Stone Hearth's fire as its band (TP Core's SmokehouseUI.band),
+-- the farm smokehouse's lore, and each piece's own smoke under its bar. Given to Core with RackUI.kind and words.
 require "TraditionalPreservationFishMeatInfo"
-require "TimedActions/TPFMRack"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
-local StationReport = require "TraditionalPreservationCore/StationReport"
-local PiecesUI = require "TraditionalPreservationCore/PiecesUI"
 local UI = require "TraditionalPreservationCore/UI"
 local Smokehouse = require "TraditionalPreservationCore/Smokehouse"
-local SmokehouseUI = require "TraditionalPreservationCore/SmokehouseUI"
+local CoreRackUI = require "TraditionalPreservationCore/RackUI"
 local F = TraditionalPreservationFishMeat
 local Info = TraditionalPreservationFishMeatInfo
 
@@ -58,16 +54,9 @@ local function doneLook(piece, now)
     return known
 end
 
--- Each rack's own icon, by its hanger's name: the menu's item icons, and Rack Info's outline (TP Core
--- tools/station_icons.py; the Smokehouse's is TP Core's).
-local RACK_ICONS = { frame = "media/textures/Item_DryingFrame.png", medium = "media/textures/Item_DryingBeamMedium.png",
-    large = "media/textures/Item_DryingBeamLarge.png", chamber = "media/textures/Item_SmokehouseChamber.png" }
-local STATION_ICONS = { frame = "media/textures/TPStation_DryingFrame.png", medium = "media/textures/TPStation_HangingBeam.png",
-    large = "media/textures/TPStation_Gantry.png", chamber = "media/textures/TPStation_Smokehouse.png" }
-
 -- The icon of what the first done piece comes off as (Salt Dried, Stockfish, Charque ...), for Take Done; else
 -- vanilla's crafted icon.
-local CRAFTED_ICON, RETURNED_ICON = "media/ui/Entity/Icon_Crafted_48x48.png", "media/ui/Entity/Icon_Returned_48x48.png"
+local CRAFTED_ICON = "media/ui/Entity/Icon_Crafted_48x48.png"
 local function firstDoneIcon(rack)
     for _, piece in ipairs(rack.pieces or {}) do
         if F.pieceDone(piece) then
@@ -300,41 +289,6 @@ local function fireOf(station)
     return Smokehouse.isChamber(station) and Info.fireWord(station) or nil
 end
 
--- The rack brought up to now at its place, and what the window shows.
-local function viewOf(station)
-    local rack, place = F.rackNow(station)
-    local rackView = RackUI.view(rack, F.hangerOf(station), place, F.getLedger(), getGameTime():getWorldAgeHours(), fireOf(station))
-    rackView.doneIcon = firstDoneIcon(rack)
-    -- Cold smoke counts only on a cool day (F.COLD_SMOKE_MAX): the Smokehouse's band says when it doesn't.
-    rackView.tooWarm = (F.getLedger().temperature or 0) > F.COLD_SMOKE_MAX
-    return rackView
-end
-
-local RackWindow = InfoWindow:derive("TraditionalPreservationFishMeatRackWindow")
-
-function RackWindow:new(playerObj, station)
-    local o = InfoWindow.new(self, playerObj, station)
-    local hanger = F.hangerOf(station).name
-    o.title = getText(KEY .. "RackTitle_" .. hanger)
-    o.widthKey = "TraditionalPreservationFishMeat." .. hanger   -- each rack keeps its own width
-    return o
-end
-
--- What is dragged onto the load's cells hangs, by the menu's rules.
-local function rackDrop(window)
-    local function judge(items)
-        local rack, place = F.rackNow(window.station)
-        return RackUI.dropJudge(rack, F.hangerOf(window.station), place, items)
-    end
-    local function drop(take) RackUI.hang(window.playerObj, window.station, take) end
-    return { judge = judge, drop = drop }
-end
-
-function RackWindow:refresh()
-    self.rackView = viewOf(self.station)
-    self.drop = self.drop or rackDrop(self)
-end
-
 -- The notes under a rack's window: done pieces keep, times assume the weather, and how to hang.
 local function rackNotes(rackView, chamber)
     local notes = {}
@@ -345,61 +299,23 @@ local function rackNotes(rackView, chamber)
     return notes
 end
 
--- Rack Info and Smokehouse Info on the settled look (all_info_mock): a band (a rack's state; the Smokehouse's joined
--- Stone Hearth's fire, TP Core's SmokehouseUI.band), the Station block, the load as cells with their lore beside them
--- (what is dragged onto them hangs), the pieces hanging (in the Smokehouse each with its smoke under its bar), Take
--- Done and Take All, then notes.
-function RackWindow:render()
-    ISCollapsableWindow.render(self)
-    if self.isCollapsed or not self.rackView then return end
-    local rackView = self.rackView
-    local chamber = Smokehouse.isChamber(self.station)
-    local y
-    if chamber then
-        y = SmokehouseUI.band(self, self.station, rackView.tooWarm)
-    else
-        local band = rackView.band
-        y = self:band(getText(band[1]), band[2], band[3][1], band[3][2])
-    end
-    y = self:stationBlock(y, STATION_ICONS[F.hangerOf(self.station).name], rackView.place, rackView.temperature,
-        rackView.stationRows)
-    y = self:section(y, "IGUI_TraditionalPreservationCore_SectionHolds")
-    local holding = rackView.holding
-    holding.drop = self.drop
-    y = self:holds(y, { holding }, getText(KEY .. (chamber and "SmokehouseLore" or "RackLore")))
-    if #rackView.pieces > 0 then
-        y = self:pieceListBlock(y, KEY .. "RackHanging", UI.say(KEY .. "RackListCount", tostring(#rackView.pieces)),
-            rackView.pieces)
-    end
-    local station, playerObj = self.station, self.playerObj
-    local done, all = rackView.doneIds, rackView.allIds
-    y = self:buttonRow(y, {
-        { title = UI.say("ContextMenu_TraditionalPreservationFishMeat_RackTakeDone", tostring(#done)), icon = rackView.doneIcon,
-          enabled = #done > 0, tooltip = #done == 0 and rackView.waitText or nil,
-          onClick = function() RackUI.take(playerObj, station, done) end },
-        { title = UI.say("ContextMenu_TraditionalPreservationFishMeat_RackTakeAllCount", tostring(#all)), icon = RETURNED_ICON,
-          enabled = #all > 0, tooltip = #all > #done and getText(KEY .. "RackTakeAllHelp") or nil,
-          onClick = function() RackUI.take(playerObj, station, all) end },
-    })
-    self:drawNotes(y, rackNotes(rackView, chamber))
+-- The rack (brought up to now at its place by Core) and what the window shows: the view, with Take Done's icon, the
+-- Smokehouse's cool-day check and the window's notes.
+local function windowView(station, rack, place)
+    local rackView = RackUI.view(rack, F.hangerOf(station), place, F.getLedger(), getGameTime():getWorldAgeHours(), fireOf(station))
+    rackView.doneIcon = firstDoneIcon(rack)
+    -- Cold smoke counts only on a cool day (F.COLD_SMOKE_MAX): the Smokehouse's band says when it doesn't.
+    rackView.tooWarm = (F.getLedger().temperature or 0) > F.COLD_SMOKE_MAX
+    rackView.notes = rackNotes(rackView, Smokehouse.isChamber(station))
+    return rackView
 end
 
--- Opens Rack Info on a Drying Frame, Hanging Beam or Gantry, or Smokehouse Info on any tile of the Smokehouse.
-function RackUI.open(playerObj, station)
-    InfoWindow.open(RackWindow, playerObj, station)
-end
--- The Smokehouse once, by its record tile.
-StationReport.add(RackWindow, function(isoObject)
-    if Smokehouse.isChamber(isoObject) then return Smokehouse.recordTile(isoObject) end
-    return F.isRack(isoObject) and isoObject or nil
-end)
-
+-- Opens Rack Info or Smokehouse Info (TP Core's); what the menu and window serve, Core's.
+RackUI.open = CoreRackUI.open
 RackUI.isRack = F.isRack
-
--- What this menu and window serve: the three racks and the Smokehouse.
-function RackUI.isHanger(isoObject)
-    return F.isRack(isoObject) or Smokehouse.isChamber(isoObject)
-end
+RackUI.isHanger = CoreRackUI.isHanger
+RackUI.hang = CoreRackUI.hang
+RackUI.take = CoreRackUI.take
 
 -- The menu
 
@@ -557,110 +473,27 @@ local function hangable(item)
     return instanceof(item, "Food") and F.fishRefusal(item:getFullType()) == nil
 end
 
--- Moves the pieces into the inventory (from a loot window, a bag; not equipped), then walks to the rack and queues a hang a piece:
--- vanilla's order, so a crate left behind is no matter.
-function RackUI.hang(playerObj, station, items)
-    if #items == 0 then return end
-    for _, item in ipairs(items) do ISInventoryPaneContextMenu.transferIfNeeded(playerObj, item) end
-    if not UI.walkTo(playerObj, station) then return end
-    for _, item in ipairs(items) do ISTimedActionQueue.add(TPFMRack:new(playerObj, station, "hang", item)) end
-end
-local onHang = RackUI.hang
-
--- A script item's icon by its full type.
-
-local function iconOfType(fullType)
-    local script = ScriptManager.instance:getItem(fullType)
-    return script and script:getNormalTexture()
-end
-
--- The piece first in hang order that is done (doneOnly) or any, or nil.
-local function firstPiece(rack, doneOnly)
-    for _, piece in ipairs(rack.pieces or {}) do
-        if not doneOnly or F.pieceDone(piece) then return piece end
-    end
-end
-
--- Walks to the rack and queues a take a piece, by id.
-function RackUI.take(playerObj, station, ids)
-    if #ids == 0 or not UI.walkTo(playerObj, station) then return end
-    for _, id in ipairs(ids) do ISTimedActionQueue.add(TPFMRack:new(playerObj, station, "take", nil, id)) end
-end
-local onTake = RackUI.take
-
-local function addRackMenu(context, playerObj, station)
-    local rack, place = F.rackNow(station)
-    local hanger = F.hangerOf(station)
-    local limits = F.RACK_LIMITS[hanger.name]
-    local rackIcon = getTexture(RACK_ICONS[hanger.name])
-    local option = context:addOption(getText(KEY .. "RackName_" .. hanger.name))
-    option.iconTexture = rackIcon
-    local menu = context:getNew(context)
-    context:addSubMenu(option, menu)
-
-    local status = menu:addOption(UI.say(KEY .. "RackMenuHolds", tostring(F.rackCount(rack)),
-        string.format("%.1f", F.rackWeight(rack)), tostring(limits.total)))
-    status.isDisabled = true
-    status.iconTexture = rackIcon
+-- The Smokehouse's fire for the menu's status row: its place, then the joined Stone Hearth's fire.
+local function placeText(station, place)
     local fire = fireOf(station)
-    UI.tooltip(status, fire and UI.placeName(place) .. " <LINE> " .. getText(KEY .. "InfoFire") .. ": "
-        .. getText(KEY .. "InfoFire" .. string.upper(string.sub(fire, 1, 1)) .. string.sub(fire, 2)) or UI.placeName(place))
-    local info = menu:addOption(getText(KEY .. "RackInfo_" .. hanger.name), playerObj, RackUI.open, station)
-    info.iconTexture = rackIcon
-    UI.topInfo(context, getText(KEY .. "RackInfo_" .. hanger.name), rackIcon, playerObj, RackUI.open, station)
-
-    for _, group in ipairs(RackUI.hangGroups(rack, hanger, place, UI.findItems(playerObj, hangable))) do
-        local groupOption = menu:addOption(group.label)
-        groupOption.iconTexture = group.rows[1].icon
-        local sub = menu:getNew(menu)
-        menu:addSubMenu(groupOption, sub)
-        if group.refusal then UI.refuse(groupOption, group.refusal) end
-        for _, row in ipairs(group.rows) do
-            -- A refused or full row stays clickable, to read why: clicking it does nothing.
-            local hangOption = PiecesUI.row(sub, row, function(chosen)
-                if row.room > 0 then onHang(playerObj, station, chosen) end
-            end)
-            hangOption.iconTexture = row.icon
-        end
-    end
-
-    -- Take Done is always there: greyed until a piece is done, saying when the next will be.
-    local done, all = F.pieceIds(rack, true), F.pieceIds(rack)
-    local finished = menu:addOption(UI.say("ContextMenu_TraditionalPreservationFishMeat_RackTakeDone", tostring(#done)),
-        playerObj, onTake, station, done)
-    -- What the first finished piece comes off as (Salt Dried, Stockfish, Charque, Hot Smoked ...); greyed, the rack's own.
-    local firstDone = firstPiece(rack, true)
-    finished.iconTexture = firstDone and iconOfType(F.pieceOutputType(firstDone)) or rackIcon
-    if #done == 0 then UI.disable(finished, RackUI.waitText(rack, F.getLedger())) end
-    if #all > #done then
-        local takeAll = menu:addOption(getText("ContextMenu_TraditionalPreservationFishMeat_RackTakeAll"), playerObj, onTake, station, all)
-        takeAll.iconTexture = iconOfType(firstPiece(rack).fullType)
-        UI.tooltip(takeAll, getText(KEY .. "RackTakeAllHelp"))
-    end
+    return fire and UI.placeName(place) .. " <LINE> " .. getText(KEY .. "InfoFire") .. ": "
+        .. getText(KEY .. "InfoFire" .. string.upper(string.sub(fire, 1, 1)) .. string.sub(fire, 2)) or UI.placeName(place)
 end
 
--- One menu a rack, and one for the Smokehouse whichever of its tiles were clicked (counted by its record tile).
-local function onFillContextMenu(playerNum, context, worldobjects, test)
-    local seen = {}
-    for _, isoObject in ipairs(worldobjects) do
-        local key = Smokehouse.isChamber(isoObject) and Smokehouse.recordTile(isoObject) or isoObject
-        if RackUI.isHanger(isoObject) and not seen[key] then
-            if test then return ISWorldObjectContextMenu.setTest() end
-            seen[key] = true
-            addRackMenu(context, getSpecificPlayer(playerNum), isoObject)
-        end
-    end
-end
-
-Events.OnFillWorldObjectContextMenu.Add(onFillContextMenu)
-
--- A rack or a Smokehouse with anything on it stays where it is (no station moves mid-process); the Smokehouse's
--- record is on one of its tiles.
-UI.keepInPlace(function(isoObject)
-    if not RackUI.isHanger(isoObject) then return nil end
-    if Smokehouse.isChamber(isoObject) then isoObject = Smokehouse.recordTile(isoObject) end
-    if not isoObject:hasModData() then return nil end
-    local modData = isoObject:getModData().movableData
-    local rack = modData and modData[F.RACK_KEY]
-    return (rack ~= nil and F.rackCount(rack) > 0) or nil
-end)
+-- This mod's pieces in TP Core's racks' menu and window.
+CoreRackUI.kind("fishmeat", {
+    view = windowView,
+    hangGroups = function(rack, hanger, place, playerObj)
+        return RackUI.hangGroups(rack, hanger, place, UI.findItems(playerObj, hangable))
+    end,
+    dropJudge = RackUI.dropJudge,
+    waitText = function(rack) return RackUI.waitText(rack, F.getLedger()) end,
+    placeText = placeText,
+})
+CoreRackUI.words({
+    holds = KEY .. "RackMenuHolds", takeDone = "ContextMenu_TraditionalPreservationFishMeat_RackTakeDone",
+    takeAll = "ContextMenu_TraditionalPreservationFishMeat_RackTakeAll",
+    takeAllCount = "ContextMenu_TraditionalPreservationFishMeat_RackTakeAllCount", takeAllHelp = KEY .. "RackTakeAllHelp",
+    hanging = KEY .. "RackHanging", listCount = KEY .. "RackListCount", lore = KEY .. "RackLore",
+    chamberLore = KEY .. "SmokehouseLore", widthPrefix = "TraditionalPreservationFishMeat.",
+})

@@ -316,10 +316,10 @@ frame, it all goes on; orange, some will be refused; red, none.
 |---|---|---|---|---|---|
 | **Drying Frame** | Carpentry 2 | 6 long sticks, 3 nails, 4 twine | 20 kg, 200 pieces | 2.5 kg: small fish, every cut | Anywhere, a room too |
 | **Hanging Beam** | Carpentry 4 | 6 planks, 6 nails, 1 large hook | 60 kg, 48 pieces | 5 kg | Anywhere: open air, under a roof, in a room or a basement |
-| **Gantry** | Carpentry 6 | 2 logs, 2 planks, 8 nails, 2 large hooks | 100 kg, 12 pieces | 12 kg | Anywhere but in front of a door |
+| **Gantry** | Carpentry 6 | 2 logs, 2 planks, 8 nails, 2 large hooks | 100 kg, 12 pieces | 15 kg | Anywhere but in front of a door |
 | **Smokehouse** | Carpentry 5 | 14 planks, 20 nails, 2 large hooks | 90 kg, 150 pieces | 12 kg | Open air or under an open roof; four tiles, two by two; chapter 10 |
 
-The biggest fish: none over 12 kg fits a Gantry, so **Split Fish** the giants and hang the halves.
+The biggest fish: none over 15 kg fits a Gantry, so **Split Fish** the giants and hang the halves.
 
 | What hangs | Frame, Beam, Gantry | Smokehouse |
 |---|---|---|

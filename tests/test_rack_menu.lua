@@ -1,4 +1,4 @@
--- Checks a rack's right-click menu and its hand jobs (TPFMRack) with stand-ins for the engine: the status row, Info,
+-- Checks a rack's right-click menu and its hand jobs (TP Core's TPRack, its racks since 0.1.85) with stand-ins for the engine: the status row, Info,
 -- the Hang rows (One / All, refusals with their reason), hanging, Take Done and Take Everything Off, and that a rack
 -- holding anything stays put. Run from the mod folder: luajit tests/test_rack_menu.lua
 local H = dofile((os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/tests/harness.lua")
@@ -118,7 +118,7 @@ local onFillMenu = handlers[#handlers]
 
 local modData = {}
 local frameObject = {
-    getSprite = function() return { getName = function() return F.spriteName(6) end } end,
+    getSprite = function() return { getName = function() return require("TraditionalPreservationCore/Tiles").RACK_SPRITES[1] end } end,
     getModData = function() return modData end,
     hasModData = function() return true end,
     getSquare = function() return square end,
@@ -233,7 +233,7 @@ table.insert(ui.carried, cured(0.4, "Perch (Salt Cured)"))
 top, menu = menuFor()
 local perch = named(named(menu, "Hang Salt Fish").subOption, "Perch")
 check("on a full frame a row is refused: full", perch.notAvailable == true and perch.toolTip.description:find("Full", 1, true) ~= nil)
-local action = TPFMRack:new(playerObj, frameObject, "hang", ui.carried[#ui.carried])
+local action = TPRack:new(playerObj, frameObject, "hang", ui.carried[#ui.carried])
 check("and a hang queued before it filled drops out", action:isValid() == false)
 
 H.done()

@@ -259,7 +259,7 @@ check("but not raw fish", T.fishRefusal("Base.Walleye") == "IGUI_TraditionalPres
 
 -- The frame
 check("a full frame is 20 weight", T.STACK_WEIGHT * T.MAX_STACKS == 20)
-check("every station finds its hanger, either way round", T.hangerFor(7) == T.HANGERS[6] and T.hangerFor(409) == T.HANGERS[408] and T.hangerFor(410) == T.HANGERS[410])
+check("every station finds its hanger, either way round", T.hangerFor(103) == T.HANGERS[102] and T.hangerFor(105) == T.HANGERS[104] and T.hangerFor(106) == T.HANGERS[106])
 check("a tub has none", T.hangerFor(0) == nil and T.hangerFor(5) == nil)
 check("the Smokehouse (TP Core's) has its own hanger, closed", T.CHAMBER_HANGER.closed and T.hangerFor(856) == nil)
 check("gutted fish hang in the open, under an open roof or in a room (a shut one waits for a window)",
@@ -303,19 +303,23 @@ check("the beams go up in a room or out of one, but not in front of a door", T.d
 gridSquare(30, 31, { "a crate" })
 check("the Smokehouse's door needs its front free", not T.doorFree(building(gridSquare(30, 30), CHAMBER_DOOR))
     and T.doorFree(building(gridSquare(31, 30), CHAMBER_DOOR)))
-for name, rule in pairs({ Medium = "doorFree", Large = "doorFree" }) do
-    local entity = io.open("42/media/scripts/entities/entity_Drying_Beam_" .. name .. ".txt"):read("*a")
-    check(name .. " beam: " .. rule, entity:find("OnIsValid = TraditionalPreservationFishMeat." .. rule .. ",", 1, true) ~= nil)
+-- The racks are TP Core's (0.1.85): the beams build with Core's doorFits, the same rule as doorFree (Doors.fits).
+local CORE_SCRIPTS = (os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/42/media/scripts/entities/"
+for name, rule in pairs({ Medium = "doorFits", Large = "doorFits" }) do
+    local entity = io.open(CORE_SCRIPTS .. "entity_Drying_Beam_" .. name .. ".txt"):read("*a")
+    check(name .. " beam: " .. rule, entity:find("OnIsValid = TraditionalPreservationCore." .. rule .. ",", 1, true) ~= nil)
 end
 do
     local Tiles = require "TraditionalPreservationFishMeat/Tiles"
-    local medium, large = T.spriteName(408), T.spriteName(410)
+    local CoreTiles = require "TraditionalPreservationCore/Tiles"
+    local medium, large = CoreTiles.RACK_SPRITES[3], CoreTiles.RACK_SPRITES[5]
+    local kept = {}
+    for _, name in ipairs(require("TraditionalPreservationCore/Rack").SPRITES) do kept[name] = true end
     check("no beam is kept out of rooms (the Smokehouse is TP Core's); both keep doors free", Tiles.OUTDOOR == nil
-        and Tiles.DOOR_KEPT[medium] and Tiles.DOOR_KEPT[large])
+        and kept[medium] and kept[large])
 end
--- The Salting Tub is TP Core's (0.1.82): its entity is there.
-local CORE_SCRIPTS = (os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/42/media/scripts/entities/"
-for file, folder in pairs({ Drying_Frame = "42/media/scripts/entities/", Salting_Tub = CORE_SCRIPTS,
+-- The Salting Tub is TP Core's (0.1.82), the frame too (0.1.85): their entities are there.
+for file, folder in pairs({ Drying_Frame = CORE_SCRIPTS, Salting_Tub = CORE_SCRIPTS,
         Stockfish_Pallet = "42/media/scripts/entities/" }) do
     check(file .. ": the frame, tub and pallet only mind the doors",
         io.open(folder .. "entity_" .. file .. ".txt"):read("*a"):find("OnIsValid = TraditionalPreservationCore.doorFits,", 1, true) ~= nil)
@@ -1421,7 +1425,7 @@ check("and goes through canRinseInput and onCreateRinsed", rinseRecipe:find("OnT
     check("Corned poultry keeps 3 / 6 days, the steak its script's", cornedChicken.offAge == 3 and cornedChicken.offAgeMax == 6
         and cornedSteak.offAge == nil and cornedChicken.name == "ChickenWhole (Corned)" and cornedChicken.modelIndex == 10
         and T.curedFromTub({ piece = T.tubPiece(rabbit, 0), method = "corn", spoiled = 0 }, hours).modelIndex == 15)
-    local frame, beam, gantry, shed = T.HANGERS[6], T.HANGERS[408], T.HANGERS[410], { closed = true }
+    local frame, beam, gantry, shed = T.HANGERS[102], T.HANGERS[104], T.HANGERS[106], { closed = true }
     check("pork that isn't Country Cured hangs in the Smokehouse only", T.meatRefusal(frame, "Open", pork) == "IGUI_TraditionalPreservationFishMeat_PorkSmokehouse"
         and T.meatRefusal(frame, "Covered", pork) == "IGUI_TraditionalPreservationFishMeat_PorkSmokehouse"
         and T.meatRefusal(shed, "Sheltered", pork) == nil and T.meatRefusal(frame, "Open", curedSteak) == nil)
@@ -1571,12 +1575,12 @@ end)()
     local function takes(hanger, place, fullType)
         return T.rackRefusal({}, hanger, place, newFood(fullType, { ActualWeight = 0.5 }))
     end
-    check("Corned meat hangs on every rack in the open, and in the Smokehouse", takes(T.HANGERS[6], "Open", T.CURED_MEAT) == nil
-        and takes(T.HANGERS[408], "Open", T.CURED_MEAT) == nil and takes(T.HANGERS[410], "Open", T.CURED_MEAT) == nil
+    check("Corned meat hangs on every rack in the open, and in the Smokehouse", takes(T.HANGERS[102], "Open", T.CURED_MEAT) == nil
+        and takes(T.HANGERS[104], "Open", T.CURED_MEAT) == nil and takes(T.HANGERS[106], "Open", T.CURED_MEAT) == nil
         and takes(T.CHAMBER_HANGER, "Smokehouse", T.CURED_MEAT) == nil)
-    check("salt fish too", takes(T.HANGERS[6], "Open", T.PRESSED_FISH) == nil and takes(T.CHAMBER_HANGER, "Smokehouse", T.PRESSED_FISH) == nil)
+    check("salt fish too", takes(T.HANGERS[102], "Open", T.PRESSED_FISH) == nil and takes(T.CHAMBER_HANGER, "Smokehouse", T.PRESSED_FISH) == nil)
     check("but not cold drying in the Smokehouse: it needs moving air", takes(T.CHAMBER_HANGER, "Smokehouse", T.GUTTED_FISH)
-        == T.REFUSALS.noColdIndoors and takes(T.HANGERS[6], "Open", T.GUTTED_FISH) == nil)
+        == T.REFUSALS.noColdIndoors and takes(T.HANGERS[102], "Open", T.GUTTED_FISH) == nil)
     check("no hang recipe is left: the racks and the Smokehouse hang from their menus",
         not meatScript:find("craftRecipe HangMeatToDry", 1, true) and not fishScript:find("craftRecipe HangFishTo", 1, true))
     for _, stage in ipairs({ "Charque", "SoakedCharque" }) do

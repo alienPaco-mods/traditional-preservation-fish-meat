@@ -106,8 +106,9 @@ local T, W = TraditionalPreservationFishMeat, TraditionalPreservationFishMeatWor
 local TubWorld = TraditionalPreservationCoreSaltingTub
 local PRESSED, GUTTED = "TraditionalPreservationFishMeat.SaltPressedFish", "TraditionalPreservationFishMeat.GuttedFish"
 
+-- The racks are TP Core's since 0.1.85: their tiles are Core's 102 to 107 (the frame, the Beam, the Gantry).
 check("the map loader knows the tub (Core's), the frame and both beams", loaders.traditionalpreservationcore_01_16
-    and loaders.traditionalpreservationfishmeat_01_7 and loaders.traditionalpreservationfishmeat_02_0 and loaders.traditionalpreservationfishmeat_02_3)
+    and loaders.traditionalpreservationcore_01_103 and loaders.traditionalpreservationcore_01_104 and loaders.traditionalpreservationcore_01_107)
 check("and nothing else", loaders.traditionalpreservationfishmeat_01_8 == nil)
 local shedTilesLoaded = true
 for _, name in ipairs(require("TraditionalPreservationCore/Tiles").CHAMBERS) do shedTilesLoaded = shedTilesLoaded and loaders[name] ~= nil end
@@ -126,11 +127,11 @@ local function hang(rackStation, fullType, weight, style, share, done)
     if done then piece.doneHour = 100 end
     return piece
 end
-local shed = station("traditionalpreservationfishmeat_01_6", 1, false, {}, {}, {})
+local shed = station("traditionalpreservationcore_01_102", 1, false, {}, {}, {})
 local first = hang(shed, PRESSED, 2.5, T.STYLE_SALT, 1, true)
 hang(shed, GUTTED, 2.5, T.STYLE_GUTTED, 0.5)
 hang(shed, PRESSED, 0.4, T.STYLE_SALT, 0)
-loaders.traditionalpreservationfishmeat_01_6(shed)
+loaders.traditionalpreservationcore_01_102(shed)
 tick(30)
 -- Salt first (hung first): spot 1 the done fish (tile 2: salt, dry), spot 2 the done fish's end and the fresh one
 -- (tile 0, the least dry); then the gutted fish halfway in spot 3 (tile 7: gutted, half dry), face 0; a tile is
@@ -141,20 +142,20 @@ check("its pieces learn they are indoors", first.state.place == "Sheltered")
 tick(30)
 check("an unchanged rack is left alone", shed.clears == 1)
 
-local yard = station("traditionalpreservationfishmeat_01_7", 2, true, {}, {}, {})
+local yard = station("traditionalpreservationcore_01_103", 2, true, {}, {}, {})
 local outdoors = hang(yard, PRESSED, 0.5, T.STYLE_SALT, 0.1)
 W.track(yard)
 tick(30)
 check("an open frame is open", outdoors.state.place == "Open" and yard.sprites[1] == "traditionalpreservationfishmeat_01_9")
 
-local porch = station("traditionalpreservationfishmeat_01_7", 4, false, {}, {}, {})
+local porch = station("traditionalpreservationcore_01_103", 4, false, {}, {}, {})
 porch.porch = true
 local porched = hang(porch, PRESSED, 0.5, T.STYLE_SALT, 0.1)
 W.refresh(porch)
 check("a frame under an open roof is covered, and a refresh tracks it", porched.state.place == "Covered" and #porch.sprites == 1)
 
 -- Charque: meat half dry (tile 10) in spot 1: 8 + 10 x 8 x 2 = 168.
-local meatRack = station("traditionalpreservationfishmeat_01_6", 5, true, {}, {}, {})
+local meatRack = station("traditionalpreservationcore_01_102", 5, true, {}, {}, {})
 hang(meatRack, T.CURED_MEAT, 0.5, T.STYLE_MEAT, 0)
 meatRack.pieces = T.rackOf(meatRack).pieces
 meatRack.pieces[1].state.dried = T.CHARQUE_HOURS * 0.5
@@ -166,23 +167,23 @@ local function piece(method, weight, style, spoiled)
     return { weight = weight, method = method, state = { dried = 0, spoiled = spoiled, style = style } }
 end
 local spots = T.rackSpots({ pieces = { piece("salt", 1.5, T.STYLE_SALT), piece("salt", 1.5, T.STYLE_SALT_HALF),
-    piece("salt", 1.5, T.STYLE_SALT) } }, T.HANGERS[6])
+    piece("salt", 1.5, T.STYLE_SALT) } }, T.HANGERS[102])
 check("a piece over a spot's edge fills both spots: 4.5 kg, 2 spots, the middle fish in both",
     spots[1] == T.spotTile(T.STYLE_SALT, 0) and spots[2] == T.spotTile(T.STYLE_SALT_HALF, 0) and spots[3] == nil)
 local mixedFrame = { pieces = {} }
 for _ = 1, 7 do table.insert(mixedFrame.pieces, piece("salt", 2.5, T.STYLE_SALT)) end
 for _ = 1, 3 do table.insert(mixedFrame.pieces, piece("meat", 0.4, T.STYLE_MEAT)) end
-spots = T.rackSpots(mixedFrame, T.HANGERS[6])
+spots = T.rackSpots(mixedFrame, T.HANGERS[102])
 check("a frame full of fish with 3 steaks shows the meat: 7 fish spots, 1 meat", #spots == 8
     and spots[7] == T.spotTile(T.STYLE_SALT, 0) and spots[8] == T.spotTile(T.STYLE_MEAT, 0))
 spots = T.rackSpots({ pieces = { piece("salt", 0.3, T.STYLE_SALT), piece("cold", 0.3, T.STYLE_GUTTED),
-    piece("meat", 0.3, T.STYLE_MEAT) } }, T.HANGERS[6])
+    piece("meat", 0.3, T.STYLE_MEAT) } }, T.HANGERS[102])
 check("three light kinds take a spot each, though their weight fills one", spots[1] == 0
     and spots[2] == T.spotTile(T.STYLE_GUTTED, 0) and spots[3] == T.spotTile(T.STYLE_MEAT, 0) and spots[4] == nil)
-spots = T.rackSpots({ pieces = { piece("salt", 2, T.STYLE_SALT), piece("meat", 5, T.STYLE_MEAT), piece("cold", 8, T.STYLE_GUTTED) } }, T.HANGERS[410])
+spots = T.rackSpots({ pieces = { piece("salt", 2, T.STYLE_SALT), piece("meat", 5, T.STYLE_MEAT), piece("cold", 8, T.STYLE_GUTTED) } }, T.HANGERS[106])
 check("a Gantry with three kinds shows its two heaviest, in the order first hung", spots[1] == T.spotTile(T.STYLE_MEAT, 0)
     and spots[2] == T.spotTile(T.STYLE_GUTTED, 0))
-local gantrySpots = T.rackSpots({ pieces = { piece("salt", 12, T.STYLE_SALT, 1) } }, T.HANGERS[410])
+local gantrySpots = T.rackSpots({ pieces = { piece("salt", 12, T.STYLE_SALT, 1) } }, T.HANGERS[106])
 check("a Gantry's spot is 50 kg, and a rotted piece's spot is rotten", gantrySpots[1] == T.ROTTEN_TILE + T.ROTTEN_LOOKS.SALT
     and gantrySpots[2] == nil)
 -- A spot's 15 tiles (0.4.76): 4 looks x 3 stages, then a rotten one a kind; the frame's from 8, the Beam's from 412,
@@ -192,9 +193,9 @@ check("a spot has 15 tiles, the rotten ones last", T.SPOT_TILES == 15 and T.ROTT
 check("a style draws as its look: salt gutted as salt, a cold half as gutted", T.spotTile(T.STYLE_SALT_GUTTED, 1) == T.spotTile(T.STYLE_SALT, 1)
     and T.spotTile(T.STYLE_HALF, 1) == T.spotTile(T.STYLE_GUTTED, 1) and T.spotTile(T.STYLE_SALT_HALF, 1) == 4)
 check("the frame's last tile is 247, the Beam's 412 to 531, the Gantry's 532 to 591",
-    W.hangingSprite(T.HANGERS[6], 14, 8, 1) == 247 and W.hangingSprite(T.HANGERS[408], 0, 1, 0) == 412
-    and W.hangingSprite(T.HANGERS[408], 14, 4, 1) == 531 and W.hangingSprite(T.HANGERS[410], 0, 1, 0) == 532
-    and W.hangingSprite(T.HANGERS[410], 14, 2, 1) == 591)
+    W.hangingSprite(T.HANGERS[102], 14, 8, 1) == 247 and W.hangingSprite(T.HANGERS[104], 0, 1, 0) == 412
+    and W.hangingSprite(T.HANGERS[104], 14, 4, 1) == 531 and W.hangingSprite(T.HANGERS[106], 0, 1, 0) == 532
+    and W.hangingSprite(T.HANGERS[106], 14, 2, 1) == 591)
 check("two sheets, keeping their names", T.spriteName(407) == "traditionalpreservationfishmeat_01_407"
     and T.spriteName(408) == "traditionalpreservationfishmeat_02_0" and T.spriteIndex("traditionalpreservationfishmeat_02_471") == 879
     and T.spriteIndex("traditionalpreservationfishmeat_03_0") == nil)

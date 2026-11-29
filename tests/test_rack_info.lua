@@ -48,7 +48,7 @@ local function hasNote(shown, text)
 end
 
 -- A frame in the open on a dry summer day.
-local frame = F.HANGERS[6]
+local frame = F.HANGERS[102]
 local ledger = F.getLedger()
 ledger.temperature, ledger.seasonTemperature, ledger.wind, ledger.wetness = 22, 19, 0.3, 0
 ledger.openRate, ledger.coldRate = 1, 1
@@ -93,8 +93,8 @@ rotten.state.spoiled, rotten.doneHour = 1, 1000
 local row = RackUI.pieceRow(rotten, ledger, 1000)
 check("a rotted piece reads Rotten", row.text == "Rotten" and row.share == 1)
 
-local basement = RackUI.view({}, F.HANGERS[410], "Basement", ledger, 1000)
-check("an empty Gantry in a basement: its own limits, no wind, the empty note", valueOf(basement, "InfoHolds") == "0 of 12 pieces, 0.0 of 100 kg, up to 12 kg each"
+local basement = RackUI.view({}, F.HANGERS[106], "Basement", ledger, 1000)
+check("an empty Gantry in a basement: its own limits, no wind, the empty note", valueOf(basement, "InfoHolds") == "0 of 12 pieces, 0.0 of 100 kg, up to 15 kg each"
     and valueOf(basement, "Wind") == nil and valueOf(basement, "InfoWetness") == nil and hasNote(basement, "Nothing in it"))
 
 -- The popup: method, what it comes out as, time left, and a spoilage warning when there is one.
@@ -142,7 +142,7 @@ check("the pieces lightest first, all fitting", rows[1].room == 2 and rows[1].pi
 check("its hover says what is carried and what fits", rows[1].help:find("2 Bluegill (Salt Cured) carried, 0.9 kg.", 1, true) ~= nil
     and rows[1].help:find("2 fit: it has room for 20.0 kg more.", 1, true) ~= nil)
 check("a kind too heavy for a frame is refused, with every rack's limit", rows[3].room == 0
-    and rows[3].refusal == "Too heavy for a frame: 3.1 kg. A frame takes pieces up to 2.5 kg, a Beam up to 5 kg, a Gantry up to 12 kg.")
+    and rows[3].refusal == "Too heavy for a frame: 3.1 kg. A frame takes pieces up to 2.5 kg, a Beam up to 5 kg, a Gantry up to 15 kg.")
 local cellar = RackUI.hangRows({}, frame, "Basement", { named(F.GUTTED_FISH, 1, "Perch (Gutted)") })
 check("gutted fish in a basement is refused for its still air", cellar[1].room == 0
     and cellar[1].refusal == getText(F.REFUSALS.noColdIndoors))
@@ -193,7 +193,7 @@ shown = RackUI.view(frameRack, frame, "Open", ledger, 1000)
 word, text, look = shown.band[1]:gsub("^" .. KEY, ""), shown.band[2], shown.band[3]
 check("drying in the open: green, the wind and how many done", word == "RackBandDrying" and text == "a good drying wind, 1 of 2 done"
     and look == BAND.BAND_WORKING)
-word, text = bandOf(RackUI.view(frameRack, F.HANGERS[410], "Basement", ledger, 1000).pieces, "Basement")
+word, text = bandOf(RackUI.view(frameRack, F.HANGERS[106], "Basement", ledger, 1000).pieces, "Basement")
 check("drying below ground: no wind in the band", text == "1 of 2 done")
 drying.doneHour = 1000
 word, text = bandOf(RackUI.view(frameRack, frame, "Open", ledger, 1000).pieces, "Open")
@@ -213,8 +213,8 @@ local open = shown.stationRows
 check("the rack's own Station rows in the open: wind, wetness, heaviest piece (Place and Season are Core's)",
     #open == 3 and stationValue(open, "Wind") ~= nil and stationValue(open, "InfoWetness") == "0%"
     and stationValue(open, "RackPieces") == "up to 2.5 kg each" and stationValue(open, "Place") == nil)
-local below = RackUI.stationRows(F.HANGERS[410], "Basement", ledger)
-check("below ground: the heaviest piece only", #below == 1 and stationValue(below, "RackPieces") == "up to 12 kg each")
+local below = RackUI.stationRows(F.HANGERS[106], "Basement", ledger)
+check("below ground: the heaviest piece only", #below == 1 and stationValue(below, "RackPieces") == "up to 15 kg each")
 check("the Place row's temperature is the place's own", shown.place == "Open" and shown.temperature == F.ownTemperature(ledger, "Open"))
 
 local load = shown.holding
@@ -225,11 +225,11 @@ check("one kind hung: one part, fish", #load.parts == 1 and load.parts[1].patter
 local mixed = {}
 F.hangPiece(mixed, fish(F.PRESSED_FISH, 1, "Walleye (Salt Cured)"), "Open", ledger, 1000)
 F.hangPiece(mixed, fish(F.CURED_MEAT, 2, "Beef (Corned)"), "Covered", ledger, 1000)
-local parts = RackUI.holding(mixed, F.HANGERS[410]).parts
+local parts = RackUI.holding(mixed, F.HANGERS[106]).parts
 check("fish and meat: a part each, by weight", #parts == 2 and parts[1].pattern == RackUI.PATTERNS.salt
     and parts[2].pattern == RackUI.PATTERNS.meat and parts[2].weight == 2)
 check("an empty rack's cells have no parts", RackUI.holding({}, frame).parts == nil and RackUI.holding({}, frame).share == 0)
-local gantry = RackUI.holding({ pieces = { { weight = 1, method = "meat" }, { weight = 1, method = "meat" } } }, F.HANGERS[410])
+local gantry = RackUI.holding({ pieces = { { weight = 1, method = "meat" }, { weight = 1, method = "meat" } } }, F.HANGERS[106])
 check("a Gantry fills by count when that is fuller (2 of 12 pieces)", math.abs(gantry.share - 2 / 12) < 1e-6)
 
 check("a running piece has no warning", RackUI.pieceRow(drying, ledger, 1000).warning == nil)

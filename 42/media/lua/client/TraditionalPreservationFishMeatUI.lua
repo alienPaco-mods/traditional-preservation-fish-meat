@@ -1,7 +1,7 @@
--- Traditional Preservation (Fish & Meat): the stations' placement rules, the hourly renaming of fish and crocks, the
--- natural freezer's looks, Rinse at Sink, Tie / Untie Bale and the Stockfish Pallet's menu. The racks' and the
--- Smokehouse's menus and Info windows are in ...RackUI.lua; the Salting Tub is TP Core's (this mod's words for it in
--- ...TubUI.lua).
+-- Traditional Preservation (Fish & Meat): the pallet's placement rules, the hourly renaming of fish and crocks, the
+-- natural freezer's looks, Rinse at Sink, Tie / Untie Bale and the Stockfish Pallet's menu. The racks and the
+-- Smokehouse's hanging are TP Core's (RackUI: this mod's pieces in their menu and window in ...RackUI.lua); the Salting
+-- Tub is TP Core's (this mod's words for it in ...TubUI.lua).
 local UI = require "TraditionalPreservationCore/UI"
 local Transfer = require "TraditionalPreservationCore/Transfer"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
@@ -10,10 +10,7 @@ local Weather = require "TraditionalPreservationCore/Weather"
 local Tiles = require "TraditionalPreservationFishMeat/Tiles"
 local F = TraditionalPreservationFishMeat
 
--- The Gantry and the Hanging Beam keep out of a door's front, indoors or out (TP Core's Smokehouse keeps its own rules).
-UI.keepDoorsFree(Tiles.DOOR_KEPT)
--- Nor the frame or the pallet, at any fill.
-UI.keepDoorsFree(Tiles.STATIONS)
+-- The pallet keeps out of a door's front, at any fill (TP Core keeps its racks out).
 UI.keepDoorsFree({ Tiles.PALLET })
 UI.keepDoorsFree(Tiles.PALLET_STACKS)
 

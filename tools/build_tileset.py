@@ -3,11 +3,14 @@
 
 Tiles 2 and 3 are what shows in TP Core's Salting Tub packed with fish (the tub itself and its weighted overlay are
 Core's since 0.1.82; 0, 1, 4 and 5 are left empty), and the overlays for meat, pork and a leg are at TUB_MEAT, after
-everything else, so no tile number moves. Tiles 6 and 7
-are the Drying Frame. From tile 8 each rack's spots have their hanging tiles (SPOT_TILES a spot and face: four looks at
-three stages and a rotten one a kind), made from vanilla's fish and meat icons, which
-TraditionalPreservationFishMeatWorld.lua layers on top. In every pair the even tile is face S and the odd one face E.
-Workstations need their own sprite: the game refuses to load a world if two entities share one.
+everything else, so no tile number moves. The racks are TP Core's since 0.1.85 (its tools/rack_tiles.py paints them and
+holds their geometry, imported here): tiles 6 and 7 (the Drying Frame) and 408 to 411 (the Hanging Beam and the Gantry)
+are left empty. From tile 8 each rack's spots have their hanging tiles (SPOT_TILES a spot and face: four looks at
+three stages and a rotten one a kind), made from vanilla's fish and meat icons, which TP Core's RackWorld layers on
+top (this mod's kind's sprite). In every pair the even tile is face S and the odd one face E.
+
+The racks' build icons are the racks with this mod's salt fish on them, so this builder writes them into TP Core's
+textures (Item_DryingFrame.png, Item_DryingBeamMedium.png, Item_DryingBeamLarge.png).
 
 It also writes the item icons and the fish model textures to 42/media/textures. The model textures are vanilla's
 fish fillet recoloured and the Salt Cured (SaltPressedFish), Salt Dried and Cold Dried icons are vanilla's fish icons tinted, and the Half icons are those fish split open, so they read the game's files.
@@ -24,9 +27,15 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-sys.path.insert(0, str(Path(os.environ.get("TPCORE", Path(__file__).resolve().parents[2] / "TraditionalPreservationCore")) / "tools"))
+CORE = Path(os.environ.get("TPCORE", Path(__file__).resolve().parents[2] / "TraditionalPreservationCore"))
+sys.path.insert(0, str(CORE / "tools"))
 import pzart  # noqa: E402
 import salting_tub_tiles as salting_tub  # noqa: E402  TP Core's: the tub and its bed of salt
+from rack_tiles import (  # noqa: E402  TP Core's: the racks, their geometry and painters (Fish & Meat's until 0.1.85)
+    FRAME_HALF_LENGTH, HOOK_SHIFT, LARGE_BEAM_Z, LARGE_FISH_SCALE, LARGE_HALF_LENGTH, LARGE_HOOK_SIZE, LARGE_HOOKS,
+    LARGE_POST_RADIUS, MEDIUM_BEAM_Z, MEDIUM_FISH_SCALE, MEDIUM_HALF_LENGTH, MEDIUM_HOOK_SIZE, MEDIUM_HOOKS, POST_RADIUS,
+    SLOTS, TWINE, TWINE_DROP, hook_tip, large_hooks, medium_hooks, paint_frame, paint_hook, paint_large_beam,
+    paint_medium_beam, rail_point)
 from pzart import FOOT, TILE_W, TILE_H, light_at, project, shrink, tint  # noqa: E402
 
 GAME = Path.home() / ".local/share/Steam/steamapps/common/ProjectZomboid/projectzomboid"
@@ -49,13 +58,13 @@ ICON_SIZE = 32
 
 # The Salting Tub is TP Core's (0.1.82: its tub and weighted overlay are Core's tiles 16-19); tiles 0, 1, 4 and 5 that
 # held them are left empty, so no tile number moves. What shows in a tub being packed with fish or meat stays here.
+# The racks' tiles (TP Core's since 0.1.85), left empty here: the frame's 6 and 7, the beams' 408 to 411.
 TUB_FILLED, FRAME = 2, 6
 MEDIUM_BEAM, LARGE_BEAM = 408, 410
 # What hangs on a rack, a spot at a time (0.4.76): SPOT_TILES tiles a spot and face, numbered as spot_index. The frame's
 # from 8 (where its stack fish were), the Beam's from 412, the Gantry's after it; the rest of the old hanging numbers
 # stay empty, so no station's tile moves.
 FRAME_HANG, MEDIUM_HANG, LARGE_HANG = 8, 412, 532
-MEDIUM_HOOKS, LARGE_HOOKS = 4, 2
 FACES = ["S", "E"]
 # The Stockfish Pallet (one face, like vanilla's crates) and its stack of stockfish at a third, two thirds and full.
 PALLET, PALLET_STACK = 712, 713
@@ -94,32 +103,6 @@ BURIED_FISH_SPOTS = [(-10.0, -4.0, 24.0, 0.3), (11.0, -3.0, 22.0, 2.8), (0.0, 7.
 SALT_WEATHER = 0.3
 STICK_WEATHER = 0.32
 FISH_WEATHER = 0.14
-
-# The frame: two A-shaped ends joined by a top and a low rail, with the fish on twine.
-FRAME_HALF_LENGTH = 0.44
-FRAME_LEG_SPREAD = 0.3
-FRAME_TOP_Z = 128
-RAILS_Z = [118, 66]
-RAIL_SLOTS = [0.14, 0.38, 0.62, 0.86]
-SLOTS = [(rail, t) for rail in RAILS_Z for t in RAIL_SLOTS]
-# Sticks take their colours from vanilla's butcher hook.
-STICK_LIT = (98, 68, 44)
-STICK_MID = (74, 50, 33)
-STICK_DARK = (44, 30, 20)
-STICK_GRAIN = (0.72, 0.84, 0.92, 1.08, 1.2)
-END_GRAIN = (186, 146, 116)
-STRAW = [(150, 104, 42), (118, 80, 34), (84, 58, 30)]
-LEG_RADIUS, BRACE_RADIUS, RAIL_RADIUS = 2.5, 1.8, 2.1
-FRAME_BRACE_Z = 34
-FRAME_FOOT_SHADE = 0.5
-TWINE = (150, 132, 98)
-TWINE_DROP = 7
-
-# The beams: heavier timber than the frame, and iron hooks like vanilla's butcher hook.
-POST_RADIUS, BEAM_RADIUS = 4.2, 3.4
-LARGE_POST_RADIUS, LARGE_BEAM_RADIUS = 5.6, 4.6
-MEDIUM_HALF_LENGTH, MEDIUM_BEAM_Z, MEDIUM_HOOK_SIZE, MEDIUM_FISH_SCALE = 0.46, 132, 9, 1.3
-LARGE_HALF_LENGTH, LARGE_BEAM_Z, LARGE_HOOK_SIZE, LARGE_FISH_SCALE = 0.46, 160, 17.5, 1.9
 
 # A hanging fish fades from the first of these to the last as it dries, and salt blooms on it.
 FISH_STAGES = 5
@@ -162,7 +145,6 @@ HANGING_SCALE = 0.74
 BEAM_FISH = [("Fish_Walleye", 0), ("Fish_Sauger", 0)]
 TAIL_OVER_HOOK = 4
 HOOK_INTO_FISH = 1 / 3
-HOOK_SHIFT = 1.3
 OUTLINE_SHADE, OUTLINE_DEPTH = 0.62, 3
 SHADOW = (0, 0, 0, 110)
 
@@ -275,9 +257,6 @@ TILE_PROPS[PALLET] = [("BlocksPlacement", ""), ("CanScrap", ""), ("container", "
 for level in range(len(PALLET_LEVELS)):
     TILE_PROPS[PALLET_STACK + level] = []
 for face_index, face in enumerate(FACES):
-    TILE_PROPS[FRAME + face_index] = station_props("Frame", "Drying", face, "100")
-    TILE_PROPS[MEDIUM_BEAM + face_index] = station_props("BeamMedium", "Drying", face, "100")
-    TILE_PROPS[LARGE_BEAM + face_index] = station_props("BeamLarge", "Drying", face, "150")
     TILE_PROPS[TUB_FILLED + face_index] = [("Facing", face)]
     for meat_index in range(len(TUB_MEATS)):
         TILE_PROPS[TUB_MEAT + meat_index * len(FACES) + face_index] = [("Facing", face)]
@@ -419,160 +398,6 @@ def salt_layer(seed, fish=False, meat=None):
             for x, y, length, angle in BURIED_CUT_SPOTS:
                 paint_buried_cut(draw, rng, FOOT[0] + x, cy + y, length, angle + rng.uniform(-0.15, 0.15), BURIED_CUTS[meat])
     return salting_tub.salt_layer(seed, contents if fish or meat else None)
-
-
-def rail_point(face, along, across=0.0, z=0.0):
-    """along runs the length of the frame, across its width."""
-    if face == "S":
-        return project(along, across, z)
-    return project(across, along, z)
-
-
-def paint_stick(draw, rng, start, end, radius, cap=True):
-    """A long stick with the butcher hook's colours: round, so lit down one side and dark down the other,
-    wandering a little and changing thickness along its length, with pale end grain where it was cut."""
-    span = math.dist(start, end)
-    ux, uy = (end[0] - start[0]) / span, (end[1] - start[1]) / span
-    nx, ny = -uy, ux
-    if (abs(uy) > abs(ux) and nx > 0) or (abs(uy) <= abs(ux) and ny > 0):
-        nx, ny = -nx, -ny  # points to the lit side
-    steps = max(3, int(span / 9))
-    nodes = []
-    for i in range(steps + 1):
-        t = i / steps
-        wander = 0.0 if i in (0, steps) else rng.uniform(-0.7, 0.7)
-        nodes.append((start[0] + (end[0] - start[0]) * t + nx * wander, start[1] + (end[1] - start[1]) * t + ny * wander, radius * rng.uniform(0.84, 1.12)))
-
-    def edge(offset):
-        return [(x + nx * offset * r, y + ny * offset * r) for x, y, r in nodes]
-
-    for near, far, colour in ((1.0, 0.25, STICK_LIT), (0.25, -0.35, STICK_MID), (-0.35, -1.0, STICK_DARK)):
-        draw.polygon(scaled(edge(near) + edge(far)[::-1]), fill=colour + (255,))
-    for _ in range(int(span * radius * 0.9)):
-        t = rng.random()
-        run = min(rng.uniform(2, 9) / span, 1 - t)
-        across = rng.uniform(-0.9, 0.9) * radius
-        first = (start[0] + (end[0] - start[0]) * t + nx * across, start[1] + (end[1] - start[1]) * t + ny * across)
-        second = (first[0] + (end[0] - start[0]) * run, first[1] + (end[1] - start[1]) * run)
-        draw.line(scaled([first, second]), fill=tint(STICK_MID, rng.choice(STICK_GRAIN)), width=rng.choice((1, 2, 2, 3)))
-    if cap:
-        ellipse(draw, end[0], end[1], radius * 1.05, radius * 0.75, END_GRAIN + (255,))
-        ellipse(draw, end[0], end[1], radius * 0.45, radius * 0.3, tint(END_GRAIN, 0.8))
-
-
-def paint_lashing(draw, rng, point, radius):
-    """Turns of twine round a joint."""
-    for i in range(-2, 3):
-        y = point[1] + i * 1.1
-        draw.line(scaled([(point[0] - radius - 0.8, y + 0.7), (point[0] + radius + 0.8, y - 0.7)]), fill=tint(TWINE, rng.uniform(0.62, 1.0)), width=SS // 2 + 2)
-
-
-def paint_tuft(draw, rng, foot):
-    """Trodden dirt and dry straw where a post goes into the ground."""
-    ellipse(draw, foot[0], foot[1] + 0.5, 6.5, 3.2, SHADOW)
-    for _ in range(26):
-        angle = rng.uniform(0, math.tau)
-        reach = rng.uniform(2, 9)
-        start = (foot[0] + math.cos(angle) * reach * 0.4, foot[1] + math.sin(angle) * reach * 0.2)
-        stop = (foot[0] + math.cos(angle) * reach, foot[1] + math.sin(angle) * reach * 0.5)
-        draw.line(scaled([start, stop]), fill=tint(rng.choice(STRAW), rng.uniform(0.7, 1.1)), width=rng.choice((2, 3)))
-
-
-def paint_frame(face):
-    layer = new_layer()
-    draw = ImageDraw.Draw(layer)
-    rng = random.Random(FACES.index(face) + 70)
-    half, spread = FRAME_HALF_LENGTH, FRAME_LEG_SPREAD
-    ends = sorted([-half, half], key=lambda along: rail_point(face, along)[1])
-
-    def paint_end(along):
-        top = rail_point(face, along, 0.0, FRAME_TOP_Z)
-        back, front = rail_point(face, along, -spread), rail_point(face, along, spread)
-        brace_at = 1 - FRAME_BRACE_Z / FRAME_TOP_Z
-        brace = [rail_point(face, along, -spread * brace_at, FRAME_BRACE_Z), rail_point(face, along, spread * brace_at, FRAME_BRACE_Z)]
-        paint_stick(draw, rng, back, top, LEG_RADIUS)
-        paint_stick(draw, rng, front, top, LEG_RADIUS)
-        paint_stick(draw, rng, brace[0], brace[1], BRACE_RADIUS, cap=False)
-        for point in brace:
-            paint_lashing(draw, rng, point, BRACE_RADIUS)
-        paint_lashing(draw, rng, (top[0], top[1] + 8), LEG_RADIUS)
-
-    paint_end(ends[0])
-    for z in RAILS_Z:
-        first, second = rail_point(face, -half - 0.05, 0.0, z), rail_point(face, half + 0.05, 0.0, z)
-        paint_stick(draw, rng, first, second, RAIL_RADIUS)
-        for along in (-half, half):
-            paint_lashing(draw, rng, rail_point(face, along, 0.0, z), RAIL_RADIUS)
-    paint_end(ends[1])
-    layer = pzart.darken_down(layer, FOOT[1] - 74, FOOT[1] + 30, FRAME_FOOT_SHADE, SS)
-
-    ground = new_layer()
-    ground_draw = ImageDraw.Draw(ground)
-    feet = [rail_point(face, along, across) for along in ends for across in (-spread, spread)]
-    for foot in sorted(feet, key=lambda point: point[1]):
-        paint_tuft(ground_draw, rng, foot)
-    ground.alpha_composite(layer)
-    return weather(shrink(ground), FACES.index(face) + 70, STICK_WEATHER, streaks=True)
-
-
-def hook_tip(point, size):
-    """The end of a hook's straight drop, which goes into a fish's tail."""
-    return (point[0], point[1] + size * 0.8)
-
-
-def paint_hook(draw, point, tip):
-    x, y = point
-    shape = [(x, y), (x, tip)]
-    draw.line(scaled(shape), fill=tint(IRON, 0.75), width=int(SS * 1.6))
-    draw.line(scaled([(a - 0.5, b) for a, b in shape]), fill=tint(IRON_LIT, 1.05), width=SS // 2 + 1)
-
-
-def finish_beam(layer, rng, feet, face):
-    layer = pzart.darken_down(layer, FOOT[1] - 74, FOOT[1] + 30, FRAME_FOOT_SHADE, SS)
-    ground = new_layer()
-    ground_draw = ImageDraw.Draw(ground)
-    for foot in sorted(feet, key=lambda point: point[1]):
-        paint_tuft(ground_draw, rng, foot)
-    ground.alpha_composite(layer)
-    return weather(shrink(ground), FACES.index(face) + 90, STICK_WEATHER, streaks=True)
-
-
-def shifted(face, point, scale):
-    """Moves a hook along its beam, to the right on screen, so it ends where the fish's body looks centred."""
-    shift = HOOK_SHIFT * scale
-    return (point[0] + shift, point[1] + shift * (0.5 if face == "S" else -0.5))
-
-
-def medium_hooks(face):
-    half = MEDIUM_HALF_LENGTH
-    return [shifted(face, rail_point(face, -half + 2 * half * (hook + 0.5) / MEDIUM_HOOKS, 0.0, MEDIUM_BEAM_Z - BEAM_RADIUS - 2), MEDIUM_FISH_SCALE) for hook in range(MEDIUM_HOOKS)]
-
-
-def large_hooks(face):
-    along = LARGE_HALF_LENGTH / 2
-    return sorted((shifted(face, rail_point(face, side * along, 0.0, LARGE_BEAM_Z - LARGE_BEAM_RADIUS - 2), LARGE_FISH_SCALE) for side in (-1, 1)), key=lambda point: point[1])
-
-
-def paint_beam(face, seed, half, top, post_radius, beam_radius, hooks, hook_size):
-    """Two posts and a long beam, with the hooks along it."""
-    layer = new_layer()
-    draw = ImageDraw.Draw(layer)
-    rng = random.Random(FACES.index(face) + seed)
-    ends = sorted([-half, half], key=lambda along: rail_point(face, along)[1])
-    paint_stick(draw, rng, rail_point(face, ends[0]), rail_point(face, ends[0], 0.0, top + 8), post_radius)
-    paint_stick(draw, rng, rail_point(face, -half - 0.06, 0.0, top), rail_point(face, half + 0.06, 0.0, top), beam_radius)
-    paint_stick(draw, rng, rail_point(face, ends[1]), rail_point(face, ends[1], 0.0, top + 8), post_radius)
-    for point in hooks:
-        paint_hook(draw, point, hook_tip(point, hook_size)[1])
-    return finish_beam(layer, rng, [rail_point(face, end) for end in ends], face)
-
-
-def paint_medium_beam(face):
-    return paint_beam(face, 90, MEDIUM_HALF_LENGTH, MEDIUM_BEAM_Z, POST_RADIUS, BEAM_RADIUS, medium_hooks(face), MEDIUM_HOOK_SIZE)
-
-
-def paint_large_beam(face):
-    return paint_beam(face, 95, LARGE_HALF_LENGTH, LARGE_BEAM_Z, LARGE_POST_RADIUS, LARGE_BEAM_RADIUS, large_hooks(face), LARGE_HOOK_SIZE)
 
 
 def long_axis(icon):
@@ -1070,12 +895,9 @@ def build_tiles(game=GAME):
         tiles[TUB_FILLED + index] = weather(shrink(salt_layer(50 + index, fish=True)), 50 + index, SALT_WEATHER)
         for meat in TUB_MEATS:
             tiles[tub_meat_index(meat, index)] = weather(shrink(salt_layer(50 + index, meat=meat)), 50 + index, SALT_WEATHER)
-        tiles[FRAME + index] = paint_frame(face)
         for slot in range(len(SLOTS)):
             for tile in range(SPOT_TILES):
                 tiles[spot_index(index, slot, tile, FRAME_HANG, len(SLOTS))] = paint_fish_tile(icons, face, slot, spot_code(tile))
-        tiles[MEDIUM_BEAM + index] = paint_medium_beam(face)
-        tiles[LARGE_BEAM + index] = paint_large_beam(face)
         medium_mask = front_post_mask(face, MEDIUM_HALF_LENGTH, MEDIUM_BEAM_Z, POST_RADIUS)
         large_mask = front_post_mask(face, LARGE_HALF_LENGTH, LARGE_BEAM_Z, LARGE_POST_RADIUS)
         for first, hooks, size, scale, mask in ((MEDIUM_HANG, medium_hooks(face), MEDIUM_HOOK_SIZE, MEDIUM_FISH_SCALE, medium_mask),
@@ -1091,25 +913,22 @@ def build_tiles(game=GAME):
 
 
 def lua_tiles():
-    stations = [tile_name(base + face) for base in (FRAME, MEDIUM_BEAM, LARGE_BEAM) for face in range(len(FACES))]
-    beams = [tile_name(base + face) for base in (MEDIUM_BEAM, LARGE_BEAM) for face in range(len(FACES))]
     return {
         "SHEETS": [{"prefix": tileset + "_", "tiles": COLUMNS * rows} for tileset, rows in zip(TILESETS, SHEET_ROWS)],
         "FIRST_SHEET_SIZE": FIRST_SHEET_SIZE,
         "FACE_COUNT": len(FACES),
-        "STATIONS": stations,
-        # Stations kept out of the tile in front of a door (TP Core's Doors), indoors or out.
-        "DOOR_KEPT": {name: True for name in beams},
+        # This mod's own workstations: none since its racks moved to TP Core (0.1.85).
+        "STATIONS": [],
         # What shows in TP Core's Salting Tub being packed with fish (face S's tile), and with meat.
         "TUB_FILLED": TUB_FILLED,
         # The filled overlay when the tub holds meat: each meat's first tile (face S), as TUB_FILLED is for fish.
         "TUB_MEAT": {meat: tub_meat_index(meat, 0) for meat in TUB_MEATS},
-        "FRAME": FRAME,
-        # Every rack: its first sprite, its first hanging tile and its spots (SPOT_TILES tiles a spot and face).
+        # Every rack of TP Core's (by its name): this mod's first hanging tile and the rack's spots (SPOT_TILES tiles a
+        # spot and face).
         "HANGERS": {
-            "frame": {"base": FRAME, "spotSprite": FRAME_HANG, "stacks": len(SLOTS)},
-            "medium": {"base": MEDIUM_BEAM, "spotSprite": MEDIUM_HANG, "stacks": MEDIUM_HOOKS},
-            "large": {"base": LARGE_BEAM, "spotSprite": LARGE_HANG, "stacks": LARGE_HOOKS},
+            "frame": {"spotSprite": FRAME_HANG, "stacks": len(SLOTS)},
+            "medium": {"spotSprite": MEDIUM_HANG, "stacks": MEDIUM_HOOKS},
+            "large": {"spotSprite": LARGE_HANG, "stacks": LARGE_HOOKS},
         },
         "PALLET": tile_name(PALLET),
         "PALLET_STACKS": [tile_name(PALLET_STACK + level) for level in range(len(PALLET_LEVELS))],
@@ -1137,16 +956,18 @@ def main():
     write_textures(media / "textures", game)
     write_fish_models(media, game)
 
-    frame = tiles[FRAME].copy()
+    # The racks' build icons, TP Core's: each rack (its tile, painted by Core's rack_tiles) with dry salt fish on it.
+    core_textures = CORE / "42" / "media" / "textures"
+    frame = paint_frame(FACES[0])
     dry_salt = len(RACK_STAGES) - 1  # look 0 (salt fish), dry
     for slot in range(len(SLOTS)):
         frame.alpha_composite(tiles[spot_index(0, slot, dry_salt, FRAME_HANG, len(SLOTS))])
-    pzart.write_build_icon(frame, media / "textures" / "Item_DryingFrame.png")
-    for name, beam, first, hooks in (("Medium", MEDIUM_BEAM, MEDIUM_HANG, MEDIUM_HOOKS), ("Large", LARGE_BEAM, LARGE_HANG, LARGE_HOOKS)):
-        icon = tiles[beam].copy()
+    pzart.write_build_icon(frame, core_textures / "Item_DryingFrame.png")
+    for name, paint, first, hooks in (("Medium", paint_medium_beam, MEDIUM_HANG, MEDIUM_HOOKS), ("Large", paint_large_beam, LARGE_HANG, LARGE_HOOKS)):
+        icon = paint(FACES[0])
         for slot in range(hooks):
             icon.alpha_composite(tiles[spot_index(0, slot, dry_salt, first, hooks)])
-        pzart.write_build_icon(icon, media / "textures" / f"Item_DryingBeam{name}.png")
+        pzart.write_build_icon(icon, core_textures / f"Item_DryingBeam{name}.png")
     pallet = tiles[PALLET].copy()
     pallet.alpha_composite(tiles[PALLET_STACK + len(PALLET_LEVELS) - 1])
     pzart.write_build_icon(pallet, media / "textures" / "Item_StockfishPallet.png")

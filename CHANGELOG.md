@@ -1,5 +1,18 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.105
+- **The racks are TP Core's** (user, 2026-11-29; Core 0.1.85, ROADMAP section 9): the Drying Frame, Hanging Beam,
+  Gantry, their record, room, menu, Rack Info and Smokehouse Info, the hang and take action, their World, entities,
+  tiles and icons moved to Core as a refactor. Nothing changes in play. This mod registers its fish and meat on them
+  (`Rack.kind`: its five ways of hanging, their drying on its ledger, the smoke in the Smokehouse, what comes off, its
+  hanging tiles) and gives its menu and window parts and words (`RackUI.kind`, `RackUI.words`); the `F.rack*` names
+  pass on to Core's. Its hanging art sits on Core's racks pixel for pixel (Core's `tools/rack_tiles.py`); tiles 6, 7 and
+  408 to 411 are left empty. Pre-release: a rack from an older build is lost (new save key `tpRack`, new tiles). Needs
+  Core 0.1.85.
+- Tests load Core's racks: rack tiles and entities by Core's numbers and files, the beams' door rule Core's `doorFits`
+  (the same rule); every check otherwise unchanged.
+
+- The Gantry (TP Core's) takes fish up to 15 kg (was 12): README, guide, rack tests.
 ## 0.4.104
 - The fish and meat kinds name their mod on TP Core's tub (`owner`, Core 0.1.84), so a tub of fish or meat lists
   this mod's cures only (fish's and meat's, as before), not another mod's.

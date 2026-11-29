@@ -34,7 +34,8 @@ local function near(a, b) return math.abs(a - b) < 1e-6 end
 local newFood = dofile("tests/standins/food.lua")
 function instanceItem(fullType) return newFood(fullType) end
 
-local FRAME, BEAM, GANTRY = T.HANGERS[6], T.HANGERS[408], T.HANGERS[410]
+-- The racks by their first tile in TP Core's tileset (Core's since 0.1.85).
+local FRAME, BEAM, GANTRY = T.HANGERS[102], T.HANGERS[104], T.HANGERS[106]
 check("the racks are named for their limits", FRAME.name == "frame" and BEAM.name == "medium" and GANTRY.name == "large"
     and T.CHAMBER_HANGER.name == "chamber")
 
@@ -48,8 +49,8 @@ check("a frame takes a salt fish", T.rackRefusal(rack, FRAME, "Open", fish(PRESS
 check("but none over 2.5 kg", T.rackRefusal(rack, FRAME, "Open", fish(PRESSED, 2.6)) == R.tooHeavy)
 check("the Beam takes up to 5", T.rackRefusal(rack, BEAM, "Open", fish(PRESSED, 5)) == nil
     and T.rackRefusal(rack, BEAM, "Open", fish(PRESSED, 5.1)) == R.tooHeavy)
-check("the Gantry up to 12", T.rackRefusal(rack, GANTRY, "Open", fish(PRESSED, 12)) == nil
-    and T.rackRefusal(rack, GANTRY, "Open", fish(PRESSED, 12.1)) == R.tooHeavy)
+check("the Gantry up to 15", T.rackRefusal(rack, GANTRY, "Open", fish(PRESSED, 15)) == nil
+    and T.rackRefusal(rack, GANTRY, "Open", fish(PRESSED, 15.1)) == R.tooHeavy)
 check("raw fish isn't hung", T.rackRefusal(rack, FRAME, "Open", fish("Base.Bluegill", 0.5)) == R.needsPressed)
 check("gutted fish wants moving air", T.rackRefusal(rack, FRAME, "Open", fish(GUTTED, 1)) == nil
     and T.rackRefusal(rack, FRAME, "Basement", fish(GUTTED, 1)) == R.noColdIndoors)

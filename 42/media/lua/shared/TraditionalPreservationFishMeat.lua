@@ -9,6 +9,7 @@ local Doors = require "TraditionalPreservationCore/Doors"
 local StoneHearth = require "TraditionalPreservationCore/StoneHearth"
 local Station = require "TraditionalPreservationCore/Station"
 local Smokehouse = require "TraditionalPreservationCore/Smokehouse"
+local Rack = require "TraditionalPreservationCore/Rack"
 
 F.MOD_DATA_KEY = "TraditionalPreservationFishMeat"
 
@@ -39,15 +40,11 @@ F.TUB_MAX_ITEMS = 35
 -- the frame's spots, from the Tiles.lua that tools/build_tileset.py writes.
 F.STACK_WEIGHT = 2.5
 F.MAX_STACKS = Tiles.HANGERS.frame.stacks
--- Every rack that hangs fish, by its first sprite: its first hanging tile (spotSprite) and its spots (stacks, the
--- drawing's shares, F.rackSpots), from Tiles.lua; its room is F.RACK_LIMITS.
--- The Smokehouse chamber is TP Core's (Smokehouse.lua): closed, nothing hangs in sight; F.CHAMBER_HANGER below.
-F.HANGERS = {}
-for name, tileHanger in pairs(Tiles.HANGERS) do
-    local hanger = { name = name, spotSprite = tileHanger.spotSprite, stacks = tileHanger.stacks, closed = tileHanger.closed }
-    for _, base in ipairs(tileHanger.bases or { tileHanger.base }) do F.HANGERS[base] = hanger end
-end
-F.CHAMBER_HANGER = { name = "chamber", closed = true }
+-- Every rack, by its first sprite in TP Core's tileset (the racks are Core's since 0.1.85, Rack.lua): its name and its
+-- spots (stacks, the drawing's shares, F.rackSpots); its room is F.RACK_LIMITS. This mod's hanging tiles for each are
+-- in Tiles.HANGERS (spotSprite). The Smokehouse chamber is TP Core's too: closed, nothing hangs in sight.
+F.HANGERS = Rack.HANGERS
+F.CHAMBER_HANGER = Rack.CHAMBER
 
 -- Vanilla's rules for cutting a fish: over this weight, into two fillets of this share of its
 -- weight (more in spawning season, when part goes to roe), each with half its food.
@@ -533,40 +530,18 @@ function F.spriteIndex(name)
     return tonumber(index) + start
 end
 
--- The number of a station's own sprite, or nil for anything that isn't one of this mod's stations. A table
--- lookup: the slot rules ask this of every crafting station's slot.
-local STATION_INDEX = {}
-for _, name in ipairs(Tiles.STATIONS) do STATION_INDEX[name] = F.spriteIndex(name) end
-
-function F.stationIndex(isoObject)
-    local sprite = isoObject and isoObject:getSprite()
-    local name = sprite and sprite:getName()
-    return name and STATION_INDEX[name]
-end
-
--- The Hanging Beam and the Gantry go up anywhere but in front of a door (TP Core's Doors: the Stone Hearth's mouth,
--- the Stone Hearth's door, the Smokehouse's). In a shut room what hangs on them waits for a window.
+-- Anywhere but in front of a door (TP Core's Doors: the Stone Hearth's mouth, the Stone Hearth's door, the
+-- Smokehouse's), as TraditionalPreservationCore.doorFits, which the racks (Core's since 0.1.85) build with.
 function F.doorFree(params)
     local name = params.tileInfo and params.tileInfo:getSpriteName()
     return Doors.fits(params.square, name)
 end
 
--- The hanger a station's sprite belongs to, whichever way it faces.
-function F.hangerFor(spriteIndex)
-    return F.HANGERS[spriteIndex - spriteIndex % 2]
-end
-
--- The hanger of a station: one of this mod's, or either tile of TP Core's Smokehouse; nil for anything else.
-function F.hangerOf(isoObject)
-    local index = F.stationIndex(isoObject)
-    if index then return F.hangerFor(index) end
-    if Smokehouse.isChamber(isoObject) then return F.CHAMBER_HANGER end
-end
-
--- Whether an object is one of the stations this mod works: its own, or the Smokehouse.
-function F.isStation(isoObject)
-    return F.stationIndex(isoObject) ~= nil or Smokehouse.isChamber(isoObject)
-end
+-- The hanger a station's sprite (in TP Core's tileset) belongs to, whichever way it faces; the hanger of a station (a
+-- rack, or either tile of TP Core's Smokehouse); whether an object is one of them. Core's (Rack.lua).
+F.hangerFor = Rack.hangerFor
+F.hangerOf = Rack.hangerOf
+F.isStation = Rack.isHanger
 
 -- Cold drying needs moving air: a basement or the Smokehouse (Smokehouse.PLACE; else place is Weather.placeOf's)
 -- refuses gutted fish. A room takes them: aired it dries them, shut it waits for a window.
