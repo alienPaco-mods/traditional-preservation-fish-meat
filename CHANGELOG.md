@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.104
+- The fish and meat kinds name their mod on TP Core's tub (`owner`, Core 0.1.84), so a tub of fish or meat lists
+  this mod's cures only (fish's and meat's, as before), not another mod's.
+
 ## 0.4.103
 - **The Salting Tub moved to TP Core** (user, 2026-11-28; Core 0.1.82, ROADMAP section 9), a refactor: nothing changes
   in play. This mod now registers its fish and meat batches and the three cures on Core's tub (`SaltingTub.kind`),

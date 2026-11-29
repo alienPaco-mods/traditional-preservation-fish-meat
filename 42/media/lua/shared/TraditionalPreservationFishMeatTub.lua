@@ -265,6 +265,7 @@ for _, kindId in ipairs({ "fish", "meat" }) do
         or { startRow("corn", refusedBy("leg", "LegNeedsLongCure")), startRow("long", refusedBy("hotOnly", "HotOnlyShortCure")) }
     SaltingTub.kind({
         id = kindId,
+        owner = "FishMeat",
         capacity = { weight = F.TUB_CAPACITY, pieces = F.TUB_MAX_ITEMS },
         -- The cells' pattern by what the tub holds (tools/cell_patterns.py in TP Core).
         pattern = "media/textures/TPCell_" .. (kindId == "fish" and "Fish" or "Meat") .. ".png",
