@@ -74,7 +74,8 @@ The rack's window lists the place, the air, wind and wetness, what it holds, and
 dried and time left, or why it stands still, or *Done* / *Rotten*; a done piece named as it comes off, *Beef (Dry
 Cured)* for the *Beef (Country Cured)* hung), sorted furthest along or least along; with more than
 one Hang group on it, a tab for each over the list (*All*, *Salt Fish (4)*, ...);
-hover a row for its method, what it comes out as, the time left and any spoilage. Under the list, **Take Done (n)**
+hover a row for the tooltip of what it would come off as now, the same as in the loot window (its bar gives the progress
+and time left); a right click on a row gives **Take Off** for that piece alone. Under the list, **Take Done (n)**
 and **Take All (n)** buttons, as the menu's rows. A selection dragged from the inventory or a loot window onto the
 load's cells hangs: a white frame when it hangs everything, orange when some will be refused, red when none (the
 reason shows over you on release). A finished piece keeps on the rack as food does;
