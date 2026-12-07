@@ -202,9 +202,16 @@ function RackUI.view(rack, hanger, place, ledger, now, fire)
     if done > 0 then table.insert(notes, UI.say(KEY .. "RackDoneNote", tostring(done))) end
     if weather then table.insert(notes, getText(KEY .. "InfoWeather")) end
     if #pieces == 0 then table.insert(notes, getText(KEY .. "InfoEmpty")) end
+    -- The Smokehouse warmed by its joined Stone Hearth: the shed's temperature and the fire in the Place row's bracket.
+    local temperature, placeNote = F.ownTemperature(ledger, place), nil
+    if place == Smokehouse.PLACE then
+        temperature = Smokehouse.temperature(ledger, fire)
+        if Smokehouse.lift(fire) > 0 then placeNote = getText("IGUI_TraditionalPreservationCore_SmokehouseFire_" .. fire) end
+    end
     return { rows = Info.placeRows(place, ledger, holds, fire), pieces = pieces, notes = notes,
         doneIds = F.pieceIds(rack, true), allIds = F.pieceIds(rack), waitText = RackUI.waitText(rack, ledger),
-        place = place, temperature = F.ownTemperature(ledger, place), stationRows = RackUI.stationRows(hanger, place, ledger),
+        place = place, temperature = temperature, placeNote = placeNote,
+        stationRows = RackUI.stationRows(hanger, place, ledger),
         holding = RackUI.holding(rack, hanger), band = { RackUI.band(pieces, place, ledger) } }
 end
 

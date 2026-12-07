@@ -295,9 +295,10 @@ F.BALE_UNTIE_TICKS = 60
 F.COLD_SMOKE_MAX = 15
 -- The smoulder's warmth: while the Stone Hearth burns, a Smokehouse stack dries as if the shed were this much warmer than
 -- outdoors, banked or stoked, and the warmed air holds the same water, so its humidity halves every 10 C (F.liftedRates).
+-- The lifts are TP Core's (Smokehouse.BANKED_LIFT, STOKED_LIFT; Smokehouse Info's Place row shows them).
 -- A stack's modData.burning holds the fire's mode, Core's Fire.STOKED or BANKED.
-F.BANKED_LIFT = 15
-F.STOKED_LIFT = 20
+F.BANKED_LIFT = Smokehouse.BANKED_LIFT
+F.STOKED_LIFT = Smokehouse.STOKED_LIFT
 F.SHED_WAIT = 0.999
 
 -- Charque (phase 3c): Salt Cured meat dried in the summer sun, as in Brazil's charqueadas. CHARQUE_HOURS at a rate of

@@ -3,7 +3,6 @@
 -- what is stopping or spoiling it. It reads the same status the popups do (F.stackStatus, F.charqueStatus,
 -- F.sausageStatus), so the two agree, and nothing is simulated here.
 local UI = require "TraditionalPreservationCore/UI"
-local Fire = require "TraditionalPreservationCore/Fire"
 local Smokehouse = require "TraditionalPreservationCore/Smokehouse"
 local F = TraditionalPreservationFishMeat
 
@@ -103,8 +102,5 @@ end
 -- The fire of the Stone Hearth joined to a Smokehouse tile, as Info.placeRows takes it: "none", "out", "banked" or
 -- "stoked".
 function Info.fireWord(chamberTile)
-    local stoneHearth = Smokehouse.joinedStoneHearth(chamberTile)
-    if not stoneHearth then return "none" end
-    if Fire.isBanked(stoneHearth) then return "banked" end
-    return Fire.isBurning(stoneHearth) and "stoked" or "out"
+    return Smokehouse.fireState(chamberTile)
 end

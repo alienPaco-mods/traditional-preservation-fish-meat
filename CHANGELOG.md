@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.108
+- **Smokehouse Info shows the shed as warm as the fire makes it** (user, session 92): its Place row reads the fire's
+  warmth (*16°C (In the Smokehouse, banked fire)*), where it read the shed's bare air. The lift is TP Core's now
+  (`F.BANKED_LIFT` and `F.STOKED_LIFT` are Core's `Smokehouse.BANKED_LIFT`, `STOKED_LIFT`, 15 and 20, unchanged), and
+  `Info.fireWord` is Core's `Smokehouse.fireState`. Drying unchanged. Needs Core 0.1.96.
+
 ## 0.4.107
 - Each hanging piece's row carries its id, so Rack Info and Smokehouse Info take one off by a right click on its row
   (TP Core 0.1.87).
