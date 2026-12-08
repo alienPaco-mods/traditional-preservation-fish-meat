@@ -1,5 +1,21 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.110
+- **Dried, smoked and cured foods keep by place** (user, session 92: option 2, numbers agreed): Salt Dried fish,
+  Charque, stockfish, Cold Smoked fish, Dry Cured meat, Country Ham, Smoked Sausage, Smoked Blood Sausage and Hot
+  Smoked fish and meat, and their slices, keep on TP Core's `PlaceKeeping` as Fruits and Vegetables' root cellar does:
+  days fresh at 22 / 15 / 8 / 4 C (a Country Ham 180 / 270 / 365 / 900, Hot Smoked 7 / 10 / 14 / 35), the warm room's
+  the scripts', never worse than vanilla; a fridge keeps the three dry ones only as a basement does (180, 180, 365: its
+  damp; user, "cap lower"), the rest at least at vanilla's fridge rate. A slice keeps on its piece's curve; the stale
+  stretch at the place's rate; no frost damage; burnt food on vanilla's clock. The first look starts the clock from the
+  age the food has, so a save's stores keep their days so far. Stockfish ripening and dry cured ageing read the food
+  clock, so a cool place slows them too (a fridge no longer slows stockfish: it keeps it as a basement). The tooltip
+  shows the keeper's lines with the place. New file `TraditionalPreservationFishMeatKeeping.lua`, sandbox **Dried,
+  smoked and cured foods keep by place** (on), console `TPFM.kept()`, `TPFM.keepKept(days)`, `TPFM.kit("kept")`;
+  `TPFM.mature` sets the age on the keeper's clock. test_keeping; test_aged and test_ui check the looks. Needs Core 0.1.98.
+- `TPFM.kit("blood")` and `TPFM.kit("sausage")` work again: `TPFM.kit` called their `give` table as a function
+  (since 0.4.72) and gave nothing. test_console.
+
 ## 0.4.109
 - **A Country Cure spoiling over 10 C reads so** (user, session 92): `F.tubSpoiling` returns `"warm"` or `"long"`
   (or false), and Salting Tub Info's line reads *Spoiling (Long cure, over 10°C)* for a long cure too warm, where it

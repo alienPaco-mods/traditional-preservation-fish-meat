@@ -92,7 +92,11 @@ check("a dry cured Beef is four slices, a chop two, a Beef (Hot Smoked) six", F.
     and F.sliceCount(food(F.DRY_CURED, { HungChange = -0.21 })) == 2 and F.sliceCount(food(F.HOT_MEAT, { HungChange = -0.8 })) == 6
     and F.sliceCount(food(F.HOT_MEAT, { HungChange = -0.05 })) == 2)
 local craftRecipeData, slices = recipe(piece, "TraditionalPreservationFishMeat.DryCuredMeatSlice", F.MIN_SLICES)
+-- The keeper's own look is test_keeping's; here only that the piece is looked at.
+local looked = {}
+F.keepFood = function(item) table.insert(looked, item) end
 F.onCreateMeatSliced(craftRecipeData, character)
+check("the piece's age is brought up to now on its keeper's clock before the slices take it", #looked == 1 and looked[1] == piece)
 local slice = given[2]
 check("the recipe's two and two more to the character", #given == 2 and slice.fullType == "TraditionalPreservationFishMeat.DryCuredMeatSlice")
 check("four slices share the cut's food and weight", near(slice.values.Calories, 99) and near(slice.values.HungChange, -0.135)

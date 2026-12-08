@@ -121,6 +121,15 @@ check("the flue kit is TP Core's now", run("kit"):find("TPFM.kit(\"flue\")", 1, 
 local listed = run("kit")
 check("the kits are listed in name order (2026-11-14)", listed:find("\"blood\"", 1, true) < listed:find("\"potted\"", 1, true)
     and listed:find("\"potted\"", 1, true) < listed:find("\"poultry\"", 1, true) and listed:find("\"poultry\"", 1, true) < listed:find("\"sausage\"", 1, true))
+before = #player.given
+local ran, err = pcall(run, "kit", "potted")
+check("a kit of items gives them", ran and #player.given > before)
+-- The sausage kit (as blood's) has a give table: its list is given, then its GIVES (which need the sausage file, not
+-- loaded here); before the fix TPFM.kit called the table and gave nothing (bug since 0.4.72).
+before = #player.given
+ran, err = pcall(run, "kit", "sausage")
+check("a kit with a give table gives its list and goes on to its GIVES, not calling the table",
+    #player.given > before and player.given[before + 1] == "Base.Pork" and (ran or not tostring(err):find("call field 'give'", 1, true)))
 function getCell() return { getGridSquare = function() return nil end } end
 check("pallet says when there is none near", run("pallet"):find("No Stockfish Pallet", 1, true) ~= nil)
 check("smoke says when no Smokehouse is near", run("smoke"):find("No Smokehouse", 1, true) ~= nil)

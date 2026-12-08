@@ -22,5 +22,6 @@ Weather.onReading(function(now, climate)
         wind = climate:getWindIntensity(),
     })
     F.recordPotted(now, climate:getTemperature())
+    F.recordKept(now, climate:getTemperature())
     F.recordBlood(now, climate:getTemperature())
 end)

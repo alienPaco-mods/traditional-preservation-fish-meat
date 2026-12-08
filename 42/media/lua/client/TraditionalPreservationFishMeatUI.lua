@@ -16,7 +16,8 @@ UI.keepDoorsFree(Tiles.PALLET_STACKS)
 
 -- Fish names and the stockfish's ripeness follow the days: the player's own things every hour, and any
 -- container as soon as the inventory windows show it.
--- Crocks of Potted Meat catch up on their keeping the same way (F.keepCrock).
+-- Crocks of Potted Meat catch up on their keeping the same way (F.keepCrock), and the foods kept by place
+-- (F.keepFood) before their names, as a stockfish's ripeness or a ham's ageing reads the age.
 -- One look through the container (and the bags in it) finds both.
 local function staged(item)
     local fullType = item:getFullType()
@@ -28,7 +29,12 @@ local function renameIn(container)
     local items = container:getAllEvalRecurse(staged)
     for i = 0, items:size() - 1 do
         local item = items:get(i)
-        if item:getFullType() == F.CROCK then F.keepCrock(item) else F.rename(item) end
+        if item:getFullType() == F.CROCK then
+            F.keepCrock(item)
+        else
+            F.keepFood(item)
+            F.rename(item)
+        end
     end
 end
 
@@ -44,13 +50,20 @@ Events.OnRefreshInventoryWindowContainers.Add(function(page, reason)
     for _, button in ipairs(page.backpacks or {}) do renameIn(button.inventory) end
 end)
 
--- A crock is looked at as it is moved, while it is still where it was, so its time there counts at that place.
+-- A crock or a food kept by place is looked at as it is moved, while it is still where it was, so its time there
+-- counts at that place.
 Transfer.before(function(_, item)
-    if item:getFullType() == F.CROCK then F.keepCrock(item) end
+    if item:getFullType() == F.CROCK then F.keepCrock(item) else F.keepFood(item) end
 end)
 
--- A crock's tooltip says how long it keeps where it is (TP Core's KeepingTooltip).
+-- A crock's tooltip says how long it keeps where it is (TP Core's KeepingTooltip), and a food kept by place's; with
+-- keeping by place off (or burnt) the food reads vanilla's clock.
 KeepingTooltip.add({ [F.CROCK] = true }, function(item) return KeepingTooltip.keeperLines(F.POTTED, item) end)
+KeepingTooltip.add(F.KEPT_TYPES, function(item)
+    local keeper = F.keptKeeper(item)
+    if not keeper or not keeper.enabled() then return KeepingTooltip.clockLines(item) end
+    return KeepingTooltip.keeperLines(keeper, item)
+end)
 
 -- Loose raw meat and fish catch up on their frost whenever they are looked at or moved (TP Core's PlaceKeepingUI).
 PlaceKeepingUI.watch({ keep = F.keepFrozen }, F.frostKeptTypes())

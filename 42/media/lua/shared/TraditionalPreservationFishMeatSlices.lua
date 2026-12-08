@@ -45,6 +45,8 @@ end
 -- Gives each slice (a Lua list) an equal part of `share` of the piece: food, weight, mood, what it was made of and
 -- whether it had aged. A slice is a whole thing, not a part-eaten one.
 function F.fillSlices(piece, slices, share)
+    -- The piece's age up to now on its keeper's clock first (kept by place, ...Keeping.lua).
+    if F.keepFood then F.keepFood(piece) end
     F.rename(piece)
     local each = share / #slices
     local pieceData = piece:getModData()

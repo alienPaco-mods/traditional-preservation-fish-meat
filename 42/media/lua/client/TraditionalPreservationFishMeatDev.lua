@@ -45,6 +45,8 @@ function TPFM.help()
     say("TPFM.fatRows()             the fat each vanilla animal's butchering table gives now")
     say("TPFM.crocks()              each Crock of Potted Meat on you or within 4 tiles: place, keeping rate, days left")
     say("TPFM.keep(days)            age those crocks by this many days at their place's rate now")
+    say("TPFM.kept()                each dried, smoked or cured food kept by place on you or within 4 tiles: place, rate, days left")
+    say("TPFM.keepKept(days)        age those foods by this many days at their place's rate now")
     say("TPFM.smoke()               the joined Stone Hearth's fire record and each piece's hot and smoke hours, Smokehouses within 3 tiles")
     say("TPFM.stoke(hours)          add stoked hours to the running session of those joined Stone Hearths (stoke it first)")
     say("TPFM.bank(hours)           add banked hours (default 6) to those joined Stone Hearths: smoke, but only on a day of 15 C or less")
@@ -255,7 +257,7 @@ function TPFM.mature(days)
     local fish = getPlayer():getInventory():getAllTypeRecurse(F.COLD_DRIED)
     for i = 0, fish:size() - 1 do
         local item = fish:get(i)
-        item:setAge(item:getAge() + days)
+        F.setFoodAge(item, item:getAge() + days)
         F.rename(item)
     end
     say(string.format("Aged %d Cold Dried fish by %d days. Ripe after %d.", fish:size(), days, F.MATURE_DAYS))
@@ -264,7 +266,7 @@ function TPFM.mature(days)
         local items = getPlayer():getInventory():getAllTypeRecurse(fullType)
         for i = 0, items:size() - 1 do
             local item = items:get(i)
-            item:setAge(item:getAge() + days)
+            F.setFoodAge(item, item:getAge() + days)
             F.rename(item)
         end
         meat = meat + items:size()
@@ -540,7 +542,21 @@ local function giveRackKit()
     say("Gave the racks' kit: 8 salt Walleye (0.5 x3, 2 x2, 3, 6, 13 kg), a gutted Walleye (1.5 kg), 2 Corned Steaks, a Country Cured Beef, a Corned Pork Chop.")
 end
 
+-- The foods kept by place (...Keeping.lua): one of each whole piece and slice, spawned plain at age 0.
+local function giveKeptKit()
+    local types = {}
+    for fullType in pairs(F.KEPT_TYPES) do table.insert(types, fullType) end
+    table.sort(types)
+    for _, fullType in ipairs(types) do
+        local item = give(fullType)[1]
+        -- Smoked links are cooked, as GIVES gives them.
+        if item and fullType:find("Sausage") then item:setCooked(true) end
+    end
+    say("Gave one of each food kept by place (" .. #types .. "): put them in a fridge, a basement and a room, then TPFM.kept() by each.")
+end
+
 local KITS = {
+    kept = { about = "one of each dried, smoked and cured food kept by place, whole pieces and slices, for the keeping by place", give = giveKeptKit },
     rack = { about = "salt Walleye at every rack's size (0.5 x3, 2 x2, 3, 6, 13 kg), a gutted Walleye, 2 Corned Steaks, a Country Cured Beef and a Corned Pork Chop, for the racks' menu and refusals", give = giveRackKit },
     potted = { about = "2 Pots, 2 Lard, Salt, a Steak, Beef, Pork Chop and Pork, a Chicken leg, Turkey Legs, Turkey Wings and Rabbit Meat, and a Ceramic Jar, Glazed Ceramic Jar and Ceramic Pot, for Potted Meat",
         "Base.Pot", "Base.Pot", "Base.Lard", "Base.Lard", "Base.Salt", "Base.Steak", "Base.Beef", "Base.PorkChop",
@@ -582,7 +598,8 @@ function TPFM.kit(kind)
         for _, name in ipairs(names) do say("TPFM.kit(\"" .. name .. "\"): " .. KITS[name].about) end
         return
     end
-    if kit.give then return kit.give() end
+    -- A kit's own give function does it all; a give table (below) adds GIVES to the list.
+    if type(kit.give) == "function" then return kit.give() end
     for _, fullType in ipairs(kit) do give(fullType) end
     for fullType, count in pairs(kit.counts or {}) do give(fullType, count) end
     for name, count in pairs(kit.give or {}) do GIVES[name](count) end
@@ -666,6 +683,34 @@ function TPFM.keep(days)
     local crocks = nearbyCrocks()
     for _, crock in ipairs(crocks) do F.POTTED.age(crock, days) end
     say(string.format("Kept %d crock(s) for %d days at their places. TPFM.crocks() to see them.", #crocks, days))
+end
+
+-- The foods kept by place (...Keeping.lua) carried, and in containers within reach.
+local function nearbyKept()
+    return PlaceKeepingUI.near(F.KEPT_TYPES)
+end
+
+function TPFM.kept()
+    if not F.keptByPlace() then say("Dried, smoked and cured foods keeping by place is off in the sandbox.") end
+    local foods = nearbyKept()
+    if #foods == 0 then return say("No dried, smoked or cured food kept by place on you or within " .. PlaceKeepingUI.REACH .. " tiles.") end
+    for _, item in ipairs(foods) do
+        local keeper = F.keptKeeper(item)
+        say(keeper and keeper.describe(item) or (item:getDisplayName() .. ": burnt, vanilla's clock"))
+    end
+end
+
+function TPFM.keepKept(days)
+    days = days or 10
+    local foods, kept = nearbyKept(), 0
+    for _, item in ipairs(foods) do
+        local keeper = F.keptKeeper(item)
+        if keeper and keeper.age(item, days) then
+            F.rename(item)
+            kept = kept + 1
+        end
+    end
+    say(string.format("Kept %d food(s) for %d days at their places. TPFM.kept() to see them.", kept, days))
 end
 
 function TPFM.fatRows()

@@ -72,10 +72,15 @@ end
 local F = TraditionalPreservationFishMeat
 local realRename = F.rename
 F.rename = function(item) table.insert(renamed, item) end
+-- The foods kept by place catch up in the same look, before their names (F.keepFood).
+local keptFoods = {}
+local realKeepFood = F.keepFood
+F.keepFood = function(item) table.insert(keptFoods, item) end
 handlers.OnRefreshInventoryWindowContainers({ backpacks = { { inventory = container } } }, "begin")
 check("names wait for the window to finish refreshing", #renamed == 0)
 handlers.OnRefreshInventoryWindowContainers({ backpacks = { { inventory = container } } }, "end")
 check("then every fish stage in each shown container is renamed", #renamed == 1 and renamed[1] == fakeFish)
+check("each looked at for its keeping by place first", #keptFoods == 1 and keptFoods[1] == fakeFish)
 check("and the player's things every hour", handlers.EveryHours ~= nil)
 -- A crock in the same look catches up on its keeping instead (F.keepCrock).
 local kept = {}
@@ -92,6 +97,7 @@ handlers.OnRefreshInventoryWindowContainers({ backpacks = { { inventory = contai
 check("one look finds the crocks too, kept and not renamed", #kept == 1 and kept[1] == crock and #renamed == 1)
 F.keepCrock = realKeep
 F.rename = realRename
+F.keepFood = realKeepFood
 
 -- Rinse at Sink
 local ui = H.installMenus()

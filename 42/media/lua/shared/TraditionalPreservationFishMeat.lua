@@ -1037,7 +1037,7 @@ end
 Events.OnInitGlobalModData.Add(F.applySandbox)
 
 -- The parts in their own files: the natural freezer, the weather's totals and what they do to stacks and tubs, the
--- Salting Tub, the names, the stocks, and the stockfish's pallet and bales.
+-- Salting Tub, the names, the stocks, the stockfish's pallet and bales, and the foods kept by place.
 require "TraditionalPreservationFishMeatFrost"
 require "TraditionalPreservationFishMeatFishing"
 require "TraditionalPreservationFishMeatLedger"
@@ -1046,3 +1046,4 @@ require "TraditionalPreservationFishMeatRack"
 require "TraditionalPreservationFishMeatNames"
 require "TraditionalPreservationFishMeatStock"
 require "TraditionalPreservationFishMeatStockfish"
+require "TraditionalPreservationFishMeatKeeping"

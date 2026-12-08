@@ -31,7 +31,7 @@
 
 A good catch or a good kill gives more than you can eat in a week. This mod turns the surplus into food that keeps for months, with no power: salt, wood, fat, smoke and the weather do the work. Fish and meat share one workshop: the same **Salting Tub** cures both, the same racks hang both, the **Smokehouse** smokes both, and butchering gives the fat that seals meat in a ceramic jar.
 
-| Road | Fish | Meat | Season | Keeps (fresh / rotten) |
+| Road | Fish | Meat | Season | Keeps (fresh / rotten, in a warm room) |
 |---|---|---|---|---|
 | Salt and dry | Salt Dried fish | **Charque** (beef, mutton, venison) | Any for fish; summer for charque | 120 / 180 days |
 | Dry in frost and wind | **Stockfish** | | Winter | 365 / 540 days |
@@ -279,7 +279,7 @@ Unsalted fish dried by frost and wind. No salt, no tub; it keeps the longest and
 **To make stockfish**
 1. **Gut Fish**. **Split Fish** if it is over 2.5 weight, or hang it whole on a Beam or Gantry.
 2. **Hang Gutted Fish**.
-3. **Take Done**, and give it its 60 days: any container will do. A fridge slows the maturing and a freezer stops it.
+3. **Take Done**, and give it its 60 days: any container will do. It matures as it keeps: a cool room slows it a little, a freezer stops it.
 4. **Soak Fish** in 1 L of water. Soaked, it keeps 2 / 4 days.
 
 | Weather on the rack | What it does |
@@ -480,7 +480,7 @@ The winter road for meat: a long salting in the cold, then weeks of hanging in c
 
 **Mind the salt.** Only Country Cured meat has salt for the whole hang. **Corned** meat hung in the Smokehouse or a basement shows a red **Under-salted** line and spoils by the temperature there: rotten in 4 weeks at 10 C, five times faster at 20 C, and within 6 weeks however cool above freezing. Frozen hours barely count. Give Corned meat its hot cook, or the sun.
 
-**Ageing.** Dried meat is ready, but it isn't finished. It ages on its own clock; a fridge slows it, a freezer stops it. The name tells you: *Beef (Cold Smoked)*, then *Beef (Cold Smoked, Aged)*.
+**Ageing.** Dried meat is ready, but it isn't finished. It ages as it keeps: a basement slows it, a fridge more, a freezer stops it. The name tells you: *Beef (Cold Smoked)*, then *Beef (Cold Smoked, Aged)*.
 
 - **Left hanging where it dried, it ages in three quarters of the time.** Once taken down it can't go back up.
 - **Young is fine.** Nothing is lost by eating it sooner but the mood. Hot Smoked meat, Ham and Charque never age.
@@ -613,7 +613,22 @@ A slice of pudding or a link is 538 kcal, hunger 30. A link fried raw is cooked 
 
 ## 15. How Long It Keeps
 
-Days fresh / days to rotten. Weight and food are shares of the whole fresh fish or the raw cut. Freshness carries over from stage to stage: a fish halfway to stale is still halfway when it comes out of the salt.
+Days fresh / days to rotten, in a warm room. Weight and food are shares of the whole fresh fish or the raw cut. Freshness carries over from stage to stage: a fish halfway to stale is still halfway when it comes out of the salt.
+
+**Where it keeps.** The dried, smoked and cured stores keep longer somewhere cool. Days fresh by place (a slice keeps the same share of its own days; a freezer stops them all):
+
+| Store | Warm room (22 C) | Cool room (15 C) | Basement (8 C) | Fridge |
+|---|---|---|---|---|
+| Salt Dried fish, Charque | 120 | 180 | 180 | 180 |
+| Stockfish | 365 | 450 | 365 | 365 |
+| Cold Smoked fish | 120 | 150 | 180 | 600 |
+| Dry Cured and Cold Smoked meat | 120 | 180 | 240 | 600 |
+| Country Ham | 180 | 270 | 365 | 900 |
+| Smoked Sausage | 14 | 21 | 30 | 70 |
+| Smoked Blood Sausage | 21 | 30 | 45 | 105 |
+| Hot Smoked fish and meat | 7 | 10 | 14 | 35 |
+
+Dried fish and charque take on a fridge's damp, so it keeps them no better than a basement. A basement follows the season, so these are its middle. The tooltip says how long a piece keeps where it lies.
 
 | Fish | Weight | Food | Keeps | Eat as it is? |
 |---|---|---|---|---|
@@ -762,6 +777,7 @@ Under **Traditional Preservation (Fish & Meat)**:
 | Butchering gives fat | On | Off, no fat from butchering: Lard is loot only |
 | Butchering gives legs of pork | On | Off, a pig gives all its Pork as Pork |
 | Potted Meat keeps by place | On | Off, a crock keeps 60 / 90 days anywhere and opening costs nothing |
+| Dried, smoked and cured foods keep by place | On | Off, they keep their warm-room days anywhere (chapter 15) |
 | Frost keeps meat | On | Off, raw meat spoils as in the base game however cold |
 | Fishing by season | On | Off, the base game's bite |
 | Animals keep their days | On | Off, the base game's count of age and pregnancy |

@@ -109,6 +109,13 @@ option TraditionalPreservationFishMeat.PottedByPlace {
     translation = TraditionalPreservationFishMeat_PottedByPlace,
 }
 
+option TraditionalPreservationFishMeat.CuredFoodsByPlace {
+    type = boolean,
+    default = true,
+    page = TraditionalPreservationFishMeat,
+    translation = TraditionalPreservationFishMeat_CuredFoodsByPlace,
+}
+
 option TraditionalPreservationFishMeat.FrostKeepsMeat {
     type = boolean,
     default = true,
