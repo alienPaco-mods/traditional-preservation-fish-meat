@@ -245,8 +245,8 @@ F.HEAT_ABOVE = 25
 F.SALT_FRESH_UNTIL = 0.5
 F.HEAT_DAMAGE_HOURS = 24
 F.HEAT_DAMAGE = 0.05
--- Stockfish matures in storage, as it did in the warehouses after the racks: MATURE_DAYS on its own food clock
--- (a fridge slows it, a freezer stops it). Rehydrated, a ripe fish lifts the mood by MATURE_UNHAPPY and a
+-- Stockfish matures in storage, as it did in the warehouses after the racks: MATURE_DAYS at vanilla's pace
+-- (a fridge slows it, a freezer stops it; not the keeping by place's, F.maturingAge). Rehydrated, a ripe fish lifts the mood by MATURE_UNHAPPY and a
 -- fresh-off-the-frame one lowers it as much; halfway is neither. A dish takes on the share it gets.
 F.MATURE_DAYS = 60
 F.MATURE_UNHAPPY = 10
@@ -765,13 +765,13 @@ function F.findWaterSource(character, litres)
     end)[1]
 end
 
--- How far a stockfish has matured, 0 to 1, by the days on its own food clock since it came off the frame.
+-- How far a stockfish has matured, 0 to 1, by the days at vanilla's pace since it came off the frame (F.maturingAge).
 -- One spawned with no stamp (the debug Item List, loot) counts as ripe; a rehydrated one keeps what it had.
 function F.ripeness(item)
     local modData = item:getModData()
     if F.STAGES[item:getFullType()].ripened then return modData.ripeness end
     if not modData.matureAge then return 1 end
-    return math.max(0, math.min((item:getAge() - modData.matureAge) / F.MATURE_DAYS, 1))
+    return math.max(0, math.min((F.maturingAge(item) - modData.matureAge) / F.MATURE_DAYS, 1))
 end
 
 -- The days a piece of dry cured meat takes to age, nil for anything that doesn't.
@@ -781,14 +781,14 @@ function F.ageDays(item)
     return stage.ham and F.AGE_HAM_DAYS or F.AGE_CUT_DAYS
 end
 
--- How far a piece of dry cured meat has aged, 0 to 1, by the days on its food clock since it dried (agedFrom; one
+-- How far a piece of dry cured meat has aged, 0 to 1, by the days at vanilla's pace since it dried (F.maturingAge, agedFrom; one
 -- spawned without it, from the debug Item List or loot, counts all its days). Once Aged it stays so.
 function F.agedness(item)
     local days = F.ageDays(item)
     if not days then return 0 end
     local modData = item:getModData()
     if modData.aged then return 1 end
-    return math.max(0, math.min((item:getAge() - (modData.agedFrom or 0)) / days, 1))
+    return math.max(0, math.min((F.maturingAge(item) - (modData.agedFrom or 0)) / days, 1))
 end
 
 -- The share of a food item not yet eaten or carved off: both lower HungChange and leave BaseHunger.
@@ -983,6 +983,7 @@ function F.onCreateSliced(craftRecipeData)
         modData.fishName = filletName
         modData.sliceable = false
         modData.matureAge = fish:getModData().matureAge
+        modData[F.MATURING_KEY] = fish:getModData()[F.MATURING_KEY]
         modData.ripeness = fish:getModData().ripeness
         if fish:getModData().rinsed then
             modData.rinsed = true

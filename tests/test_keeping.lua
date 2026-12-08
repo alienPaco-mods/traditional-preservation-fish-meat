@@ -94,10 +94,31 @@ F.keepFood(ham, 240)
 local rate = F.KEPT_FOODS.countryHam.keeper.rate("Basement")
 check("ten days in a basement age it by the basement's rate", rate < 1 and near(ham.age, 20 + 10 * rate, 1e-6))
 
+-- Maturing and ageing count at vanilla's pace, not the keeping's (user, session 93: option 2)
+check("ten days in a basement: 10 days of maturing from the age at its first look (20), though the keeping counted less", near(F.maturingAge(ham), 30, 1e-6)
+    and ham.age < 30)
+check("ten days in a fridge: 2 days of maturing (vanilla's fridge), in a freezer none",
+    near(F.maturingAge(fridgeHam), 22, 1e-6) and near(F.maturingAge(frozen), 2, 1e-6))
+local fish = food(F.COLD_DRIED, 365, 540, 0)
+F.keepFood(fish, 240, "Fridge")
+for hour = 241, 480 do F.recordKept(hour, 10) end
+F.keepFood(fish, 480, "Sheltered")
+check("stockfish in a fridge ripens at vanilla's fridge pace, not the damp cap's (a fifth)",
+    near(F.maturingAge(fish), 2, 1e-6) and near(fish.age, 10, 1e-6))
+
 -- The console's and the maturing's: an age set goes on the clock, so the next look keeps it
+-- (the stockfish's days ran every ledger on to hour 480)
+H.setHours(480)
+F.keepFood(ham, 480)
+local ageWas, maturingWas = ham.age, F.maturingAge(ham)
 F.setFoodAge(ham, 100)
-F.keepFood(ham, 240)
+F.keepFood(ham, 480)
 check("an age set on a kept food stays at the next look", near(ham.age, 100, 1e-6))
+check("and the maturing age moves by as much", near(F.maturingAge(ham), maturingWas + 100 - ageWas, 1e-6))
+maturingWas = F.maturingAge(ham)
+F.ageFood(ham, 10)
+check("the console's ageing: 10 days of maturing in the basement, the keeping at the basement's rate",
+    near(F.maturingAge(ham), maturingWas + 10, 1e-6) and near(ham.age, 100 + 10 * rate, 1e-6))
 
 -- Off in the sandbox
 SandboxVars = { TraditionalPreservationFishMeat = { CuredFoodsByPlace = false } }
@@ -105,6 +126,8 @@ local plain = food(F.SALT_DRIED, 120, 180, 5)
 check("off, a food gets no clock", F.keepFood(plain, 240, "Basement") == nil and plain.modData[F.KEPT_KEY] == nil)
 F.setFoodAge(plain, 9)
 check("and an age set is the age", plain.age == 9)
+ham.age = 150
+check("off, maturing reads the item's own age", F.maturingAge(ham) == 150)
 SandboxVars = nil
 
 H.done()

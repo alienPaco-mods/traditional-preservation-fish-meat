@@ -6,13 +6,16 @@
 -- fridge there (five times the warm room). A day counts as vanilla's days fresh over the place's days fresh, joined by
 -- straight lines between the four; colder than 4 C counts as 4 C, warmer than 22 C as 22 C; a powered freezer stops it.
 -- The stale stretch is the script's, at the place's rate too. No frost damage (dried and salted foods barely suffer
--- it). A slice keeps on its whole piece's curve, over its own shorter days. Stockfish ripening and dry cured meat
--- ageing read the food clock, so a cold place slows them as it slows the keeping. Burnt food goes by vanilla's clock.
+-- it). A slice keeps on its whole piece's curve, over its own shorter days. Burnt food goes by vanilla's clock.
+-- Stockfish ripening and dry cured meat ageing don't follow the keeping (user, session 93: option 2): they count on a
+-- clock of their own at vanilla's pace (F.maturingAge: a day a day, a powered fridge's share, nothing in a freezer),
+-- so their 60, 30 and 90 days hold in any room.
 -- Required by TraditionalPreservationFishMeat.lua.
 require "TraditionalPreservationFishMeat/Common"
 TraditionalPreservationFishMeat = TraditionalPreservationFishMeat or {}
 local F = TraditionalPreservationFishMeat
 local PlaceKeeping = require "TraditionalPreservationCore/PlaceKeeping"
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 
 F.KEPT_TEMPERATURES = { 4, 8, 15, 22 }
 -- Days fresh at 4, 8, 15 and 22 C (agreed with the user, session 92); vanilla is the whole piece's script DaysFresh,
@@ -37,6 +40,8 @@ F.KEPT_FOODS = {
 }
 F.KEPT_KEY = "tpfmKeepByPlace"     -- the item's clock in its modData; never rename once the mod is out
 F.KEPT_LEDGER_KEY = "TraditionalPreservationFishMeatKept"
+-- The age maturing and ageing read while kept by place: vanilla's age, as it would be on vanilla's clock (modData).
+F.MATURING_KEY = "tpfmMaturingAge"     -- never rename once the mod is out
 
 -- The sandbox's "Dried, smoked and cured foods keep by place"; off, they keep as vanilla's.
 function F.keptByPlace()
@@ -81,16 +86,55 @@ end
 -- Brings a kept food's age up to now at the place it was seen in last, and counts from where it is now (place, or
 -- where the item is). The first look starts its clock from the age it has. Returns its clock, or nil when it isn't
 -- kept (the sandbox off, another type, burnt).
+-- The maturing age moves on at vanilla's pace for the place it was in since the last look.
 function F.keepFood(item, now, place)
     local keeper = F.keptKeeper(item)
-    return keeper and keeper.keep(item, now, place)
+    if not keeper then return nil end
+    now = now or getGameTime():getWorldAgeHours()
+    local itemModData = item:getModData()
+    local before = itemModData[F.KEPT_KEY]
+    local seen = before and before.fluidAge
+    local hour, was = seen and seen.hour, seen and seen.place
+    local clock = keeper.keep(item, now, place)
+    if not clock then return nil end
+    local maturing = itemModData[F.MATURING_KEY]
+    if not maturing or not hour then
+        itemModData[F.MATURING_KEY] = maturing or item:getAge()
+    else
+        itemModData[F.MATURING_KEY] = maturing + math.max(now - hour, 0) / 24 * FluidAgeing.vanillaRate(was)
+    end
+    return clock
 end
 
--- Sets a food's age (days): on its keeper's clock when kept by place, so the next look doesn't undo it.
+-- The age a food's maturing or ageing reads (stockfish's matureAge, dry cured meat's agedFrom): vanilla's age, kept
+-- on its own while the food keeps by place; the item's age otherwise.
+function F.maturingAge(item)
+    local maturing = F.keptByPlace() and item:getModData()[F.MATURING_KEY]
+    return maturing or item:getAge()
+end
+
+-- Sets a food's age (days): on its keeper's clock when kept by place, so the next look doesn't undo it; the maturing
+-- age moves by as much.
 function F.setFoodAge(item, age)
     local keeper = F.keptKeeper(item)
-    if keeper and keeper.setAge(item, age) then return end
+    if keeper and F.keepFood(item) then
+        local itemModData = item:getModData()
+        itemModData[F.MATURING_KEY] = itemModData[F.MATURING_KEY] + age - item:getAge()
+        keeper.setAge(item, age)
+        return
+    end
     item:setAge(age)
+end
+
+-- Ages a kept food by days at its place now (the console's): its keeping at the place's rate, its maturing at
+-- vanilla's. Returns its clock, or nil when it isn't kept.
+function F.ageFood(item, days)
+    local keeper = F.keptKeeper(item)
+    local clock = keeper and F.keepFood(item)
+    if not clock then return nil end
+    local itemModData = item:getModData()
+    itemModData[F.MATURING_KEY] = itemModData[F.MATURING_KEY] + days * FluidAgeing.vanillaRate(keeper.active(clock).place)
+    return keeper.age(item, days)
 end
 
 -- Days fresh a kept food keeps at a temperature (the console's).

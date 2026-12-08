@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.111
+- **Stockfish ripening and dry cured ageing count at vanilla's pace again** (user, session 93: option 2): with the
+  stores keeping by place (0.4.110) they had followed the keeping, so a basement ham took about 180 days to read
+  *Aged* and a fridge no longer slowed stockfish. Each look now moves a maturing age of its own on at vanilla's pace
+  for the place (`modData.tpfmMaturingAge`, `F.maturingAge`: a day a day, a powered fridge's share, a freezer none),
+  and `F.ripeness` / `F.agedness` read it: 60, 30 and 90 days in any room, as before 0.4.110. Stockfish fillets carry
+  it. `F.ageFood` for the console's `TPFM.keepKept`. test_keeping. Needs Core 0.1.99.
+
 ## 0.4.110
 - **Dried, smoked and cured foods keep by place** (user, session 92: option 2, numbers agreed): Salt Dried fish,
   Charque, stockfish, Cold Smoked fish, Dry Cured meat, Country Ham, Smoked Sausage, Smoked Blood Sausage and Hot

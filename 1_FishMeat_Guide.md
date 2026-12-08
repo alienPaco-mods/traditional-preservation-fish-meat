@@ -279,7 +279,7 @@ Unsalted fish dried by frost and wind. No salt, no tub; it keeps the longest and
 **To make stockfish**
 1. **Gut Fish**. **Split Fish** if it is over 2.5 weight, or hang it whole on a Beam or Gantry.
 2. **Hang Gutted Fish**.
-3. **Take Done**, and give it its 60 days: any container will do. It matures as it keeps: a cool room slows it a little, a freezer stops it.
+3. **Take Done**, and give it its 60 days: any container will do. A fridge slows the maturing and a freezer stops it.
 4. **Soak Fish** in 1 L of water. Soaked, it keeps 2 / 4 days.
 
 | Weather on the rack | What it does |
@@ -480,7 +480,7 @@ The winter road for meat: a long salting in the cold, then weeks of hanging in c
 
 **Mind the salt.** Only Country Cured meat has salt for the whole hang. **Corned** meat hung in the Smokehouse or a basement shows a red **Under-salted** line and spoils by the temperature there: rotten in 4 weeks at 10 C, five times faster at 20 C, and within 6 weeks however cool above freezing. Frozen hours barely count. Give Corned meat its hot cook, or the sun.
 
-**Ageing.** Dried meat is ready, but it isn't finished. It ages as it keeps: a basement slows it, a fridge more, a freezer stops it. The name tells you: *Beef (Cold Smoked)*, then *Beef (Cold Smoked, Aged)*.
+**Ageing.** Dried meat is ready, but it isn't finished. It ages on its own clock; a fridge slows it, a freezer stops it. The name tells you: *Beef (Cold Smoked)*, then *Beef (Cold Smoked, Aged)*.
 
 - **Left hanging where it dried, it ages in three quarters of the time.** Once taken down it can't go back up.
 - **Young is fine.** Nothing is lost by eating it sooner but the mood. Hot Smoked meat, Ham and Charque never age.

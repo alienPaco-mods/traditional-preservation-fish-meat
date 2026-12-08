@@ -704,8 +704,7 @@ function TPFM.keepKept(days)
     days = days or 10
     local foods, kept = nearbyKept(), 0
     for _, item in ipairs(foods) do
-        local keeper = F.keptKeeper(item)
-        if keeper and keeper.age(item, days) then
+        if F.ageFood(item, days) then
             F.rename(item)
             kept = kept + 1
         end
