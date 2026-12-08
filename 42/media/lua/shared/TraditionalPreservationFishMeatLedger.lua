@@ -644,11 +644,13 @@ function F.cureSpoiled(modData, ledger)
     return math.min(warm * F.WARM_CURE_SHARE / F.RAW_SPOIL_HOURS + long, 1)
 end
 
--- Whether a tub batch is spoiling now: a warm cure, or a long cure over LONG_CURE_ABOVE, by its place.
+-- Whether a tub batch is spoiling now, by its place: "warm" (a warm cure, over WARM_CURE_ABOVE), "long" (a Country Cure
+-- over LONG_CURE_ABOVE), or false. The window words the two apart (a long cure at 11 C is no warm cure).
 function F.tubSpoiling(modData, ledger)
     local place = F.ledgerPlace(modData)
-    return ledger[F.totalKey("warmCure", place) .. "On"] == true
-        or modData.countryCure == true and ledger[F.totalKey("longCure", place) .. "On"] == true
+    if ledger[F.totalKey("warmCure", place) .. "On"] == true then return "warm" end
+    if modData.countryCure == true and ledger[F.totalKey("longCure", place) .. "On"] == true then return "long" end
+    return false
 end
 
 -- A batch's cure so far, in hours at full speed, and its rate now: by the tub's place since the last look.

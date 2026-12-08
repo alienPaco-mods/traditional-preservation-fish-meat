@@ -226,7 +226,7 @@ local mildLeg, mildLedger, mildShort = longCure(12, 504)
 check("a leg at 12 C loses two fifths, cuts a fifth, the short cure nothing", near(mildLeg, 0.4) and near(longCure(12, 240), 0.4 * 240 / 504)
     and mildShort == 0 and mildLedger.longCureSpoilOn)
 check("a leg at 15 C rots in the tub, cuts lose about half", near(longCure(15, 504), 1) and near(longCure(15, 240), 240 / 504))
-check("the tub's popup says a long cure is spoiling, a short one not", T.pressStatus({ place = "Covered", tubDone = 100, pressHours = 504, lastWarmCure = 0, countryCure = true, lastLongCureSpoil = 0 }, mildLedger).spoiling
+check("the tub's popup says a long cure is spoiling, and that it is the long cure (\"long\"); a short one not", T.pressStatus({ place = "Covered", tubDone = 100, pressHours = 504, lastWarmCure = 0, countryCure = true, lastLongCureSpoil = 0 }, mildLedger).spoiling == "long"
     and not T.pressStatus({ place = "Covered", tubDone = 48, pressHours = 48, lastWarmCure = 0 }, mildLedger).spoiling)
 local hotTub = packedTub(T.GUTTED_FISH, { 1 })
 T.startTub(hotTub, "fish", T.newLedger(0))

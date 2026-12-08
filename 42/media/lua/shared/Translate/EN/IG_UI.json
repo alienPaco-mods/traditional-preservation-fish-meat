@@ -41,6 +41,7 @@
   "IGUI_TraditionalPreservationFishMeat_SpoilingMuggy": "Spoiling (Muggy season), %1",
   "IGUI_TraditionalPreservationFishMeat_SpoilingSun": "Spoiling (Hot sun), %1",
   "IGUI_TraditionalPreservationFishMeat_SpoilingWarmCure": "Spoiling (Warm cure), %1",
+  "IGUI_TraditionalPreservationFishMeat_SpoilingLongCure": "Spoiling (Long cure, over 10°C), %1",
   "IGUI_TraditionalPreservationFishMeat_Spoiled": "%1 spoiled",
   "IGUI_TraditionalPreservationFishMeat_NeedsPressed": "Hangs Salt Cured fish, Corned or Country Cured meat, gutted fish, or boiled blood sausage in the Smokehouse",
   "IGUI_TraditionalPreservationFishMeat_HotOnlySmokehouse": "Corned poultry and rabbit go in the Smokehouse for a hot cook, nothing else: they are never dried",

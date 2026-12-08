@@ -211,10 +211,9 @@ F.WET_DAMAGE_HOURS = 48
 F.WET_DAMAGE = 0.05
 F.DAMAGE_CAP = 0.25
 
--- Spoilage follows the season, not the day: it reads a running average of the weather over the
--- core's Weather.SEASON_HOURS, so a warm afternoon in January does nothing.
--- Unsalted fish spoils once the season is above RAW_SPOIL_ABOVE, and rots on the frame after
--- RAW_SPOIL_HOURS of that. Each 10 degrees more adds as much again
+-- Unsalted fish spoils by the temperature where it hangs (Core's place: the open air and a roof the hour's air, an
+-- aired room the day's mean, a shut room and a basement their own), above RAW_SPOIL_ABOVE, and rots on the frame after
+-- RAW_SPOIL_HOURS of that (the ledger's rawSpoil totals by place). Each 10 degrees more adds as much again
 -- (twice as fast at +10, three times at +20).
 F.RAW_SPOIL_ABOVE = 10
 F.RAW_SPOIL_HOURS = 48

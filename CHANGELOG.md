@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.109
+- **A Country Cure spoiling over 10 C reads so** (user, session 92): `F.tubSpoiling` returns `"warm"` or `"long"`
+  (or false), and Salting Tub Info's line reads *Spoiling (Long cure, over 10°C)* for a long cure too warm, where it
+  read *Spoiling (Warm cure)*. Nothing else changes. The stockfish comment in `TraditionalPreservationFishMeat.lua`
+  says what the code does (spoiling by the hour's air in the open and under a roof), and the guide's stockfish
+  chapter says so too. test_curing. Needs Core 0.1.97.
+
 ## 0.4.108
 - **Smokehouse Info shows the shed as warm as the fire makes it** (user, session 92): its Place row reads the fire's
   warmth (*16°C (In the Smokehouse, banked fire)*), where it read the shed's bare air. The lift is TP Core's now

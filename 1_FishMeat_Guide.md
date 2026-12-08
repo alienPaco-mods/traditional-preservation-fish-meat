@@ -270,7 +270,7 @@ Unsalted fish dried by frost and wind. No salt, no tub; it keeps the longest and
 | From | Gutted Fish and Fish Halves. Frozen fish is fine |
 | Where | A Frame, Beam or Gantry in the open, under an open roof, or in a room with a window open. Never a basement or the Smokehouse |
 | At best | **32 days**: 0 to 5 C in a good breeze. In Kentucky's light winter wind, about 50 to 55 days |
-| Season | **November to January.** February is a gamble, October a loss |
+| Season | **November to January**, once the afternoons stay at 10 C or less. February is a gamble, October a loss |
 | Gives | About 18% of the fresh weight, 89% of the food |
 | Keeps | **365 / 540 days** |
 | Matures | Over **60 days** in storage. Then it reads *Walleye Stockfish (Matured)* |
@@ -287,7 +287,7 @@ Unsalted fish dried by frost and wind. No salt, no tub; it keeps the longest and
 | 0 to 5 C | Full speed |
 | -5 C | Four fifths; three fifths below that |
 | 5 to 10 C | Slower, down to two thirds |
-| **Above 10 C** | **It stops, and a wet fish rots**: in about 2 days at 10 C, sooner the warmer. Half dry, a quarter of the harm |
+| **Above 10 C** | **It stops, and a wet fish rots**: in about 2 days at 10 C, sooner the warmer. Half dry, a quarter of the harm. In the open and under a roof this is **the hour's air**, so a warm afternoon counts; in a room with a window open it is the day's mean |
 | Still air | Half speed. A good breeze adds a fifth (*Good drying wind*) |
 | Under an open roof | Three quarters of the wind. By an open window, three fifths |
 | Hard frost (below -5 C) or lying wet, before the fish is 30% dry | Each takes a little off the keeping, a quarter at most |

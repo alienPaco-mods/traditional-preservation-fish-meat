@@ -23,6 +23,7 @@ SaltingTubUI.words({
     holdsNone = KEY .. "TubHoldsNone", holdsWeight = KEY .. "TubHoldsWeight", dropPut = KEY .. "TubDropPut",
     noteDrag = KEY .. "TubNoteDrag", note = KEY .. "TubNote", buttonOne = KEY .. "TubButtonOne",
     buttonAll = KEY .. "TubButtonAll", buttonUnpack = KEY .. "TubButtonUnpack", spoilingWarmCure = KEY .. "SpoilingWarmCure",
+    spoilingLongCure = KEY .. "SpoilingLongCure",
     spoiled = KEY .. "Spoiled",
     holdsName = KEY .. "TubHoldsName", holdsCount = KEY .. "TubHoldsCount", contents = KEY .. "TubContents",
     lore = KEY .. "TubLore",
