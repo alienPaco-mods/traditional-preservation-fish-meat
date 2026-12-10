@@ -8,7 +8,7 @@ function ModData.getOrCreate(key)
     return ModData.tables[key]
 end
 function getGameTime()
-    return { getWorldAgeHours = function() return hours end }
+    return { getWorldAgeHours = function() return hours end, getMonth = function() return 0 end }
 end
 local keptShare
 function ZombRandFloat(low, high)
@@ -62,6 +62,7 @@ local function newRecipeData(time, fish, created, name)
         return list(fish or {})
     end
     function craftRecipeData:getAllCreatedItems() return list(created or {}) end
+    function craftRecipeData:getAllKeepInputItems() return list(craftRecipeData.kept or {}) end
     return craftRecipeData
 end
 
@@ -856,10 +857,13 @@ ArrayList = { new = function()
 end }
 local gutter = { getInventory = function() return inventory end }
 function instanceItem(fullType) return newFood(fullType, {}) end
-local function gut(fish, stage)
+T.ROE_ROLL = function() return 1 end   -- no roe unless a check asks for it
+local function gut(fish, stage, knife)
     gutsMade = {}
     local output = newFood("TraditionalPreservationFishMeat." .. stage, {})
-    T.onCreateGutted(newRecipeData(0, { fish }, { output }), gutter)
+    local data = newRecipeData(0, { fish }, { output })
+    data.kept = { newFood(knife or "Base.KitchenKnife", {}) }
+    T.onCreateGutted(data, gutter)
     return output
 end
 local walleye = newFood("Base.Walleye", { ActualWeight = 4, BaseHunger = -0.5, HungChange = -0.5, Calories = 400, Proteins = 80 })
@@ -875,6 +879,30 @@ check("which the fish lost", near(gutted.values.Calories, 376) and near(gutted.v
 check("the head is named for its fish, and keeps its age", head.name == "Medium Walleye Head" and head.age == 1.5)
 check("the guts keep the fish's age too", gutsMade[1].age == 1.5)
 check("the fish lost the guts' and head's weight", near(gutted.values.ActualWeight, 3.2))
+-- A Fillet Knife: the head comes off closer (3% of the food), and roe turns up twice as often.
+local filleted = gut(newFood("Base.Walleye", { ActualWeight = 4, BaseHunger = -0.5, HungChange = -0.5, Calories = 400 }),
+    "GuttedFish", "Base.KnifeFillet")
+check("with a Fillet Knife the head takes 3 percent and the fish keeps 97", near(gutsMade[2].values.Calories, 12)
+    and near(filleted.values.Calories, 388))
+local afterFillet = gut(newFood("Base.Walleye", { ActualWeight = 4, BaseHunger = -0.5, HungChange = -0.5, Calories = 400 }), "GuttedFish")
+check("the next gutting with another knife is back at 6", near(gutsMade[2].values.Calories, 24) and near(afterFillet.values.Calories, 376))
+check("roe as vanilla's Cut Fish: one in ten, a quarter in March and May, half in April", near(T.roeChance(0, false), 0.1)
+    and near(T.roeChance(2, false), 0.25) and near(T.roeChance(4, false), 0.25) and near(T.roeChance(3, false), 0.5))
+check("twice as often with a Fillet Knife, never over certain", near(T.roeChance(0, true), 0.2) and T.roeChance(3, true) == 1)
+T.ROE_ROLL = function() return 0.15 end
+gut(newFood("Base.Walleye", { ActualWeight = 4, BaseHunger = -0.5, HungChange = -0.5 }), "GuttedFish")
+check("a roll of 0.15 in a normal month gives no roe with a kitchen knife", #gutsMade == 2)
+local oldGetText = getText
+getText = function(key, ...) if key == "IGUI_Fish_Big" then return "Big" end return oldGetText(key, ...) end
+local bigWalleye = newFood("Base.Walleye", { ActualWeight = 4, BaseHunger = -0.5, HungChange = -0.4 })
+bigWalleye.displayName = "Big Walleye "
+gut(bigWalleye, "GuttedFish", "Base.KnifeFillet")
+local sac = gutsMade[3]
+check("but one with a Fillet Knife: a Roe Sac after the head", #gutsMade == 3 and sac.fullType == "Base.FishRoeSac")
+check("a big fish's roe is a tenth of its food (what's left of it) and weight", near(sac.values.HungChange, -0.04)
+    and near(sac.values.BaseHunger, -0.04) and near(sac.weight, 0.4))
+getText = oldGetText
+T.ROE_ROLL = function() return 1 end
 gut(newFood("Base.Bluegill", { ActualWeight = 0.9 }), "GuttedFish")
 check("a fish too small for a head still gives guts", #gutsMade == 1 and gutsMade[1].fullType == "Base.FishGuts")
 gut(newFood("Base.Bluegill", { ActualWeight = T.HEAD_MIN_WEIGHT }), "GuttedFish")

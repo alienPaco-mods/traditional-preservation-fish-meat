@@ -73,6 +73,9 @@ F.SALT_WHOLE_MAX = 4.5
 F.HEAD_MIN_WEIGHT = 1.0
 F.HEAD_WEIGHT = 0.1
 F.HEAD_FOOD = 0.06
+-- Gutted with a Fillet Knife the head comes off closer: it takes FILLET_HEAD_FOOD, the fish keeps the rest.
+F.FILLET_KNIFE = "Base.KnifeFillet"
+F.FILLET_HEAD_FOOD = 0.03
 -- Charque (phase 3b): the meat cuts that go in the salt as vanilla gives them, in the order of the meat stages'
 -- IconsForTexture. Pork, Pork Chop and the Leg of Pork came with 6a, for the Smokehouse only: pork fat goes rancid
 -- in sun and wind (meatRefusal).
@@ -670,12 +673,15 @@ end
 
 F.copyFood = copyFood
 
+-- The head's share of the fish's food while a gutting runs (FILLET_HEAD_FOOD with a Fillet Knife), else HEAD_FOOD.
+local headFood = F.HEAD_FOOD
+
 -- Gives the next stage of a fish its share of the last stage's food, less the head if this stage takes it off.
 function F.carry(source, target)
     local stage = F.STAGES[target:getFullType()]
     local headless = stage.headless and F.hasHead(source)
     -- The head takes its share of the food with it.
-    local kept = headless and 1 - F.HEAD_FOOD or 1
+    local kept = headless and 1 - headFood or 1
     copyFood(source, target, stage.nutrition * kept, stage.hunger * kept)
     local keptWeight = stage.maxWeight and ZombRandFloat(stage.weight, stage.maxWeight) or stage.weight
     local cut = 0
@@ -904,7 +910,7 @@ end
 
 -- The head keeps the fish's name and age.
 function F.fishHead(fish)
-    local share = F.HEAD_FOOD
+    local share = headFood
     local head = cutFrom(fish, F.FISH_HEAD, F.HEAD_WEIGHT, share)
     copyFood(fish, head, share)
     head:setAge(fish:getAge())
@@ -918,8 +924,13 @@ end
 function F.onCreateGutted(craftRecipeData, character)
     local fish = craftRecipeData:getAllInputItemsWithFlag("ItemCount"):get(0)
     local stage = F.STAGES[craftRecipeData:getAllCreatedItems():get(0):getFullType()]
+    local fillet = F.usedFilletKnife(craftRecipeData)
+    headFood = fillet and F.FILLET_HEAD_FOOD or F.HEAD_FOOD
     F.onCreateCured(craftRecipeData)
-    if not F.hasGuts(fish) then return end
+    if not F.hasGuts(fish) then
+        headFood = F.HEAD_FOOD
+        return
+    end
 
     local share = F.GUTS_WEIGHT
     local inventory = (character or craftRecipeData:getCharacter()):getInventory()
@@ -929,6 +940,42 @@ function F.onCreateGutted(craftRecipeData, character)
     if stage.headless and F.hasHead(fish) then
         inventory:AddItem(F.fishHead(fish))
     end
+    headFood = F.HEAD_FOOD
+    local roe = F.roeFrom(fish, fillet)
+    if roe then inventory:AddItem(roe) end
+end
+
+-- Whether a gutting was done with a Fillet Knife (the recipe keeps its knife).
+function F.usedFilletKnife(craftRecipeData)
+    local kept = craftRecipeData:getAllKeepInputItems()
+    for i = 0, kept:size() - 1 do
+        if kept:get(i):getFullType() == F.FILLET_KNIFE then return true end
+    end
+    return false
+end
+
+-- A gutted fish may give a Roe Sac, as vanilla's Cut Fish does (RecipeCodeOnCreate.cutFish): one fish in ten, one in
+-- four in March and May, one in two in April (spawning), a twentieth of its food, a tenth for a big one, 15% for a
+-- legendary, on top of the fish's. A Fillet Knife finds it twice as often. ROE_ROLL is the roll (tests set it).
+F.FISH_ROE_SAC = "Base.FishRoeSac"
+F.ROE_ROLL = function() return ZombRandFloat(0, 1) end
+function F.roeChance(month, fillet)
+    local chance = month == 3 and 1 / 2 or (month == 2 or month == 4) and 1 / 4 or 1 / 10
+    return math.min(1, chance * (fillet and 2 or 1))
+end
+function F.roeFrom(fish, fillet)
+    if F.ROE_ROLL() >= F.roeChance(getGameTime():getMonth(), fillet) then return nil end
+    local name = fish:getModData().fishName or fish:getDisplayName()
+    local share = 0.05
+    if name:find(getText("IGUI_Fish_Legendary"), 1, true) then share = 0.15
+    elseif name:find(getText("IGUI_Fish_Big"), 1, true) then share = 0.1 end
+    local roe = instanceItem(F.FISH_ROE_SAC)
+    local hunger = math.max(fish:getBaseHunger(), fish:getHungChange()) * share   -- vanilla's: a part-eaten fish's
+    roe:setBaseHunger(hunger)
+    roe:setHungChange(hunger)
+    roe:setWeight(fish:getActualWeight() * share)
+    roe:setAge(fish:getAge())
+    return roe
 end
 
 -- OnTest sees every input, so the knife passes here too.

@@ -1,5 +1,15 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.122
+- **Knives** (user, 2026-12-11):
+  - **Hunting Knife**: carried (a forged one too), unbroken, a tenth more meat cuts from every graded meat row
+    (`F.knifeRow` in the `addAnimalPart` wrap). Vanilla equips the first butchering tool it finds, so carrying counts.
+  - **Fillet Knife** (vanilla's `KnifeFillet`) in Gut Fish: the head takes 3% of the fish's food, not 6
+    (`F.FILLET_HEAD_FOOD`), and a Roe Sac turns up twice as often.
+  - **Gutting gives roe** as vanilla's Cut Fish does (`RecipeCodeOnCreate.cutFish`): one fish in ten, a quarter in
+    March and May, half in April; 5% of the fish's food, 10% a big one, 15% a legendary, on top of the fish's
+    (`F.roeFrom`). test_curing, test_butcher.
+
 ## 0.4.121
 - **Butchering rebalanced** (user, 2026-12-11: "a rabbit gives almost half an angus bull's calories"; in the long save
   the bull and a pig were about 4% of the calories). Vanilla's numbers, reproduced by the new `tools/butcher_yield.py`

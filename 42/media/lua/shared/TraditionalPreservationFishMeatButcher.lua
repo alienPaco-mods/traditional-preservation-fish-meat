@@ -47,10 +47,34 @@ end
 
 -- addAnimalPart gives one row of a carcass (both ways of butchering) and sizes each cut through modifyMeat, which
 -- knows the item but not the carcass: the carcass's factor is held for the row.
+-- A Hunting Knife carried (vanilla equips the first butchering tool it finds, which may be another) gives
+-- HUNTING_KNIFE_BONUS times the meat cuts of every graded meat row (vanilla's AnimalPartsDefinitions.meat).
+F.HUNTING_KNIVES = { "Base.HuntingKnife", "Base.HuntingKnifeForged" }
+F.HUNTING_KNIFE_BONUS = 1.1
+function F.carriesHuntingKnife(player)
+    local inventory = player and player:getInventory()
+    if not inventory then return false end
+    for _, fullType in ipairs(F.HUNTING_KNIVES) do
+        local knife = inventory:getFirstTypeRecurse(fullType)
+        if knife and not knife:isBroken() then return true end
+    end
+    return false
+end
+function F.knifeRow(part, player)
+    local meat = AnimalPartsDefinitions and AnimalPartsDefinitions.meat
+    if not (meat and meat[part.item]) or not part.minNb or not F.carriesHuntingKnife(player) then return part end
+    local row = {}
+    for key, value in pairs(part) do row[key] = value end
+    row.minNb = part.minNb * F.HUNTING_KNIFE_BONUS
+    row.maxNb = (part.maxNb or part.minNb) * F.HUNTING_KNIFE_BONUS
+    return row
+end
+
 local rowFactor = 1
 Wrap.method("ButcheringUtil", "addAnimalPart", function(vanilla, part, player, carcass, fromGround)
+    local row = F.knifeRow(part, player)
     rowFactor = F.butcherFactor(carcass)
-    local ok, text = pcall(vanilla, part, player, carcass, fromGround)
+    local ok, text = pcall(vanilla, row, player, carcass, fromGround)
     rowFactor = 1
     if not ok then error(text, 0) end
     return text

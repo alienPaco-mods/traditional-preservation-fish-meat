@@ -91,7 +91,7 @@ Every station has an **Info** row on its right-click menu. A station holding any
 
 - **Fillets can't be gutted**: they go straight to the salt.
 - **Fish Guts** weigh a tenth of the fish and go in chum. Small fish, fillets and salmon give none.
-- **A Fish Head** is a tenth of the fish's weight and 6% of its food. It spoils like fresh fish (3 / 6 days), makes you sick raw and can't be dried. It goes in a soup, a stew, chum, or best of all a stock.
+- **A Fish Head** is a tenth of the fish's weight and 6% of its food; with a **Fillet Knife** it comes off closer, 3%, and the fish keeps the rest. Gutting can also give a **Roe Sac**: one fish in ten, more in spring (half of them in April), and twice as often with a Fillet Knife. It spoils like fresh fish (3 / 6 days), makes you sick raw and can't be dried. It goes in a soup, a stew, chum, or best of all a stock.
 
 ### Stocks
 
@@ -127,7 +127,7 @@ Meat goes to the salt or the pot as the butcher cuts it, with no knife work: Bee
 | Deer | 29,000 |
 | Rabbit | 5,000 |
 
-A Poor Beef from a bull is a big meal (about 1,000 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do.
+A Poor Beef from a bull is a big meal (about 1,000 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do. Carry a **Hunting Knife** and you get a tenth more meat cuts.
 
 **The Leg of Pork.** A grown pig gives some of its Pork as whole legs, **2.5 weight** each, for country ham. They aren't extra meat: five of the pig's Pork become one leg, with their food. At most half a pig's Pork goes into legs, and never more than three.
 
@@ -656,7 +656,7 @@ Dried fish and charque take on a fridge's damp, so it keeps them no better than 
 | **Cold Smoked** | About 37% | 90% | **120 / 180** | Yes |
 | **Stockfish** | About 18% | 89% | **365 / 540** | No: soak it |
 | Stockfish (Soaked) | About 53% | 89% | 2 / 4 | Yes, better hot |
-| Fish Head | 10% | 6% | 3 / 6 | Cooked, or stock |
+| Fish Head | 10% | 6% (3% with a Fillet Knife) | 3 / 6 | Cooked, or stock |
 
 | Meat | Weight | Food | Keeps | Eat as it is? |
 |---|---|---|---|---|
