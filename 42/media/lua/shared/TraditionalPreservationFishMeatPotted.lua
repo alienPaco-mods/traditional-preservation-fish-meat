@@ -48,6 +48,9 @@ F.POTTED_VESSELS = { ["Base.ClayJar"] = 0, ["Base.ClayJarGlazed"] = 1, ["Base.Cl
 F.POTTED_XP = 3                 -- Cooking, per cut packed
 -- Under this many portions a crock counts as eaten out (the engine keeps hunger as a 32-bit float).
 F.POTTED_EMPTY = 0.05
+-- Scoop Out a Portion (user, 2026-12-10: a pot of Prime rabbit is 10,000 kcal, a quarter of it too much at once): this
+-- much of the crock's food, kcal, a portion for a stew or a stir fry, or eaten as it is. The last is what is left.
+F.POTTED_PORTION_KCAL = 500
 
 local foodOf = F.foodOf
 
@@ -196,6 +199,32 @@ end
 function F.afterCrockUse(crock, container)
     return Portions.used(crock, container, function() return F.crockPortions(crock) >= F.POTTED_EMPTY end,
         crock:getModData().tpfmVessel or "Base.ClayJar", F.labelCrock)
+end
+
+-- Scoops a Potted Meat portion out of a crock (character's work): F.POTTED_PORTION_KCAL of its food, the last scoop
+-- what is left, with its share of the meat's weight, as stale or rotten as the crock. The first scoop opens the crock
+-- (as a first portion eaten does); the last gives the vessel back. Returns the portion, or nil from an empty crock.
+function F.scoopPotted(character, crock)
+    F.adoptCrock(crock)
+    F.keepCrock(crock)
+    local portions, calories = F.crockPortions(crock), crock:getCalories()
+    if portions < F.POTTED_EMPTY or calories <= 0 then return nil end
+    local share = math.min(F.POTTED_PORTION_KCAL / calories, 1)
+    if portions * (1 - share) < F.POTTED_EMPTY then share = 1 end
+    local crockModData = crock:getModData()
+    local portion = character:getInventory():AddItem(F.POTTED_SCOOP)
+    Portions.set(portion, F.foodOf(crock, share), 1, 1)
+    portion:setActualWeight(math.max((crockModData.tpfmPortionWeight or 0) * portions * share, 0.01))
+    portion:setCustomWeight(true)
+    if crock:isRotten() then
+        portion:setAge(portion:getOffAgeMax())
+    elseif crock:getAge() >= crock:getOffAge() then
+        portion:setAge(portion:getOffAge())
+    end
+    crock:multiplyFoodValues(1 - share)
+    F.openCrock(crock)
+    F.afterCrockUse(crock, crock:getContainer())
+    return portion
 end
 
 -- Keeping by place (4c), on TP Core's PlaceKeeping. The crock's script days (60 fresh, 90 to rotten) are a cellar's,

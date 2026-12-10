@@ -1,5 +1,14 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.114
+- **Scoop Out a Portion** of a Crock of Potted Meat (user, 2026-12-10: a pot of Prime rabbit is 10,000 kcal, and a
+  quarter of it, one portion a cut, is too much at once; modelled on Fruits and Vegetables' Spoon Out Tomato Paste):
+  about 500 kcal of the crock's food (`F.POTTED_PORTION_KCAL`) as a new **Potted Meat** portion
+  (`PottedMeatPortion`), the last scoop whatever is left and the vessel back. It goes whole into a stew (vanilla's
+  and the Fish Head, Bone Broth and Chicken Stews, Template Stew) or a stir fry (`Stew:20;Stir fry:20`), not soups,
+  and keeps 3 / 6 days out of the fat, as stale or rotten as the crock. Icon: vanilla's Small Animal Meat. Action
+  `TPFMScoopPotted`, `F.scoopPotted`; `TPFM.give("pottedPortion")`. test_potted.
+
 ## 0.4.113
 - **A hanging piece's hover tells its state, not the item's clock** (user, 2026-12-10: "fresh for 6 days here" on a
   drying Country Cured beef, which doesn't spoil hanging; mock `WIP/TPCore/art/item_tooltip_wrap_mock.png` panel C):

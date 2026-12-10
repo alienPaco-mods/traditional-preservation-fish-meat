@@ -21,6 +21,8 @@
   "Tooltip_craft_stockfishPalletDesc": "Where stockfish ripens, stacked as in the old warehouses. Cold Dried fish on it ripens twice as fast in an aired room (a window open, smashed or empty) and half as fast again in a shut room; covered, outdoors or in a damp basement, no faster than a shelf. Holds 20 weight.",
   "Tooltip_TraditionalPreservationFishMeat_StockfishBale": "Stockfish tied up as it was shipped from the Lofoten. Holds 10 weight of stockfish and nothing else; the fish ripen inside, on a pallet too.",
   "Tooltip_TraditionalPreservationFishMeat_TieBale": "Ties %1 stockfish (%2 weight) into a bale with %3. A bale holds 10 weight; the rest stay out.",
+  "Tooltip_TraditionalPreservationFishMeat_ScoopPotted": "About %1 kcal of the meat in its fat (%2 kcal left in the crock): eat it, or add it to a stew or a stir fry. Out of the fat it keeps 3 days.",
+  "Tooltip_TraditionalPreservationFishMeat_PottedMeatPortion": "A portion of potted meat in its fat, cooked already: eat it as it is, or add it to a stew (the Fish Head, Bone Broth and Chicken Stews too) or a stir fry. Out of the crock it keeps only a few days.",
   "Tooltip_TraditionalPreservationFishMeat_TieBaleNoCord": "Needs Twine or a Rope.",
   "Tooltip_TraditionalPreservationFishMeat_UntieBale": "The fish go into your inventory and you get back the %1.",
   "Tooltip_TraditionalPreservationFishMeat_PorkFat": "Raw fat from a butchered pig. Put two in a pot and cook it on any stove or fire, pour off the Lard (Melted), then strain it. A Stone Hearth's cauldron melts many pieces at once.",

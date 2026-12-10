@@ -8,6 +8,7 @@ local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
 local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local Weather = require "TraditionalPreservationCore/Weather"
 local Tiles = require "TraditionalPreservationFishMeat/Tiles"
+require "TimedActions/TPFMScoopPotted"
 local F = TraditionalPreservationFishMeat
 
 -- The pallet keeps out of a door's front, at any fill (TP Core keeps its racks out).
@@ -137,6 +138,26 @@ local function onFillBaleMenu(playerNum, context, items)
 end
 
 Events.OnFillInventoryObjectContextMenu.Add(onFillBaleMenu)
+
+-- Scoop Out a Portion on a Crock of Potted Meat: about 500 kcal for a stew or a stir fry (F.scoopPotted), the crock
+-- into the main inventory first. The row says how much the next scoop is (the last is what is left).
+local function onScoop(playerObj, crock)
+    ISInventoryPaneContextMenu.transferIfNeeded(playerObj, crock)
+    ISTimedActionQueue.add(TPFMScoopPotted:new(playerObj, crock))
+end
+
+local function onFillCrockMenu(playerNum, context, items)
+    local crock = UI.firstSelected(items, function(item) return item:getFullType() == F.CROCK end)
+    if not crock or F.crockPortions(crock) < F.POTTED_EMPTY then return end
+    local kcal = math.min(F.POTTED_PORTION_KCAL, crock:getCalories())
+    local option = context:addOption(getText("ContextMenu_TraditionalPreservationFishMeat_ScoopPotted"),
+        getSpecificPlayer(playerNum), onScoop, crock)
+    option.iconTexture = getTexture("Item_Smallanimalmeat")
+    UI.tooltip(option, UI.say("Tooltip_TraditionalPreservationFishMeat_ScoopPotted", string.format("%.0f", kcal),
+        string.format("%.0f", crock:getCalories())))
+end
+
+Events.OnFillInventoryObjectContextMenu.Add(onFillCrockMenu)
 
 -- The Stockfish Pallet has no window: its right-click menu says what it does where it stands.
 local PALLET_PLACES = { [F.PALLET_AIRED] = "IGUI_TraditionalPreservationFishMeat_PalletAired", [F.PALLET_ROOM] = "IGUI_TraditionalPreservationFishMeat_PalletRoom" }

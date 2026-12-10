@@ -33,6 +33,7 @@ F.FRESH_SAUSAGE = item("FreshSausage")
 F.SMOKED_SAUSAGE = item("SmokedSausage")
 F.CASING_ITEM = item("RawCasings")
 F.CROCK = item("CrockOfPottedMeat")
+F.POTTED_SCOOP = item("PottedMeatPortion")
 F.BALE_TYPE = item("StockfishBale")
 
 -- A food item's calories, proteins, lipids and carbohydrates, from a table with those fields.

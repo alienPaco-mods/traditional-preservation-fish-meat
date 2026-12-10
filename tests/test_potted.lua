@@ -206,6 +206,38 @@ check("it weighs its plain jar and what is left", near(bare.weight, 0.3 + 0.75 *
 ISEatFoodAction.complete({ item = bare, share = 1 })
 check("eaten out, it gives the plain Ceramic Jar back", not shelf:contains(bare) and shelf.added == "Base.ClayJar")
 
+-- Scoop Out a Portion: 500 kcal of the crock's food a scoop, for a stew or a stir fry; the last is what is left
+local scoopBatch = F.newPottedBatch(lard())
+for _ = 1, 4 do F.addPottedCut(scoopBatch, beef()) end
+local big = newFood(CROCK, {})
+F.fillCrock(big, scoopBatch, "Base.ClayJar")
+function big:isRotten() return false end
+function big:multiplyFoodValues(f)
+    self.hunger, self.base, self.calories = self.hunger * f, self.base * f, self.calories * f
+    self.carbs, self.lipids, self.proteins = self.carbs * f, self.lipids * f, self.proteins * f
+end
+local pantry = { items = { [big] = true } }
+setmetatable(pantry, { __index = container })
+big.container = pantry
+local scooped = {}
+local cookInventory = { AddItem = function(_, fullType)
+    local portion = newFood(fullType, {})
+    table.insert(scooped, portion)
+    return portion
+end }
+local cookChar = { getInventory = function() return cookInventory end }
+local total, proteins = big.calories, big.proteins
+local first = F.scoopPotted(cookChar, big)
+check("a scoop is a Potted Meat portion of 500 kcal", first.fullType == F.POTTED_SCOOP and near(first.calories, 500, 1e-3))
+check("with the crock's share of every value, and the crock less by it", near(first.proteins, proteins * 500 / total, 1e-3)
+    and near(big.calories, total - 500, 1e-3) and first.base == first.hunger)
+check("the first scoop opens the crock", big.modData.tpfmOpened == true)
+while pantry:contains(big) and F.scoopPotted(cookChar, big) do end
+local last = scooped[#scooped]
+check("scoops until empty: 500 each, the last what is left", #scooped == math.ceil(total / 500)
+    and near(last.calories, total - 500 * (#scooped - 1), 1e-2))
+check("the last scoop gives the jar back", not pantry:contains(big) and pantry.added == "Base.ClayJar")
+
 -- Keeping by place (4c): a day in a basement is a day of the crock's script age
 local ledger = F.pottedLedger()
 local function keptCrock()

@@ -988,6 +988,33 @@ module TraditionalPreservationFishMeat
         Tooltip = Tooltip_TraditionalPreservationFishMeat_CrockOfPottedMeat,
     }
 
+    /* A portion scooped out of a Crock of Potted Meat (Scoop Out a Portion, F.scoopPotted): about 500 kcal of the
+       crock's meat in its fat, set from the crock when scooped (these values only for one made another way). Cooked
+       already: eaten as it is, or into a stew (vanilla's, and the Fish Head, Bone Broth and Chicken Stews, Template
+       Stew) or a stir fry, all of it at once. Out of its fat it keeps as cooked meat: 3 days fresh, 6 to rotten (the
+       crock 60 / 90 and longer in the cold; user, 2026-12-10). Icon: vanilla's Small Animal Meat, cubed meat. */
+    item PottedMeatPortion
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.15,
+        Icon = Smallanimalmeat,
+        HungerChange = -18.0,
+        Calories = 500.0,
+        Carbohydrates = 0.0,
+        Lipids = 49.0,
+        Proteins = 13.0,
+        ThirstChange = 2.0,
+        DaysFresh = 3,
+        DaysTotallyRotten = 6,
+        FoodType = Meat,
+        EvolvedRecipe = Stew:20;Stir fry:20,
+        EvolvedRecipeName = Potted Meat,
+        StaticModel = SmallAnimalMeat_Ground,
+        WorldStaticModel = SmallAnimalMeat_Ground,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_PottedMeatPortion,
+    }
+
     craftRecipe PutMeatInLard
     {
         timedAction = MixingBowl,

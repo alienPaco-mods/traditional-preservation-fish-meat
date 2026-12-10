@@ -467,6 +467,8 @@ local GIVES = {
         for _ = 1, F.POTTED_MAX do F.addPottedCut(batch, instanceItem("Base.Steak")) end
         for _, crock in ipairs(give(F.CROCK, count)) do F.fillCrock(crock, batch, "Base.ClayJarGlazed") end
     end,
+    -- A Potted Meat portion as Scoop Out a Portion gives it (500 kcal), for adding to a stew or a stir fry.
+    pottedPortion = function(count) give(F.POTTED_SCOOP, count) end,
 }
 GIVES.blood = function(count, option)
     local treatmentsOf = { cured = { "Cured" } }
