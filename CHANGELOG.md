@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.117
+- **The hutch fix takes hold** (user, 2026-12-19, long save: the rabbits still 4 days older in 2 after 0.4.115): it told
+  a hutch animal by its place in a hutch (`getPreferredHutchPosition`), which isn't saved, so after a reload a rabbit
+  out of its hutch read as none and took vanilla's count again. It now goes by the animal's kind (vanilla's
+  `needHutch`: rabbits, chickens). test_animal_days.
+
 ## 0.4.116
 - **The hutch fix's cause corrected in the docs** (no change in play): an animal walking into a hutch is taken out of
   the world (`BaseAnimalBehavior.enterHutch`), so 0.4.115's "left in the world, every hour inside counts twice" was

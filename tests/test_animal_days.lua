@@ -25,9 +25,9 @@ local function animal(o)
     function data:isPregnant() return self.pregnant end
     function data:getPregnancyTime() return self.pregnancy end
     function data:setPregnancyTime(days) self.pregnancy = days end
-    function data:getPreferredHutchPosition() return o.hutchPosition or -1 end
     local self = { data = data, hours = o.hours or data.age * 24, wild = o.wild or false }
     function self:getHutch() return o.hutch end
+    function self:needHutch() return o.needHutch == true end
     function self:getAnimalID() return id end
     function self:getData() return data end
     function self:isWild() return self.wild end
@@ -135,9 +135,10 @@ AnimalDays.records()["991"] = { kept = 0, keptPregnancy = 0 }
 check("a record that kept nothing: no line", AnimalDays.reportLine(reported) == nil)
 AnimalDays.records()["991"] = nil
 
--- A hutch animal: vanilla's single player counts its hours inside twice (the hutch's and its own). Ours goes by the
--- calendar alone and holds its hour count to it, never under its age (days gained stay).
-local rabbit = animal({ age = 340, hutchPosition = 2 })
+-- A hutch animal: vanilla's hour count runs ahead (reloads, coming out of the hutch). Ours goes by the calendar alone
+-- and holds its hour count to it, never under its age (days gained stay). Told by its kind (needHutch), not its place
+-- in a hutch, which isn't saved.
+local rabbit = animal({ age = 340, needHutch = true })   -- a rabbit, out of the hutch after a reload
 AnimalDays.keep(rabbit, 5000)
 rabbit.hours = rabbit.hours + 48          -- a day in the world, and the hutch's day on top
 local added = AnimalDays.keep(rabbit, 5024)

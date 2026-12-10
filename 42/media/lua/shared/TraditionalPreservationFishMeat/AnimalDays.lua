@@ -39,9 +39,10 @@ function AnimalDays.recordOf(animal)
     return AnimalDays.records()[tostring(animal:getAnimalID())]
 end
 
--- True for an animal that lives in a hutch: in one now, or given a place in one before.
+-- True for an animal of a kind that lives in a hutch (rabbits, chickens: vanilla's needHutch, its definition's hutches),
+-- in one now or not. Not its place in a hutch: that isn't saved, so after a reload it read as none (FM 0.4.115).
 function AnimalDays.inHutch(animal)
-    return animal:getHutch() ~= nil or animal:getData():getPreferredHutchPosition() >= 0
+    return animal:needHutch() or animal:getHutch() ~= nil
 end
 
 -- Brings one animal's days up to now (world hours). Returns the days of age it added and the days its pregnancy moved

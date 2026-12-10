@@ -1,7 +1,7 @@
 name=Traditional Preservation (Fish & Meat)
 id=TraditionalPreservationFishMeat
 author=alienPaco
-modversion=0.4.116
+modversion=0.4.117
 versionMin=42.22
 require=\TraditionalPreservationCore
 loadModAfter=\TraditionalPreservationCore
