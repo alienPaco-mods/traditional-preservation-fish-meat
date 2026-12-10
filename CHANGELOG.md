@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.112
+- **Smoked sausages keep by place between moves too** (user, 2026-12-10: a Smoked Blood Sausage read Stale while its
+  tooltip said fresh for 31 days): the hourly look at what you carry and the inventory windows' look only took foods
+  with stages (fish and meat), so the Smoked Sausage, the Smoked Blood Sausage and their slices were brought onto
+  their keeper's clock only when moved, and sitting still aged at vanilla's pace. The look now takes every food kept
+  by place (`F.KEPT_TYPES`), renaming only the staged ones. test_ui.
+
 ## 0.4.111
 - **Stockfish ripening and dry cured ageing count at vanilla's pace again** (user, session 93: option 2): with the
   stores keeping by place (0.4.110) they had followed the keeping, so a basement ham took about 180 days to read

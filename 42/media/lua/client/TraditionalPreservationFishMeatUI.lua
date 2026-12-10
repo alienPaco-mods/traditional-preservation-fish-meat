@@ -18,22 +18,23 @@ UI.keepDoorsFree(Tiles.PALLET_STACKS)
 -- container as soon as the inventory windows show it.
 -- Crocks of Potted Meat catch up on their keeping the same way (F.keepCrock), and the foods kept by place
 -- (F.keepFood) before their names, as a stockfish's ripeness or a ham's ageing reads the age.
--- One look through the container (and the bags in it) finds both.
-local function staged(item)
+-- One look through the container (and the bags in it) finds all three; a kept food with no stages (the smoked
+-- sausages and their slices) is looked at without a rename.
+local function looked(item)
     local fullType = item:getFullType()
-    return F.STAGES[fullType] ~= nil or fullType == F.CROCK
+    return F.STAGES[fullType] ~= nil or F.KEPT_TYPES[fullType] ~= nil or fullType == F.CROCK
 end
 
 local function renameIn(container)
     if not container then return end
-    local items = container:getAllEvalRecurse(staged)
+    local items = container:getAllEvalRecurse(looked)
     for i = 0, items:size() - 1 do
         local item = items:get(i)
         if item:getFullType() == F.CROCK then
             F.keepCrock(item)
         else
             F.keepFood(item)
-            F.rename(item)
+            if F.STAGES[item:getFullType()] then F.rename(item) end
         end
     end
 end

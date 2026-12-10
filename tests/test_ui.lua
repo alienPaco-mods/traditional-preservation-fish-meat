@@ -95,6 +95,18 @@ end
 renamed = {}
 handlers.OnRefreshInventoryWindowContainers({ backpacks = { { inventory = container } } }, "end")
 check("one look finds the crocks too, kept and not renamed", #kept == 1 and kept[1] == crock and #renamed == 1)
+-- A smoked sausage keeps by place but has no stages: looked at for its keeping, never renamed (a sausage left still
+-- in a pack aged at vanilla's pace and read stale, user, 2026-12-10).
+local sausage = { getFullType = function() return "TraditionalPreservationFishMeat.SmokedBloodSausage" end }
+function container:getAllEvalRecurse(wanted)
+    local found = {}
+    for _, item in ipairs({ sausage, plainItem }) do if wanted(item) then table.insert(found, item) end end
+    return H.list(found)
+end
+renamed, keptFoods = {}, {}
+handlers.OnRefreshInventoryWindowContainers({ backpacks = { { inventory = container } } }, "end")
+check("a smoked sausage is looked at for its keeping too, and not renamed", #keptFoods == 1 and keptFoods[1] == sausage
+    and #renamed == 0)
 F.keepCrock = realKeep
 F.rename = realRename
 F.keepFood = realKeepFood
