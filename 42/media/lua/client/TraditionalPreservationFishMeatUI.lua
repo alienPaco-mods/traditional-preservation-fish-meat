@@ -152,7 +152,7 @@ local function onFillCrockMenu(playerNum, context, items)
     local kcal = math.min(F.POTTED_PORTION_KCAL, crock:getCalories())
     local option = context:addOption(getText("ContextMenu_TraditionalPreservationFishMeat_ScoopPotted"),
         getSpecificPlayer(playerNum), onScoop, crock)
-    option.iconTexture = getTexture("Item_Smallanimalmeat")
+    option.iconTexture = getTexture("Item_PottedMeatPortion")
     UI.tooltip(option, UI.say("Tooltip_TraditionalPreservationFishMeat_ScoopPotted", string.format("%.0f", kcal),
         string.format("%.0f", crock:getCalories())))
 end

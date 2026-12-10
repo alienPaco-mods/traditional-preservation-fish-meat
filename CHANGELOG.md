@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.119
+- **Scoop Out a Portion's menu row shows the portion's icon** (it had vanilla's small animal meat). The guide says a
+  dried piece soaked while still fresh gets its full 2 days.
+
 ## 0.4.118
 - **A dried piece still fresh soaks into a fresh one** (user, 2026-12-20, long save: a salt fish 11 days from stale
   soaked into a fish 4 hours from stale). Vanilla's InheritFoodAge carries the age as a share of each item's fresh days

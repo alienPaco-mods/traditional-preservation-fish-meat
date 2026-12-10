@@ -722,7 +722,7 @@ A basement never freezes, and a lit fire nearby keeps the frost off.
 - **Give stockfish its 60 days.** A crate will do, a pallet by an open window is better, and a freezer is the one place it won't mature.
 - **A cellar beam suits a ham.** A Hanging Beam in a basement dries Country Cured meat with no fire to tend, and never sees rain or frost.
 - **Bank the Smokehouse a few hours a day in winter.** Fish has its smoke in under a week, meat in a week or two, and both dry faster for the warmth.
-- **Soak only what you'll cook today.** Soaked fish and charque keep 2 days.
+- **Soak only what you'll cook today.** Soaked fish and charque keep 2 days. A piece soaked while still fresh gets its full 2 days, however near stale it was; a stale one soaks stale.
 - **Dried food travels.** Stockfish carries about five times a fresh fish's food for its weight, Salt Dried fish two and a half, and a crock of four cuts about 5,000 kcal.
 - **Salt is the real cost.** A full frame of fish takes 160. With the Salt mod, a salt lick keeps you supplied.
 
