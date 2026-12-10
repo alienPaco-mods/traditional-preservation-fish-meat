@@ -1,11 +1,17 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.116
+- **The hutch fix's cause corrected in the docs** (no change in play): an animal walking into a hutch is taken out of
+  the world (`BaseAnimalBehavior.enterHutch`), so 0.4.115's "left in the world, every hour inside counts twice" was
+  wrong. The extra hours come from vanilla's unsaved last-hour memory: the hutch's hourly step for the animals inside
+  and each animal's own count an hour more at every reload, and an animal coming out of the hutch an hour more; a pen's
+  catch-up resets to whole days, a hutch has none. The fix (the calendar alone for hutch animals) holds either way.
+  The extra steps also run vanilla's hunger and thirst, not changed here.
+
 ## 0.4.115
 - **Hutch animals keep the calendar's days** (user, 2026-12-17, long save: the rabbits 9 days older in 5, a litter
-  days early; option 1 of three). In single player vanilla leaves an animal in a hutch in the world
-  (`IsoHutch.tryRemoveAnimalFromWorld` removes it only on a client), so the hutch's hourly +1 and the animal's own
-  both run and every hour inside counts twice; Animals keep their days took vanilla's count when it was ahead, so it
-  passed that on. An animal in a hutch, or given a place in one (`AnimalDays.inHutch`), now counts by the calendar
+  days early; option 1 of three). Vanilla's hour counts for hutch animals run ahead of the calendar (cause corrected
+  in 0.4.116); Animals keep their days took vanilla's count when it was ahead, so it passed that on. An animal in a hutch, or given a place in one (`AnimalDays.inHutch`), now counts by the calendar
   alone, its hour count held to it and never below its age (days gained stay, none taken back). Pen animals still take
   vanilla's whole-day catch-up. test_animal_days.
 

@@ -10,10 +10,12 @@
 -- animal's own last-update clock, often stale, and moves a pregnancy on at each midnight it passes, so the same
 -- midnight can count twice (user's long save, 2026-11-26: an Angus cow 3 days ahead in 2). Hourly things (milk,
 -- hunger, thirst) are vanilla's catch-up as ever. Wild animals are left alone.
--- A hutch animal (rabbits, chickens: one that has been in a hutch) counts by the calendar alone: in single player vanilla
--- leaves an animal in a hutch in the world (IsoHutch.tryRemoveAnimalFromWorld removes it only on a client), so the
--- hutch's hour and the animal's own both count, and every hour inside counts twice (user's long save, 2026-12-17:
--- rabbits 9 days older in 5). Its hour count is held to ours, never under its age, so days already gained stay.
+-- A hutch animal (rabbits, chickens: one that has been in a hutch) counts by the calendar alone: vanilla's hourly step,
+-- the hutch's for the animals inside (IsoHutch, its lastHourCheck) and each animal's own (AnimalData.lastHourCheck),
+-- remembers its last hour unsaved, so a reload of the hutch or the animal, and an animal coming out of the hutch, count
+-- an hour more; a pen's catch-up resets its animals to whole days, a hutch has none, so the extra hours pile up (user's
+-- long save, 2026-12-17: rabbits 9 days older in 5). Its hour count is held to ours, never under its age, so days
+-- already gained stay. The extra steps also run vanilla's hunger and thirst, which this leaves alone.
 -- Sandbox Animals keep their days (on). Called every ten minutes by TraditionalPreservationFishMeatAnimalDays.lua (server).
 -- Fish & Meat's, not TP Core's: it changes vanilla animals, and Core holds no vanilla balance (Salt, Yeast and Vinegar
 -- run alone with it). Its records keep the save key they had in Core, so a save keeps each animal's count.
