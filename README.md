@@ -61,7 +61,7 @@ A Poor Beef from a bull is about 1,000 kcal, an Average 2,000, a Prime 3,000, wi
 
 - **Rabbit Meat** is set to a lean meat's food: 150 kcal and 29 g protein a cut (vanilla's 969 and 185 g, four steaks' worth, a data error), new cuts only; it applies to trapped rabbits too.
 - **Veal** and **Lamb Chop**: a calf gives Veal (10 to 18 base, its Steak and Beef rows together) and a lamb Lamb Chops (4 to 9) in place of vanilla's Steak, Beef and Mutton Chop, graded Prime, Average and Poor as vanilla's cuts. Veal is lean (200 kcal, 34 g protein), lamb fattier than mutton (280, 30 g); both cheer you up (unhappiness -10), and the cured and smoked pieces and dishes take it on. They go through everything a Steak or Mutton Chop does and name their dishes (*Veal Stew*, *Lamb Stew*). New cuts go at the end of `F.MEAT_CUTS` only: a piece at a meat stage keeps its index in a save.
-- **Lambs and piglets go on the Butchering Hook**, as calves and fawns do in vanilla (placed as a calf, `F.applyYoungHook`); rabbits and birds stay on the ground.
+- **Lambs and piglets go on the Butchering Hook**, as calves and fawns do in vanilla (placed as a calf, `F.applyYoungHook`); rabbits and birds stay on the ground. Vanilla gives no hide from the ground but a young animal it can't hook, so a lamb on the ground is marked for its hide (`F.keepGroundHide`); a piglet's and a calf's come only on the hook.
 - **A Hunting Knife** (or a forged one) carried, unbroken, gives a tenth more meat cuts from every graded meat row (`F.knifeRow`; vanilla equips the first butchering tool it finds, so carrying is what counts). Not fat, casings or bones.
 - Each breed has its own parts table (`F.ownParts`, a copy of the one vanilla's breeds share), so rows can differ by breed.
 

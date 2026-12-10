@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.123
+- **A lamb butchered on the ground still gives its hide** (user, 2026-12-11). Vanilla gives no leather from the ground
+  except a young animal it can't hook (`babyLeather`, set at death); lambs go on the hook since 0.4.121, which lost it.
+  The `addAnimalPart` wrap marks a lamb on the ground before vanilla looks (`F.keepGroundHide`). Piglets and calves:
+  their hide on the hook only, as vanilla's calves. test_butcher.
+- **Potted Meat Portion's icon redrawn** after the user's reference: a low heap of pulled meat with lumps of set fat
+  (`tools/paint_portion_icon.py`, mock `art/potted_portion_heap_mock.png`, B).
+
 ## 0.4.122
 - **Knives** (user, 2026-12-11):
   - **Hunting Knife**: carried (a forged one too), unbroken, a tenth more meat cuts from every graded meat row

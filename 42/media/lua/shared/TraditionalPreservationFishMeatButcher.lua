@@ -70,8 +70,18 @@ function F.knifeRow(part, player)
     return row
 end
 
+-- A lamb butchered on the ground still gives its hide, as vanilla gives the young it can't hook (lambs go on the hook
+-- now, which would have cost it: ground butchering gives no leather but a baby's). butcherAnimalFromGround gives the
+-- parts rows before it looks at babyLeather, so the first row marks it. Calves stay vanilla's (no hide on the ground).
+F.GROUND_HIDE_YOUNG = { lamb = true }
+function F.keepGroundHide(carcass, fromGround)
+    local modData = fromGround and carcass and carcass:getModData()
+    if modData and F.GROUND_HIDE_YOUNG[modData["AnimalType"]] and modData["leather"] then modData["babyLeather"] = true end
+end
+
 local rowFactor = 1
 Wrap.method("ButcheringUtil", "addAnimalPart", function(vanilla, part, player, carcass, fromGround)
+    F.keepGroundHide(carcass, fromGround)
     local row = F.knifeRow(part, player)
     rowFactor = F.butcherFactor(carcass)
     local ok, text = pcall(vanilla, row, player, carcass, fromGround)

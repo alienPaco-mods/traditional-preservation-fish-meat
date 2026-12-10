@@ -127,7 +127,7 @@ Meat goes to the salt or the pot as the butcher cuts it, with no knife work: Bee
 | Deer | 29,000 |
 | Rabbit | 5,000 |
 
-A Poor Beef from a bull is a big meal (about 1,000 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do. Carry a **Hunting Knife** and you get a tenth more meat cuts.
+A Poor Beef from a bull is a big meal (about 1,000 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do; a lamb still gives its hide on the ground, a calf or piglet only on the hook. Carry a **Hunting Knife** and you get a tenth more meat cuts.
 
 **The Leg of Pork.** A grown pig gives some of its Pork as whole legs, **2.5 weight** each, for country ham. They aren't extra meat: five of the pig's Pork become one leg, with their food. At most half a pig's Pork goes into legs, and never more than three.
 
