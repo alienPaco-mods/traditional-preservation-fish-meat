@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.120
+- **Scoop Out a Portion's row shows its icon** (user, 2026-12-11: no icon in 0.4.119): a bare `getTexture("Item_X")`
+  finds a mod texture only once something has loaded it, and nothing had yet; the row takes the full path.
+
 ## 0.4.119
 - **Scoop Out a Portion's menu row shows the portion's icon** (it had vanilla's small animal meat). The guide says a
   dried piece soaked while still fresh gets its full 2 days.
