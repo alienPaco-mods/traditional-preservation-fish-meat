@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.113
+- **A hanging piece's hover tells its state, not the item's clock** (user, 2026-12-10: "fresh for 6 days here" on a
+  drying Country Cured beef, which doesn't spoil hanging; mock `WIP/TPCore/art/item_tooltip_wrap_mock.png` panel C):
+  in Rack and Smokehouse Info, a piece still drying shows "Not spoiling while it hangs.", the share spoiled so far,
+  "Spoiling while it hangs: 11% (over 10°C)." (with "Less as it dries" for stockfish), or "Under-salted: spoiling while
+  it hangs", then how it keeps if taken off now. A done piece and a sausage keep the item's own lines
+  (`RackUI.hangingLines`, TP Core's `row.keepLines`). test_rack_info. Needs Core 0.1.105.
+
 ## 0.4.112
 - **Smoked sausages keep by place between moves too** (user, 2026-12-10: a Smoked Blood Sausage read Stale while its
   tooltip said fresh for 31 days): the hourly look at what you carry and the inventory windows' look only took foods

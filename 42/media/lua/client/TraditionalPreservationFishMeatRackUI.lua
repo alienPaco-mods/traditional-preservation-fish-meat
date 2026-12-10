@@ -12,6 +12,8 @@ local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local UI = require "TraditionalPreservationCore/UI"
 local Smokehouse = require "TraditionalPreservationCore/Smokehouse"
 local CoreRackUI = require "TraditionalPreservationCore/RackUI"
+local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local F = TraditionalPreservationFishMeat
 local Info = TraditionalPreservationFishMeatInfo
 
@@ -159,6 +161,46 @@ local function holdBack(piece, ledger)
     return nil
 end
 
+-- What the hover's item tooltip says about keeping for a piece still drying (TP Core's PieceList row.keepLines, mock
+-- art/item_tooltip_wrap_mock.png panel C): the item it would come off as keeps its own clock only once off, so in
+-- place of its "fresh for ... here" the piece's state as it hangs (spoiling, and why; under-salted; or not
+-- spoiling), then how the item keeps if taken off now. A done piece and a link keep the item's own lines (nil).
+local SPOIL_WHY = { [F.WORDS.spoilingWarm] = "HangWhyWarm", [F.WORDS.spoilingMuggy] = "HangWhyMuggy",
+    [F.WORDS.spoilingSun] = "HangWhySun" }
+
+function RackUI.hangingLines(piece, ledger, item)
+    if F.pieceDone(piece) or F.RACK_METHODS[piece.method].sausage then return nil end
+    local isCold = piece.method == "cold"
+    local status = piece.method == "meat" and F.charqueStatus(piece.state, ledger) or F.stackStatus(isCold, piece.state, ledger)
+    local spoiled = UI.percent(status.spoiled or 0)
+    local lines = {}
+    if status.underSalted then
+        table.insert(lines, UI.say(KEY .. "HangUnderSalted", spoiled))
+    elseif status.spoiling or status.scorching then
+        table.insert(lines, UI.say(KEY .. "HangSpoiling", spoiled,
+            UI.say(KEY .. (SPOIL_WHY[F.spoilWarning(status, isCold)] or "HangWhyWarm"), tostring(F.RAW_SPOIL_ABOVE))))
+        if isCold then table.insert(lines, getText(KEY .. "HangLessAsItDries")) end
+    elseif (status.spoiled or 0) > 0 then
+        table.insert(lines, UI.say(KEY .. "HangSpoiledSoFar", spoiled))
+    else
+        table.insert(lines, getText(KEY .. "HangNotSpoiling"))
+    end
+    -- Taken off now: the item's own clock from here, at vanilla's pace (Food Spoilage) where it would go.
+    if item and instanceof(item, "Food") and not item:isRotten() then
+        local rate = FluidAgeing.foodRotSpeed()
+        local age, offAge, offAgeMax = item:getAge(), item:getOffAge(), item:getOffAgeMax()
+        if rate > 0 and offAgeMax and offAgeMax < 1e8 then
+            if age < offAge then
+                table.insert(lines, UI.say(KEY .. "HangTakenOff", KeepingTooltip.days((offAge - age) / rate),
+                    KeepingTooltip.days((offAgeMax - age) / rate)))
+            else
+                table.insert(lines, UI.say(KEY .. "HangTakenOffStale", KeepingTooltip.days((offAgeMax - age) / rate)))
+            end
+        end
+    end
+    return lines
+end
+
 -- One list row for a piece (TP Core's PieceList row). A done piece reads Done (or Rotten) and sorts first, named as it
 -- comes off. Its tab
 -- is its Hang group's (Salt Fish, Gutted Fish, Corned Meat, Country Cured Meat, Sausages), in the menu's order. In
@@ -172,7 +214,8 @@ function RackUI.pieceRow(piece, ledger, now)
         share = progress, text = batch.progressText,
         colour = batch.slow and Info.SLOW_COLOUR or Info.GOOD_COLOUR, weather = batch.weather,
         note = F.inShed(piece.state) and RackUI.smokeNote(piece, now, ledger) or nil,
-        popup = function(tooltip) drawPopup(tooltip, piece, ledger, now) end }
+        popup = function(tooltip) drawPopup(tooltip, piece, ledger, now) end,
+        keepLines = function(item) return RackUI.hangingLines(piece, ledger, item) end }
     row.warning, row.spoiling, row.stopped = holdBack(piece, ledger)
     if row.stopped then row.text = UI.percent(progress) end
     if rotten then

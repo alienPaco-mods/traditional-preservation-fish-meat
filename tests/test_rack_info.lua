@@ -287,4 +287,27 @@ check("too heavy for the Smokehouse names its own limit", RackUI.refusalText(F.R
     == "Too heavy for the Smokehouse: 15.5 kg. It takes pieces up to 15 kg.")
 check("a link has no hours left to wait on", RackUI.soonestHours({ pieces = { hung } }, ledger) == nil)
 
+-- The hover's keeping lines for a piece still hanging (TP Core's row.keepLines): its state there, not the item's
+-- clock "here" (user, 2026-12-10), then how the item keeps if taken off now; a done piece keeps the item's own.
+local standIn = { age = 1, offAge = 7, offAgeMax = 14 }
+function standIn:isRotten() return false end
+function standIn:getAge() return self.age end
+function standIn:getOffAge() return self.offAge end
+function standIn:getOffAgeMax() return self.offAgeMax end
+local plainInstanceof = instanceof
+function instanceof(object, class) return object == standIn and class == "Food" or (plainInstanceof and plainInstanceof(object, class)) end
+local quiet = F.hangPiece(rack, fish(F.GUTTED_FISH, 1, "Perch (Gutted)"), "Open", ledger, 1000)
+local kept = RackUI.pieceRow(quiet, ledger, 1000).keepLines(standIn)
+check("a piece not spoiling says so, then its keeping once off", kept[1] == "Not spoiling while it hangs."
+    and kept[2]:find("^Taken off: fresh") ~= nil, kept[1])
+quiet.state.spoiled = 0.11
+kept = RackUI.hangingLines(quiet, ledger, nil)
+check("spoiled earlier, not now: the share so far", kept[1] == "Not spoiling now; 11% spoiled while hanging.", kept[1])
+ledger[F.totalKey("rawSpoil", "Open") .. "On"] = true
+kept = RackUI.hangingLines(quiet, ledger, nil)
+check("spoiling in a warm spell: the share and why, then less as it dries", kept[1] == "Spoiling while it hangs: 11% (over 10°C)."
+    and kept[2]:find("Less as it dries", 1, true) ~= nil, kept[1])
+ledger[F.totalKey("rawSpoil", "Open") .. "On"] = nil
+check("a done piece keeps the item's own lines", RackUI.pieceRow(done, ledger, 1000).keepLines(standIn) == nil)
+
 H.done()
