@@ -80,7 +80,10 @@ F.HEAD_FOOD = 0.06
 F.MEAT_CUTS = { "Base.Beef", "Base.Steak", "Base.MuttonChop", "Base.Venison", "Base.Pork", "Base.PorkChop",
     F.LEG_OF_PORK,
     "Base.Chicken", "Base.ChickenWings", "Base.ChickenFillet", "Base.ChickenWhole",
-    "Base.TurkeyLegs", "Base.TurkeyWings", "Base.TurkeyFillet", "Base.TurkeyWhole", "Base.Rabbitmeat" }
+    "Base.TurkeyLegs", "Base.TurkeyWings", "Base.TurkeyFillet", "Base.TurkeyWhole", "Base.Rabbitmeat",
+    -- Veal and Lamb Chop (TraditionalPreservationFishMeatButcher.lua): a calf's and a lamb's meat. New cuts go at the
+    -- end only: a piece at a meat stage keeps its index in a save.
+    "TraditionalPreservationFishMeat.Veal", "TraditionalPreservationFishMeat.LambChop" }
 -- The pork cuts' and the leg's model indices.
 F.PORK_INDICES = { [4] = true, [5] = true, [6] = true }
 F.LEG_INDEX = 6
@@ -392,7 +395,7 @@ F.STAGES = {
 
 -- The animal each of MEAT_CUTS comes from, by model index, for the finished meat's names.
 F.MEAT_ANIMALS = { "Beef", "Beef", "Mutton", "Venison", "Pork", "Pork", "Pork",
-    "Chicken", "Chicken", "Chicken", "Chicken", "Turkey", "Turkey", "Turkey", "Turkey", "Rabbit" }
+    "Chicken", "Chicken", "Chicken", "Chicken", "Turkey", "Turkey", "Turkey", "Turkey", "Rabbit", "Veal", "Lamb" }
 
 -- Hours in the tub for a batch whose heaviest fish weighs this much.
 function F.pressHours(heaviest)

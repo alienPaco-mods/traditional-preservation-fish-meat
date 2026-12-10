@@ -15,12 +15,13 @@ local PlaceKeeping = require "TraditionalPreservationCore/PlaceKeeping"
 -- Pork joins the Salting Tub's cuts here: kept under fat and out of the sun, its own fat doesn't go rancid.
 -- Chicken, turkey and rabbit too: kept alive and eaten fresh, they were rarely salted or dried,
 -- but potted under fat (potted rabbit and chicken, rillettes de lapin, Gascon confit). A whole bird is cut first
--- (vanilla's Cut Chicken and Cut Turkey). Their food is vanilla's, rabbit's 969 calories too; mixed pots are fine.
+-- (vanilla's Cut Chicken and Cut Turkey). Their food is vanilla's (new Rabbit Meat 150 calories, F.RABBIT_MEAT_FOOD); mixed pots are fine.
 F.POTTED_GAME = { "Base.Chicken", "Base.ChickenWings", "Base.ChickenFillet", "Base.TurkeyLegs", "Base.TurkeyWings",
     "Base.TurkeyFillet", "Base.Rabbitmeat" }
 F.POTTED_CUTS = {
     ["Base.Beef"] = true, ["Base.Steak"] = true, ["Base.MuttonChop"] = true, ["Base.Venison"] = true,
     ["Base.Pork"] = true, ["Base.PorkChop"] = true,
+    ["TraditionalPreservationFishMeat.Veal"] = true, ["TraditionalPreservationFishMeat.LambChop"] = true,
 }
 for _, cut in ipairs(F.POTTED_GAME) do F.POTTED_CUTS[cut] = true end
 F.POTTED_FATS = { ["Base.Lard"] = true, ["TraditionalPreservationFishMeat.Tallow"] = true }

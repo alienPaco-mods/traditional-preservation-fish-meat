@@ -11,25 +11,24 @@ require "TraditionalPreservationFishMeat/Common"
 TraditionalPreservationFishMeat = TraditionalPreservationFishMeat or {}
 local F = TraditionalPreservationFishMeat
 
--- The row each kind of animal gets, and the vanilla animals (type and breed, the keys of
--- AnimalPartsDefinitions.animals) that are of that kind. Young animals and deer are too lean for one.
+-- The row each breed gets (keys of AnimalPartsDefinitions.animals, type and breed): beef and lard breeds carry more fat
+-- than dairy, bacon and wool ones; a piglet or a lamb about one piece of kidney fat; calves and deer are too lean.
 -- minNb and maxNb are base numbers as vanilla's are: ButcheringUtil.addAnimalPart multiplies them by the animal's
 -- size and meat ratio, by 2.8 on a Butchering Hook or 0.6 on the ground, raises the maximum with Butchering
 -- skill, halves roadkill and cuts an old carcass, and never gives less than one. Two pieces render to one block,
--- so a pig on the Hook gives 5 to 7 Pork Fat, 2 or 3 Lard, about what its meat is worth; on the ground one piece.
+-- so an Angus on the Hook gives about 20 Beef Suet, 10 Tallow; a Large Black about 15 Pork Fat, 7 Lard.
 F.FAT_ROWS = {
-    {
-        item = "TraditionalPreservationFishMeat.PorkFat", minNb = 2, maxNb = 3,
-        animals = { "sowlandrace", "boarlandrace", "sowlargeblack", "boarlargeblack" },
-    },
-    {
-        item = "TraditionalPreservationFishMeat.BeefSuet", minNb = 3, maxNb = 4,
-        animals = { "cowangus", "bullangus", "cowsimmental", "bullsimmental", "cowholstein", "bullholstein" },
-    },
-    {
-        item = "TraditionalPreservationFishMeat.MuttonFat", minNb = 1, maxNb = 2,
-        animals = { "ewesuffolk", "ramsuffolk", "ewerambouillet", "ramrambouillet", "ewefriesian", "ramfriesian" },
-    },
+    { item = "TraditionalPreservationFishMeat.BeefSuet", minNb = 8, maxNb = 11, animals = { "cowangus", "bullangus" } },
+    { item = "TraditionalPreservationFishMeat.BeefSuet", minNb = 6, maxNb = 8, animals = { "cowsimmental", "bullsimmental" } },
+    { item = "TraditionalPreservationFishMeat.BeefSuet", minNb = 3, maxNb = 5, animals = { "cowholstein", "bullholstein" } },
+    { item = "TraditionalPreservationFishMeat.PorkFat", minNb = 5, maxNb = 7, animals = { "sowlargeblack", "boarlargeblack" } },
+    { item = "TraditionalPreservationFishMeat.PorkFat", minNb = 3, maxNb = 4, animals = { "sowlandrace", "boarlandrace" } },
+    { item = "TraditionalPreservationFishMeat.MuttonFat", minNb = 2, maxNb = 3, animals = { "ewesuffolk", "ramsuffolk" } },
+    { item = "TraditionalPreservationFishMeat.MuttonFat", minNb = 1, maxNb = 2,
+        animals = { "ewerambouillet", "ramrambouillet", "ewefriesian", "ramfriesian" } },
+    { item = "TraditionalPreservationFishMeat.PorkFat", minNb = 0.5, maxNb = 0.5, animals = { "pigletlandrace", "pigletlargeblack" } },
+    { item = "TraditionalPreservationFishMeat.MuttonFat", minNb = 0.5, maxNb = 0.5,
+        animals = { "lambsuffolk", "lambrambouillet", "lambfriesian" } },
 }
 
 -- The pots of raw or rendered fat.
@@ -82,9 +81,21 @@ function F.fatHoursLeft(item)
     return (item:getOffAgeMax() - item:getAge()) * 24 / FluidAgeing.foodRotSpeed()
 end
 
+-- Each raw fat once, in FAT_ROWS' order (several breeds give the same fat).
+function F.fatItems()
+    local items, seen = {}, {}
+    for _, row in ipairs(F.FAT_ROWS) do
+        if not seen[row.item] then
+            seen[row.item] = true
+            table.insert(items, row.item)
+        end
+    end
+    return items
+end
+
 -- Puts the fat rows into vanilla's parts tables, or takes them out again when the sandbox turns butchering fat
--- off. Vanilla's breeds share one parts table per kind of animal, so a table is only ever given its row once,
--- however often this runs. An animal vanilla no longer has is skipped.
+-- off. Each breed has its own table (F.ownParts), given its row once however often this runs. An animal vanilla no
+-- longer has is skipped.
 function F.applyFatRows(enabled)
     for _, row in ipairs(F.FAT_ROWS) do F.setPartRow(row.item, row.minNb, row.maxNb, row.animals, enabled == true) end
 end

@@ -1,5 +1,25 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.121
+- **Butchering rebalanced** (user, 2026-12-11: "a rabbit gives almost half an angus bull's calories"; in the long save
+  the bull and a pig were about 4% of the calories). Vanilla's numbers, reproduced by the new `tools/butcher_yield.py`
+  and checked against the save (two rabbit does, 16 cuts and 25,500 kcal each): an Angus bull about 36,000 kcal at
+  Butchering 10 on the hook, a rabbit 34,000. Now (`shared/TraditionalPreservationFishMeatButcher.lua`):
+  - **Richer cuts, not more**: each meat cut from butchering gets its kind's factor on hunger, calories and macros,
+    not weight: cattle x3 (an Angus about 100,000, a Holstein 47,000), pigs x2.2 (40,000), sheep x1.4 (20,000), calves
+    x1.4, lambs x1.1. Wraps `ButcheringUtil.addAnimalPart` and `modifyMeat`. Loot meat stays vanilla's.
+  - **Rabbit Meat** 150 kcal and 29 g protein (vanilla's 969 and 185 g, a data error): about 5,000 a rabbit. New cuts.
+  - **Veal** and **Lamb Chop**: new cuts from calves (in place of Steak and Beef) and lambs (Mutton Chop), graded as
+    vanilla's, -10 unhappiness, through every process (curing, charque, smoking, potting, sausage), stand-ins
+    (*Veal Stew*, *Lamb Stew*), icons (mock `art/veal_lamb_icons_mock.png`). Appended to `F.MEAT_CUTS`.
+  - **Lambs and piglets go on the Butchering Hook**, placed as a calf (vanilla hooks calves and fawns already).
+  - **Fat by breed**: Angus 8-11 base (about 20 suet, 10 Tallow), Simmental 6-8, Holstein 3-5, Large Black 5-7,
+    Landrace 3-4, Suffolk 2-3, Rambouillet and Friesian 1-2, piglets and lambs one piece. Each breed has its own parts
+    table now (`F.ownParts`); `TPFM.give("fat")` gives each fat once.
+  - **Casings nearer a real gut**: on the hook at Butchering 10 cattle about 10 to 14, a pig 6 to 9, sheep and deer 5
+    to 7, young 2 or 3 (were 1 to 5).
+  - Pieces already in a save keep their values. test_butcher, test_fat, test_blood, test_console.
+
 ## 0.4.120
 - **Scoop Out a Portion's row shows its icon** (user, 2026-12-11: no icon in 0.4.119): a bare `getTexture("Item_X")`
   finds a mod texture only once something has loaded it, and nothing had yet; the row takes the full path.

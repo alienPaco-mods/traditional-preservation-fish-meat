@@ -112,7 +112,22 @@ A Cooking Pot with **1.5 L of water** and the makings. The first ingredient you 
 
 ### Meat, legs and fat
 
-Meat goes to the salt or the pot as the butcher cuts it, with no knife work: Beef, Venison and Pork (0.5 weight), Steak, Mutton Chop and Pork Chop (0.3).
+Meat goes to the salt or the pot as the butcher cuts it, with no knife work: Beef, Venison and Pork (0.5 weight), Steak, Mutton Chop, Pork Chop, Veal and Lamb Chop (0.3).
+
+**What an animal is worth.** The cuts keep the base game's count, but a big animal's are richer, so a bull is worth its size. At Butchering 10 on a hook, a typical animal gives about:
+
+| Animal | Calories |
+|---|---|
+| Angus cow or bull | 90,000 to 110,000 |
+| Holstein (a milk breed) | 47,000 |
+| Pig | 40,000 |
+| Sheep | 20,000 |
+| Calf | 20,000, as **Veal** |
+| Lamb | 10,000, as **Lamb Chop** |
+| Deer | 29,000 |
+| Rabbit | 5,000 |
+
+A Poor Beef from a bull is a big meal (about 1,000 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do.
 
 **The Leg of Pork.** A grown pig gives some of its Pork as whole legs, **2.5 weight** each, for country ham. They aren't extra meat: five of the pig's Pork become one leg, with their food. At most half a pig's Pork goes into legs, and never more than three.
 
@@ -120,11 +135,12 @@ Meat goes to the salt or the pot as the butcher cuts it, with no knife work: Bee
 
 | Animal | Raw fat | On a Butchering Hook | On the ground | Legs of Pork |
 |---|---|---|---|---|
-| Pig | Pork Fat | 5 to 7 | 1 | 1 or 2 on the hook (2 or 3 from a big pig); usually none on the ground |
-| Cattle | Beef Suet | 8 to 10 | 1 or 2 | |
-| Sheep | Mutton Fat | 2 to 4 | 1 | |
+| Pig | Pork Fat | Large Black about 15, Landrace about 8 | 1 or 2 | 1 or 2 on the hook (2 or 3 from a big pig); usually none on the ground |
+| Cattle | Beef Suet | Angus about 20, Simmental 15, Holstein 10 | 1 or 2 | |
+| Sheep | Mutton Fat | Suffolk about 6, the others about 3 | 1 | |
+| Piglet, lamb | Pork Fat, Mutton Fat | 1 | 1 | |
 
-Numbers are for an average animal. Piglets, calves, lambs and deer give no fat, and piglets no legs.
+Numbers are for an average animal at Butchering 10. Beef and lard breeds carry more fat than milk, bacon and wool ones. Calves and deer give no fat, and piglets no legs.
 
 **Animals keep their days.** A penned animal's age and pregnancy are counted by the calendar, so births and growing up come on time however often you come and go.
 
@@ -585,14 +601,14 @@ The game lets you bleed a carcass into any container. This mod makes that blood 
 4. **Slice Black Pudding** at a counter or table: **6 slices**.
 
 **To make Blood Sausage**
-1. **Clean and Salt Casings**: Raw Casings from the butchering, half a litre of water and 1 salt. Raw, they go off in a day; **Salted Casings** keep a year.
+1. **Clean and Salt Casings**: Raw Casings from the butchering (on a hook a bull gives 10 to 14, a pig 6 to 9, a sheep or deer 5 to 7), half a litre of water and 1 salt. Raw, they go off in a day; **Salted Casings** keep a year.
 2. **Stuff Blood Sausages**: one Salted Casings and the mix make **6 links**, uncooked.
 3. **Put Blood Sausages in Water**: six links in a pot with 1.5 L of water. Boil them **half an hour**.
 4. **Take Out Blood Sausages**: six **Blood Sausage (Boiled)**, and the pot back.
 
 A slice of pudding or a link is 538 kcal, hunger 30. A link fried raw is cooked too (*Blood Sausage (Fried)*) but keeps only its raw day or two: boiling is what makes it last the week. **Slice Blood Sausage** cuts a cooked link into four rounds.
 
-**Fresh Sausage.** **Stuff Sausages**: 2 pieces of raw Pork or Pork Chop, a third piece of Pork, Pork Chop, Beef, Steak or Venison, one piece of Pork Fat or half a block of Lard, 1 salt and a Salted Casings. Six **Fresh Sausage** links, 525 kcal each. Fry one, or boil six as blood sausage is boiled (**Put Sausages in Water**, **Take Out Sausages**). Fried or boiled, it keeps only 2 / 4 days.
+**Fresh Sausage.** **Stuff Sausages**: 2 pieces of raw Pork or Pork Chop, a third piece of Pork, Pork Chop, Beef, Steak, Venison, Veal or Lamb Chop, one piece of Pork Fat or half a block of Lard, 1 salt and a Salted Casings. Six **Fresh Sausage** links, 525 kcal each. Fry one, or boil six as blood sausage is boiled (**Put Sausages in Water**, **Take Out Sausages**). Fried or boiled, it keeps only 2 / 4 days.
 
 **Seasoning.** Right-click a stuffed link, **Season**: Garlic, Onion, Pepper, Oregano, Thyme and Sage, each once, **-2 unhappiness and -2 boredom** apiece. A link keeps its seasoning through the boil, the smoke and the slicing. Blood sausage links take the same.
 

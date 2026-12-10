@@ -126,17 +126,19 @@ F.canTakeFiller = F.FILLER.onTest
 F.onCreateTakeFiller = F.FILLER.take
 
 -- Casings: vanilla butchering gives no guts, so pigs, cattle, sheep and deer get a Raw Casings
--- row in vanilla's parts tables, as the fat rows are added. One Raw Casings fills one batch of six sausages. They are
--- base numbers, scaled as the fat rows' are (on a Butchering Hook about x2.8, never less than one): a pig on the Hook
--- gives about 3, cattle about 4, a sheep or a deer about 2, a young animal 1. Raw casings go off in a day;
--- cleaned and packed in salt they keep a year.
+-- row in vanilla's parts tables, as the fat rows are added. One Raw Casings fills one batch of six sausages (about a
+-- metre). A real pig's small intestine is 15 to 20 m, cattle's 30 to 40 with the middles, a sheep's about 25; these
+-- give part of that. Base numbers, scaled as the fat rows' are (size, meat ratio, x2.8 on a Butchering Hook, the top
+-- with skill; a whole number from the minimum to below the maximum): on the Hook at Butchering 10, cattle about 10 to
+-- 14, a pig 6 to 9, a sheep or a deer 5 to 7, a young animal 2 or 3. Raw casings go off in a day; cleaned and packed
+-- in salt they keep a year.
 F.CASING_ROWS = {
-    { minNb = 1, maxNb = 1, animals = { "sowlandrace", "boarlandrace", "sowlargeblack", "boarlargeblack" } },
-    { minNb = 1, maxNb = 2, animals = { "cowangus", "bullangus", "cowsimmental", "bullsimmental", "cowholstein", "bullholstein" } },
-    { minNb = 1, maxNb = 1, animals = { "ewesuffolk", "ramsuffolk", "ewerambouillet", "ramrambouillet", "ewefriesian", "ramfriesian" } },
-    { minNb = 1, maxNb = 1, animals = { "doewhitetailed", "buckwhitetailed" } },
-    -- Young animals: about one.
-    { minNb = 0.5, maxNb = 0.5, animals = { "cowcalfangus", "cowcalfsimmental", "cowcalfholstein", "pigletlandrace",
+    { minNb = 2.85, maxNb = 3.15, animals = { "sowlandrace", "boarlandrace", "sowlargeblack", "boarlargeblack" } },
+    { minNb = 4.7, maxNb = 4.7, animals = { "cowangus", "bullangus", "cowsimmental", "bullsimmental", "cowholstein", "bullholstein" } },
+    { minNb = 2.15, maxNb = 2.25, animals = { "ewesuffolk", "ramsuffolk", "ewerambouillet", "ramrambouillet", "ewefriesian", "ramfriesian" } },
+    { minNb = 2.3, maxNb = 2.4, animals = { "doewhitetailed", "buckwhitetailed" } },
+    -- Young animals: two or three.
+    { minNb = 0.85, maxNb = 1.15, animals = { "cowcalfangus", "cowcalfsimmental", "cowcalfholstein", "pigletlandrace",
         "pigletlargeblack", "lambsuffolk", "lambrambouillet", "lambfriesian", "fawnwhitetailed" } },
 }
 

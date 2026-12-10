@@ -36,7 +36,12 @@ CUTS = {"Beef": "Item_BeefLoin", "Steak": "Item_Steak", "Mutton": "Item_Mutton",
         # Poultry and rabbit (0.4.34): hot smoke only, but every stage lists every cut.
         "ChickenLeg": "Item_Chicken", "ChickenWing": "Item_ChickenWing", "ChickenFillet": "Item_ChickenFilet",
         "ChickenWhole": "Item_ChickenWhole", "TurkeyLeg": "Item_TurkeyLeg", "TurkeyWing": "Item_TurkeyWing",
-        "TurkeyFillet": "Item_TurkeyFilet", "TurkeyWhole": "Item_TurkeyWhole", "Rabbit": "Item_Rabbitmeat"}
+        "TurkeyFillet": "Item_TurkeyFilet", "TurkeyWhole": "Item_TurkeyWhole", "Rabbit": "Item_Rabbitmeat",
+        # Veal and Lamb (calves and lambs): their stages are the Steak's and the Mutton's.
+        "Veal": "Item_Steak", "Lamb": "Item_Mutton"}
+# The raw young cuts: vanilla's Steak paler and pinker for Veal, its Mutton a lighter pink for Lamb Chop, both mirrored
+# so they don't read as the grown animal's.
+YOUNG = {"Veal": ("Item_Steak", (236, 176, 168), 0.45), "LambChop": ("Item_Mutton", (222, 134, 128), 0.3)}
 # The raw Leg of Pork (6a): vanilla's Ham icon, and its ground model's texture, pulled back to raw pork pink.
 RAW_LEG = ((226, 150, 140), 0.7)
 SALTED = {"SaltPacked": ((236, 232, 224), 0.35), "SaltCured": ((128, 54, 44), 0.45),
@@ -193,6 +198,8 @@ def main():
               | set(CROCKS.values()) | {source for source, _, _ in BLOOD_ICONS.values()}
               | {source for source, _, _ in SAUSAGE_ICONS.values()})
     icons = read_icons(game, wanted)
+    for name, (source, colour, amount) in YOUNG.items():
+        pull(ImageOps.mirror(icons[source]), colour, amount).save(folder / f"Item_{name}.png")
     for name, (source, colour, amount, mirrored) in FATS.items():
         icon = ImageOps.mirror(icons[source]) if mirrored else icons[source]
         pull(icon, colour, amount).save(folder / f"Item_{name}.png")

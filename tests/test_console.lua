@@ -74,12 +74,12 @@ check("heads, stock and salt land in the inventory", #player.given == 6
     and player.given[5] == "TraditionalPreservationFishMeat.PotOfFishHeadStock" and player.given[6] == "Base.Salt")
 
 run("give", "fat", 2)
-check("fat gives each raw fat", #player.given == 12 and player.given[7] == "TraditionalPreservationFishMeat.PorkFat"
-    and player.given[9] == "TraditionalPreservationFishMeat.BeefSuet" and player.given[11] == "TraditionalPreservationFishMeat.MuttonFat")
+check("fat gives each raw fat once", #player.given == 12 and player.given[7] == "TraditionalPreservationFishMeat.BeefSuet"
+    and player.given[9] == "TraditionalPreservationFishMeat.PorkFat" and player.given[11] == "TraditionalPreservationFishMeat.MuttonFat")
 check("fatRows says there are none before a world starts", run("fatRows"):find("sowlandrace: no row", 1, true) ~= nil)
 F.applyFatRows(true)
 local fatRows = run("fatRows")
-check("fatRows prints each animal's row, and the ones vanilla lacks", fatRows:find("sowlandrace: TraditionalPreservationFishMeat.PorkFat 2-3", 1, true) ~= nil
+check("fatRows prints each animal's row, and the ones vanilla lacks", fatRows:find("sowlandrace: TraditionalPreservationFishMeat.PorkFat 3-4", 1, true) ~= nil
     and fatRows:find("cowangus: not in vanilla's table", 1, true) ~= nil)
 
 local stamped = {}

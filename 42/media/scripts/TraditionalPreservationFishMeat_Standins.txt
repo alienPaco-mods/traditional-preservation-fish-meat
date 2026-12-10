@@ -66,6 +66,26 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Rabbit,
     }
 
+    item HotSmokedMeatIngredient_Veal
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HotSmoked_Veal,
+        FoodType = Beef,
+        EvolvedRecipeName = Veal,
+    }
+
+    item HotSmokedMeatIngredient_Lamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HotSmoked_Lamb,
+        FoodType = Meat,
+        EvolvedRecipeName = Lamb,
+    }
+
     item DryCuredMeatIngredient_Beef
     {
         DisplayCategory = Food,
@@ -106,6 +126,26 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Pork,
     }
 
+    item DryCuredMeatIngredient_Veal
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = DryCured_Veal,
+        FoodType = Beef,
+        EvolvedRecipeName = Veal,
+    }
+
+    item DryCuredMeatIngredient_Lamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = DryCured_Lamb,
+        FoodType = Meat,
+        EvolvedRecipeName = Lamb,
+    }
+
     item SoakedCharqueIngredient_Beef
     {
         DisplayCategory = Food,
@@ -136,6 +176,26 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Venison,
     }
 
+    item SoakedCharqueIngredient_Veal
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = SoakedCharque_Veal,
+        FoodType = Beef,
+        EvolvedRecipeName = Veal,
+    }
+
+    item SoakedCharqueIngredient_Lamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = SoakedCharque_Lamb,
+        FoodType = Meat,
+        EvolvedRecipeName = Lamb,
+    }
+
     item HotSmokedMeatSliceIngredient_Beef
     {
         DisplayCategory = Food,
@@ -164,6 +224,26 @@ module TraditionalPreservationFishMeat
         Icon = HamSlices,
         FoodType = Venison,
         EvolvedRecipeName = Venison,
+    }
+
+    item HotSmokedMeatSliceIngredient_Veal
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HamSlices,
+        FoodType = Beef,
+        EvolvedRecipeName = Veal,
+    }
+
+    item HotSmokedMeatSliceIngredient_Lamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HamSlices,
+        FoodType = Meat,
+        EvolvedRecipeName = Lamb,
     }
 
     item DryCuredMeatSliceIngredient_Beef
@@ -206,6 +286,26 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Pork,
     }
 
+    item DryCuredMeatSliceIngredient_Veal
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HamSlices,
+        FoodType = Beef,
+        EvolvedRecipeName = Veal,
+    }
+
+    item DryCuredMeatSliceIngredient_Lamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HamSlices,
+        FoodType = Meat,
+        EvolvedRecipeName = Lamb,
+    }
+
     item ColdSmokedMeatIngredient_Beef
     {
         DisplayCategory = Food,
@@ -246,6 +346,26 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Pork,
     }
 
+    item ColdSmokedMeatIngredient_Veal
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = DryCured_Veal,
+        FoodType = Beef,
+        EvolvedRecipeName = Veal,
+    }
+
+    item ColdSmokedMeatIngredient_Lamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = DryCured_Lamb,
+        FoodType = Meat,
+        EvolvedRecipeName = Lamb,
+    }
+
     item ColdSmokedMeatSliceIngredient_Beef
     {
         DisplayCategory = Food,
@@ -284,6 +404,26 @@ module TraditionalPreservationFishMeat
         Icon = HamSlices,
         FoodType = Meat,
         EvolvedRecipeName = Pork,
+    }
+
+    item ColdSmokedMeatSliceIngredient_Veal
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HamSlices,
+        FoodType = Beef,
+        EvolvedRecipeName = Veal,
+    }
+
+    item ColdSmokedMeatSliceIngredient_Lamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = HamSlices,
+        FoodType = Meat,
+        EvolvedRecipeName = Lamb,
     }
 
 }

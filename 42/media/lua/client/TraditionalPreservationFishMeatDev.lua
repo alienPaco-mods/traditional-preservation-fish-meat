@@ -456,7 +456,7 @@ local GIVES = {
         end
     end,
     salt = function(count) give("Base.Salt", count) end,
-    fat = function(count) for _, row in ipairs(F.FAT_ROWS) do give(row.item, count) end end,
+    fat = function(count) for _, item in ipairs(F.fatItems()) do give(item, count) end end,
     fatPot = function(count, option)
         for _, pot in ipairs(give("TraditionalPreservationFishMeat.PotOfPorkFat", count)) do
             if option == "burnt" then pot:setBurnt(true) elseif option ~= "raw" then pot:setCooked(true) end
@@ -721,7 +721,7 @@ function TPFM.fatRows()
             local found = "no row"
             local animal = AnimalPartsDefinitions.animals[name]
             for _, part in ipairs(animal and animal.parts or {}) do
-                if part.item == row.item then found = string.format("%s %d-%d", row.item, part.minNb, part.maxNb) end
+                if part.item == row.item then found = string.format("%s %g-%g", row.item, part.minNb, part.maxNb) end
             end
             say(name .. ": " .. (animal and found or "not in vanilla's table"))
         end

@@ -53,7 +53,7 @@ check("an animal vanilla gives no blood stays without", animals.hen.minBlood == 
 F.realBlood(animals)
 check("running twice changes nothing", animals.sow.minBlood == 403)
 
--- Casing rows: one per shared table, however often it runs.
+-- Casing rows: one in each breed's own table (F.ownParts), however often it runs.
 H.fire("OnInitGlobalModData")
 F.applyCasingRows()
 local function casings(parts)
@@ -63,10 +63,19 @@ local function casings(parts)
     end
     return n, row
 end
-local pigN, pigRow = casings(pigParts)
-local cowN, cowRow = casings(cowParts)
-check("a pig's table gets one casing row", pigN == 1 and pigRow.minNb == 1 and pigRow.maxNb == 1)
-check("cattle's gets one, 1 to 2", cowN == 1 and cowRow.maxNb == 2)
+local pigN, pigRow = casings(AnimalPartsDefinitions.animals.sowlandrace.parts)
+local cowN, cowRow = casings(AnimalPartsDefinitions.animals.cowangus.parts)
+-- On the Hook at Butchering 10, typical size and meat gene (vanilla's sums, as in test_fat): a whole number from the
+-- minimum up to below the maximum, the maximum x1.5 for skill.
+local function onHook(row, size, ratio)
+    return math.floor(row.minNb * size * 2.8 * ratio), math.floor(row.maxNb * size * 2.8 * 1.5 * ratio) - 1
+end
+check("a pig's table gets one casing row", pigN == 1)
+local low, high = onHook(pigRow, 0.9, 0.85)
+check("a pig on the Hook gives 6 to 9 casings", low == 6 and high == 9)
+check("cattle's gets one", cowN == 1)
+low, high = onHook(cowRow, 0.9, 0.85)
+check("cattle on the Hook give 10 to 14 casings: 60 to 85 sausages", low == 10 and high == 14)
 check("a deer's too", casings(AnimalPartsDefinitions.animals.doewhitetailed.parts) == 1)
 
 -- Going off
@@ -350,8 +359,9 @@ check("a smoked slice is a quarter link and keeps as the link",
     near(sfield("SmokedSausageSlice", "Calories") * 4, 525) and near(sfield("SmokedSausageSlice", "Weight") * 4, 0.22)
     and near(sfield("SmokedSausageSlice", "HungerChange") * 4, -30) and sfield("SmokedSausageSlice", "DaysFresh") == 14)
 local stuff = sausage:match("craftRecipe StuffSausages\n    {(.-)\n    }\n")
-check("stuffing takes two pork pieces and one of pork, beef or venison, pork fat or lard, salt and a casing",
-    stuff:find("item 2 [Base.Pork;Base.PorkChop]", 1, true) and stuff:find("Base.Beef;Base.Steak;Base.Venison]", 1, true)
+check("stuffing takes two pork pieces and one of pork, beef, venison, veal or lamb, pork fat or lard, salt and a casing",
+    stuff:find("item 2 [Base.Pork;Base.PorkChop]", 1, true)
+    and stuff:find("Base.Beef;Base.Steak;Base.Venison;TraditionalPreservationFishMeat.Veal;TraditionalPreservationFishMeat.LambChop]", 1, true)
     and stuff:find("[TraditionalPreservationFishMeat.PorkFat;Base.Lard]", 1, true) and stuff:find("tags[base:salt]", 1, true)
     and stuff:find("SaltedCasings", 1, true) and stuff:find("item 6 TraditionalPreservationFishMeat.FreshSausage", 1, true))
 check("no hang recipe: the Smokehouse hangs links from its menu", not sausage:find("craftRecipe HangSausageToSmoke", 1, true))

@@ -15,21 +15,21 @@ from pathlib import Path
 ANIMALS = {
     "Beef": ("Beef", "Beef"), "Mutton": ("Meat", "Mutton"), "Venison": ("Venison", "Venison"),
     "Pork": ("Meat", "Pork"), "Chicken": ("Poultry", "Chicken"), "Turkey": ("Poultry", "Turkey"),
-    "Rabbit": ("Game", "Rabbit"),
+    "Rabbit": ("Game", "Rabbit"), "Veal": ("Beef", "Veal"), "Lamb": ("Meat", "Lamb"),
 }
 # The icon each animal's stand-in shows: its stage's icon for a cut of it (build_meat_icons.py's names).
 ICON_CUTS = {"Beef": "Beef", "Mutton": "Mutton", "Venison": "Venison", "Pork": "Pork", "Chicken": "ChickenLeg",
-             "Turkey": "TurkeyLeg", "Rabbit": "Rabbit"}
+             "Turkey": "TurkeyLeg", "Rabbit": "Rabbit", "Veal": "Veal", "Lamb": "Lamb"}
 # Stage: (icon prefix, or a fixed icon for slices; the animals that stage can hold). Hot smoked pork is vanilla's Ham.
 # ColdSmokedMeat is no item of its own: dry cured meat with its smoke (not modData.airDried), named apart in a dish.
 STAGES = {
-    "HotSmokedMeat": ("HotSmoked_", ["Beef", "Mutton", "Venison", "Chicken", "Turkey", "Rabbit"]),
-    "DryCuredMeat": ("DryCured_", ["Beef", "Mutton", "Venison", "Pork"]),
-    "SoakedCharque": ("SoakedCharque_", ["Beef", "Mutton", "Venison"]),
-    "HotSmokedMeatSlice": ("HamSlices", ["Beef", "Mutton", "Venison"]),
-    "DryCuredMeatSlice": ("HamSlices", ["Beef", "Mutton", "Venison", "Pork"]),
-    "ColdSmokedMeat": ("DryCured_", ["Beef", "Mutton", "Venison", "Pork"]),
-    "ColdSmokedMeatSlice": ("HamSlices", ["Beef", "Mutton", "Venison", "Pork"]),
+    "HotSmokedMeat": ("HotSmoked_", ["Beef", "Mutton", "Venison", "Chicken", "Turkey", "Rabbit", "Veal", "Lamb"]),
+    "DryCuredMeat": ("DryCured_", ["Beef", "Mutton", "Venison", "Pork", "Veal", "Lamb"]),
+    "SoakedCharque": ("SoakedCharque_", ["Beef", "Mutton", "Venison", "Veal", "Lamb"]),
+    "HotSmokedMeatSlice": ("HamSlices", ["Beef", "Mutton", "Venison", "Veal", "Lamb"]),
+    "DryCuredMeatSlice": ("HamSlices", ["Beef", "Mutton", "Venison", "Pork", "Veal", "Lamb"]),
+    "ColdSmokedMeat": ("DryCured_", ["Beef", "Mutton", "Venison", "Pork", "Veal", "Lamb"]),
+    "ColdSmokedMeatSlice": ("HamSlices", ["Beef", "Mutton", "Venison", "Pork", "Veal", "Lamb"]),
 }
 
 

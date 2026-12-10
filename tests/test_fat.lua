@@ -15,7 +15,7 @@ local deerParts = { { item = "Base.Venison", minNb = 10, maxNb = 19 } }
 AnimalPartsDefinitions = { animals = {
     sowlandrace = { parts = pigParts }, boarlandrace = { parts = pigParts },
     sowlargeblack = { parts = pigParts }, boarlargeblack = { parts = pigParts },
-    pigletlandrace = { parts = pigletParts },
+    pigletlandrace = { parts = pigletParts }, lambsuffolk = { parts = { { item = "Base.MuttonChop", minNb = 4, maxNb = 9 } } },
     cowangus = { parts = cowParts }, bullangus = { parts = cowParts }, cowsimmental = { parts = cowParts },
     bullsimmental = { parts = cowParts }, cowholstein = { parts = cowParts },
     ewesuffolk = { parts = sheepParts }, ramsuffolk = { parts = sheepParts },
@@ -35,17 +35,30 @@ local function rows(parts, item)
 end
 local PORK, SUET, MUTTON = "TraditionalPreservationFishMeat.PorkFat", "TraditionalPreservationFishMeat.BeefSuet", "TraditionalPreservationFishMeat.MuttonFat"
 
--- The rows
+-- The rows: each breed gets its own table (F.ownParts), so beef and lard breeds can carry more fat than dairy ones.
+local A = AnimalPartsDefinitions.animals
+local function partsOf(name) return A[name].parts end
 check("nothing is added before the game starts a world", #pigParts == 2)
 H.fire("OnInitGlobalModData")
-check("a world gives pigs one Pork Fat row, though four breeds share the table", #rows(pigParts, PORK) == 1 and #pigParts == 3)
-check("cattle get Beef Suet and sheep Mutton Fat", #rows(cowParts, SUET) == 1 and #rows(sheepParts, MUTTON) == 1)
-check("piglets and deer get none", #pigletParts == 1 and #deerParts == 1)
-check("a missing vanilla animal (bullholstein here) is skipped", AnimalPartsDefinitions.animals.bullholstein == nil)
+check("a world gives each pig breed one Pork Fat row in a table of its own",
+    #rows(partsOf("sowlandrace"), PORK) == 1 and #rows(partsOf("sowlargeblack"), PORK) == 1
+    and partsOf("sowlandrace") ~= partsOf("sowlargeblack") and partsOf("sowlandrace") ~= pigParts)
+check("vanilla's shared table itself is left as it was", #pigParts == 2 and #cowParts == 1)
+check("the copy keeps vanilla's rows", partsOf("boarlandrace")[1] == pigParts[1] and #partsOf("boarlandrace") == 3)
+check("a lard pig carries more than a bacon pig", rows(partsOf("sowlargeblack"), PORK)[1].minNb == 5
+    and rows(partsOf("sowlandrace"), PORK)[1].minNb == 3)
+check("an Angus more suet than a Holstein", rows(partsOf("bullangus"), SUET)[1].minNb == 8
+    and rows(partsOf("cowholstein"), SUET)[1].minNb == 3)
+check("cattle get Beef Suet and sheep Mutton Fat", #rows(partsOf("cowsimmental"), SUET) == 1
+    and #rows(partsOf("ewesuffolk"), MUTTON) == 1)
+check("a piglet gets about one piece; deer none", rows(partsOf("pigletlandrace"), PORK)[1].minNb == 0.5
+    and #partsOf("doewhitetailed") == 1)
+check("a missing vanilla animal (bullholstein here) is skipped", A.bullholstein == nil)
 F.applyFatRows(true)
-check("applying again adds nothing", #pigParts == 3 and #cowParts == 2 and #sheepParts == 2)
+check("applying again adds nothing", #partsOf("sowlandrace") == 3 and #partsOf("cowangus") == 2 and #partsOf("ewesuffolk") == 2)
 F.applyFatRows(false)
-check("turned off, the tables are vanilla's again", #pigParts == 2 and #cowParts == 1 and #sheepParts == 1)
+check("turned off, the breeds' tables hold vanilla's rows again", #partsOf("sowlandrace") == 2
+    and #partsOf("cowangus") == 1 and #partsOf("ewesuffolk") == 1)
 F.applyFatRows(true)
 
 check("butchering fat is on with no sandbox", F.fatEnabled())
@@ -61,15 +74,20 @@ local function pieces(row, scale)
     local low, high = math.floor(row.minNb * scale), math.floor(row.maxNb * scale) - 1
     return math.max(1, low), math.max(1, high)
 end
-local pork = rows(pigParts, PORK)[1]
-local low, high = pieces(pork, 2.8)
-check("a pig on the Hook gives 5 to 7 Pork Fat: 2 or 3 Lard", low == 5 and high == 7)
-low, high = pieces(pork, 0.6)
-check("a pig on the ground gives one", low == 1 and high == 1)
-low, high = pieces(rows(cowParts, SUET)[1], 2.8)
-check("a cow on the Hook gives 8 to 10 Beef Suet: 4 or 5 Tallow", low == 8 and high == 10)
-low, high = pieces(rows(sheepParts, MUTTON)[1], 2.8)
-check("a sheep on the Hook gives 2 to 4 Mutton Fat: 1 or 2 Tallow", low == 2 and high == 4)
+local low, high = pieces(rows(partsOf("sowlargeblack"), PORK)[1], 2.8)
+check("a Large Black on the Hook gives 14 to 18 Pork Fat: about 8 Lard", low == 14 and high == 18)
+low, high = pieces(rows(partsOf("sowlandrace"), PORK)[1], 2.8)
+check("a Landrace 8 to 10: about 4 Lard", low == 8 and high == 10)
+low, high = pieces(rows(partsOf("sowlandrace"), PORK)[1], 0.6)
+check("a pig on the ground gives one or two", low == 1 and high == 1)
+low, high = pieces(rows(partsOf("bullangus"), SUET)[1], 2.8)
+check("an Angus on the Hook gives 22 to 29 Beef Suet: 11 to 14 Tallow", low == 22 and high == 29)
+low, high = pieces(rows(partsOf("cowholstein"), SUET)[1], 2.8)
+check("a Holstein 8 to 13", low == 8 and high == 13)
+low, high = pieces(rows(partsOf("ewesuffolk"), MUTTON)[1], 2.8)
+check("a Suffolk on the Hook gives 5 to 7 Mutton Fat", low == 5 and high == 7)
+low, high = pieces(rows(partsOf("lambsuffolk"), MUTTON)[1], 2.8)
+check("a lamb on the Hook gives one", low == 1 and high == 1)
 
 -- The recipes' tests
 local function pot(fullType, burnt)

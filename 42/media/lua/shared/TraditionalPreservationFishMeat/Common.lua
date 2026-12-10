@@ -85,14 +85,28 @@ function F.optionOn(name)
     return not options or options[name] ~= false
 end
 
+-- Gives an animal (a key of vanilla's AnimalPartsDefinitions.animals) a parts table of its own, a copy of the one its
+-- breeds share, so a row can differ by breed (fat). The rows themselves stay shared; they're never changed. Once an
+-- animal; returns its table, or nil if vanilla has no such animal.
+local ownParts = {}
+function F.ownParts(name)
+    local definition = AnimalPartsDefinitions and AnimalPartsDefinitions.animals and AnimalPartsDefinitions.animals[name]
+    if not definition or not definition.parts then return nil end
+    if ownParts[name] ~= definition.parts then
+        local copy = {}
+        for index, row in ipairs(definition.parts) do copy[index] = row end
+        definition.parts = copy
+        ownParts[name] = copy
+    end
+    return definition.parts
+end
+
 -- Puts a row for item into the parts table of each of the animals named (keys of vanilla's
--- AnimalPartsDefinitions.animals), once however often it runs: breeds share one table per kind. With enabled false,
--- only takes it out. An animal vanilla no longer has is skipped.
+-- AnimalPartsDefinitions.animals), once however often it runs; each animal has its own table (F.ownParts). With
+-- enabled false, only takes it out. An animal vanilla no longer has is skipped.
 function F.setPartRow(item, minNb, maxNb, animals, enabled)
-    local defined = AnimalPartsDefinitions and AnimalPartsDefinitions.animals
-    if not defined then return end
     for _, name in ipairs(animals) do
-        local parts = defined[name] and defined[name].parts
+        local parts = F.ownParts(name)
         if parts then
             for index = #parts, 1, -1 do
                 if parts[index].item == item then table.remove(parts, index) end
