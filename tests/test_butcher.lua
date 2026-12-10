@@ -98,6 +98,40 @@ check("lambs and piglets go on the hook, placed as a calf; rabbit kittens don't"
     and AnimalAvatarDefinition.lamb.animalPositionZ == 0.7 and AnimalAvatarDefinition.lamb.zoom == 14
     and AnimalAvatarDefinition.rabkitten.hook == nil)
 
+-- The Hunting Knife: carried, unbroken, a tenth more of every graded meat row.
+AnimalPartsDefinitions.meat["Base.Beef"] = { variants = {} }
+local function carrier(fullType, broken)
+    return { getInventory = function() return { getFirstTypeRecurse = function(_, wanted)
+        if wanted ~= fullType then return nil end
+        return { isBroken = function() return broken == true end }
+    end } end }
+end
+local beefRow = { item = "Base.Beef", minNb = 10, maxNb = 18 }
+local knifed = F.knifeRow(beefRow, carrier("Base.HuntingKnife"))
+check("a Hunting Knife carried gives a tenth more Beef", near(knifed.minNb, 11) and near(knifed.maxNb, 19.8)
+    and knifed.item == "Base.Beef")
+check("vanilla's row itself is left as it was", beefRow.minNb == 10 and beefRow.maxNb == 18)
+check("a forged one too", near(F.knifeRow(beefRow, carrier("Base.HuntingKnifeForged")).minNb, 11))
+check("a broken one, another knife or none: vanilla's row", F.knifeRow(beefRow, carrier("Base.HuntingKnife", true)) == beefRow
+    and F.knifeRow(beefRow, carrier("Base.KitchenKnife")) == beefRow and F.knifeRow(beefRow, nil) == beefRow)
+local suetRow = { item = "TraditionalPreservationFishMeat.BeefSuet", minNb = 8, maxNb = 11 }
+check("fat, casings and bones aren't meat: no more", F.knifeRow(suetRow, carrier("Base.HuntingKnife")) == suetRow)
+
+-- A lamb on the ground keeps its hide (vanilla's babyLeather), a calf doesn't, nor a lamb on the hook.
+local function body(animalType, leather)
+    local data = { AnimalType = animalType, leather = leather }
+    return { getModData = function() return data end }, data
+end
+local lambBody, lambData = body("lamb", true)
+F.keepGroundHide(lambBody, true)
+local calfBody, calfData = body("cowcalf", true)
+F.keepGroundHide(calfBody, true)
+local hookedLamb, hookedData = body("lamb", true)
+F.keepGroundHide(hookedLamb, false)
+check("a lamb butchered on the ground still gives its hide", lambData.babyLeather == true)
+check("a calf on the ground doesn't (vanilla's), nor a lamb on the hook (it gets it there)",
+    calfData.babyLeather == nil and hookedData.babyLeather == nil)
+
 H.fire("OnInitGlobalModData")
 local A = AnimalPartsDefinitions.animals
 local function only(parts, item)
