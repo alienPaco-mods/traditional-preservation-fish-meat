@@ -1,5 +1,14 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.115
+- **Hutch animals keep the calendar's days** (user, 2026-12-17, long save: the rabbits 9 days older in 5, a litter
+  days early; option 1 of three). In single player vanilla leaves an animal in a hutch in the world
+  (`IsoHutch.tryRemoveAnimalFromWorld` removes it only on a client), so the hutch's hourly +1 and the animal's own
+  both run and every hour inside counts twice; Animals keep their days took vanilla's count when it was ahead, so it
+  passed that on. An animal in a hutch, or given a place in one (`AnimalDays.inHutch`), now counts by the calendar
+  alone, its hour count held to it and never below its age (days gained stay, none taken back). Pen animals still take
+  vanilla's whole-day catch-up. test_animal_days.
+
 ## 0.4.114
 - **Scoop Out a Portion** of a Crock of Potted Meat (user, 2026-12-10: a pot of Prime rabbit is 10,000 kcal, and a
   quarter of it, one portion a cut, is too much at once; modelled on Fruits and Vegetables' Spoon Out Tomato Paste):

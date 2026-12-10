@@ -25,7 +25,9 @@ local function animal(o)
     function data:isPregnant() return self.pregnant end
     function data:getPregnancyTime() return self.pregnancy end
     function data:setPregnancyTime(days) self.pregnancy = days end
+    function data:getPreferredHutchPosition() return o.hutchPosition or -1 end
     local self = { data = data, hours = o.hours or data.age * 24, wild = o.wild or false }
+    function self:getHutch() return o.hutch end
     function self:getAnimalID() return id end
     function self:getData() return data end
     function self:isWild() return self.wild end
@@ -132,5 +134,27 @@ check("and the pregnancy days it took back", AnimalDays.reportLine(reported) == 
 AnimalDays.records()["991"] = { kept = 0, keptPregnancy = 0 }
 check("a record that kept nothing: no line", AnimalDays.reportLine(reported) == nil)
 AnimalDays.records()["991"] = nil
+
+-- A hutch animal: vanilla's single player counts its hours inside twice (the hutch's and its own). Ours goes by the
+-- calendar alone and holds its hour count to it, never under its age (days gained stay).
+local rabbit = animal({ age = 340, hutchPosition = 2 })
+AnimalDays.keep(rabbit, 5000)
+rabbit.hours = rabbit.hours + 48          -- a day in the world, and the hutch's day on top
+local added = AnimalDays.keep(rabbit, 5024)
+check("a day of a hutch rabbit counted twice by vanilla adds one day, not two", added == 1 and rabbit.data.age == 341
+    and rabbit.hours == 341 * 24)
+rabbit.data.age, rabbit.hours = 345, 345 * 24 + 12   -- vanilla's hutch moved its age on already
+AnimalDays.keep(rabbit, 5030)
+check("days vanilla already gave it stay (the hours held at its age)", rabbit.data.age == 345 and rabbit.hours == 345 * 24)
+local inside = animal({ age = 100, hutch = {} })
+AnimalDays.keep(inside, 6000)
+inside.hours = inside.hours + 20
+AnimalDays.keep(inside, 6010)
+check("an animal in a hutch now counts by the calendar too", inside.hours == 100 * 24 + 10)
+local penned = animal({ age = 600 })
+AnimalDays.keep(penned, 7000)
+penned.data.age, penned.hours = 602, 602 * 24
+AnimalDays.keep(penned, 7010)
+check("a pen animal still takes vanilla's whole-day catch-up", penned.data.age == 602 and penned.hours == 602 * 24)
 
 H.done()
