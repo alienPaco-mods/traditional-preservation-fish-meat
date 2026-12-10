@@ -857,6 +857,23 @@ function F.onCreateCured(craftRecipeData)
     end
 end
 
+-- Soaking gives back water, not age: a dried piece still fresh soaks into a fresh one with its whole fresh days. Vanilla's
+-- InheritFoodAge (before OnCreate) carries the age as a share of each item's fresh days, so a salt fish 11 days short
+-- of its 120 came out 4 hours short of its 2. A stale or rotten piece keeps vanilla's share: it soaks stale or rotten.
+function F.soakAge(source, soaked)
+    if source:getAge() < source:getOffAge() then soaked:setAge(0) end
+end
+
+-- Soak Fish (salt dried) and Soak Charque.
+function F.onCreateSoak(craftRecipeData)
+    local pieces = craftRecipeData:getAllInputItemsWithFlag("ItemCount")
+    local created = craftRecipeData:getAllCreatedItems()
+    F.onCreateCured(craftRecipeData)
+    for i = 0, math.min(pieces:size(), created:size()) - 1 do
+        F.soakAge(pieces:get(i), created:get(i))
+    end
+end
+
 -- Soaking a stockfish fixes how ripe it was, and with it how the fish lifts or lowers the mood.
 function F.onCreateSoaked(craftRecipeData)
     local fish = craftRecipeData:getAllInputItemsWithFlag("ItemCount")
@@ -867,6 +884,7 @@ function F.onCreateSoaked(craftRecipeData)
         soaked:getModData().ripeness = ripeness
         soaked:setUnhappyChange(F.MATURE_UNHAPPY * (1 - 2 * ripeness))
         F.carry(fish:get(i), soaked)
+        F.soakAge(fish:get(i), soaked)
     end
 end
 

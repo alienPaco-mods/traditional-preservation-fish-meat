@@ -1,5 +1,15 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.118
+- **A dried piece still fresh soaks into a fresh one** (user, 2026-12-20, long save: a salt fish 11 days from stale
+  soaked into a fish 4 hours from stale). Vanilla's InheritFoodAge carries the age as a share of each item's fresh days
+  (`Food.copyAgeFrom`), so 109 of 120 days became 1.8 of 2. Soaking gives back water, not age: `F.soakAge` sets a
+  fresh piece's soaked age to 0 (its whole 2 / 4 days); a stale or rotten one keeps vanilla's share and soaks stale or
+  rotten. Soak Fish (salt dried) and Soak Charque now go through `F.onCreateSoak`, stockfish through
+  `F.onCreateSoaked` as before. test_curing.
+- **Potted Meat Portion has its own icon** (was vanilla's small animal meat): a scoop of shredded red-brown meat
+  flecked with set fat, painted by `tools/paint_portion_icon.py` (picked from the art mock, A with more fat).
+
 ## 0.4.117
 - **The hutch fix takes hold** (user, 2026-12-19, long save: the rabbits still 4 days older in 2 after 0.4.115): it told
   a hutch animal by its place in a hutch (`getPreferredHutchPosition`), which isn't saved, so after a reload a rabbit

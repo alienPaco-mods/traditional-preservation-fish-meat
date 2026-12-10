@@ -109,7 +109,7 @@ the door (TP Core's look).
 
 ### Salt Dried fish
 
-**Hang Salt Fish** on a rack: 12 days at full speed (20 C or warmer in dry air). Salt Dried fish keeps 120 / 180 days (rinsed 108 / 162), is very salty but safe as it is, and goes straight into soup, stew, rice or pasta. **Soak Fish** (1 L of water) gives a mild fish that cooks like fresh and keeps 2 / 4 days, a darker brown than fresh fish as real soaked fish is. Packed and cured fish aren't safe yet: only drying makes salt fish safe uncooked.
+**Hang Salt Fish** on a rack: 12 days at full speed (20 C or warmer in dry air). Salt Dried fish keeps 120 / 180 days (rinsed 108 / 162), is very salty but safe as it is, and goes straight into soup, stew, rice or pasta. **Soak Fish** (1 L of water) gives a mild fish that cooks like fresh and keeps 2 / 4 days (a dried fish still fresh soaks into one with its whole 2 days, as stockfish and charque do; a stale one soaks stale), a darker brown than fresh fish as real soaked fish is. Packed and cured fish aren't safe yet: only drying makes salt fish safe uncooked.
 
 ### Charque
 

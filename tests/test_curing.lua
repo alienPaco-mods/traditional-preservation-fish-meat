@@ -1315,6 +1315,25 @@ check("unripe stockfish soaks into a dull fish", soakedFresh.unhappy == T.MATURE
 check("halfway is neither", soakedHalf.unhappy == 0)
 check("ripe stockfish cheers you up", soakedRipe.unhappy == -T.MATURE_UNHAPPY and soakedRipe.name == "Walleye Stockfish (Soaked)")
 check("the soaked fish keeps how ripe it was", T.ripeness(soakedHalf) == 0.5)
+-- Soaking gives back water, not age: fresh in, a whole fresh soaked fish out; stale in, stale out (vanilla's share).
+local nearlyOld = coldDried(T.MATURE_DAYS)
+nearlyOld.age, nearlyOld.offAge = 354, 365
+local soakedNearly = newFood("TraditionalPreservationFishMeat.SoakedColdFish", {})
+soakedNearly.age, soakedNearly.offAge = 2 * 354 / 365, 2
+T.onCreateSoaked(newRecipeData(0, { nearlyOld }, { soakedNearly }))
+check("stockfish 11 days from stale soaks into a fish with its whole 2 days", soakedNearly.age == 0)
+local saltDried = newFood("TraditionalPreservationFishMeat.SaltDriedFish", {})
+saltDried.age, saltDried.offAge = 109, 120
+local soakedSalt = newFood("TraditionalPreservationFishMeat.SoakedSaltFish", {})
+soakedSalt.age, soakedSalt.offAge = 2 * 109 / 120, 2
+T.onCreateSoak(newRecipeData(0, { saltDried }, { soakedSalt }))
+check("salt dried fish 11 days from stale soaks fresh, not 4 hours from stale", soakedSalt.age == 0)
+local staleSalt = newFood("TraditionalPreservationFishMeat.SaltDriedFish", {})
+staleSalt.age, staleSalt.offAge = 130, 120
+local soakedStale = newFood("TraditionalPreservationFishMeat.SoakedSaltFish", {})
+soakedStale.age, soakedStale.offAge = 2 * 130 / 120, 2
+T.onCreateSoak(newRecipeData(0, { staleSalt }, { soakedStale }))
+check("a stale salt fish soaks into a stale one", soakedStale.age == 2 * 130 / 120)
 local ripeFillet = slice(ripe, "ColdDriedFish")
 ripeFillet.age = ripe.age
 check("a slice of stockfish keeps its ripeness", T.ripeness(ripeFillet) == 1)
@@ -1328,6 +1347,8 @@ for tenth = 0, 90, 10 do
 end
 local script = io.open("42/media/scripts/TraditionalPreservationFishMeat.txt"):read("*a")
 check("soaking stockfish goes through onCreateSoaked", script:match("craftRecipe SoakColdFish.-OnCreate = ([%w%.]+)") == "TraditionalPreservationFishMeat.onCreateSoaked")
+check("soaking salt fish goes through onCreateSoak", script:match("craftRecipe SoakSaltFish.-OnCreate = ([%w%.]+)") == "TraditionalPreservationFishMeat.onCreateSoak")
+check("soaking charque goes through onCreateSoak", io.open("42/media/scripts/TraditionalPreservationFishMeat_Meat.txt"):read("*a"):match("craftRecipe SoakCharque.-OnCreate = ([%w%.]+)") == "TraditionalPreservationFishMeat.onCreateSoak")
 -- A mapper line reads output = input (vanilla's Base.IronBarHalf = Base.IronBar): a raw gutted fish splits into halves.
 local halfStage = script:match("itemMapper halfStage%s*{(.-)}")
 check("Split Fish's mapper gives a Fish Half for a Gutted Fish (output on the left)", halfStage

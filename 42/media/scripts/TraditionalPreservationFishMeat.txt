@@ -989,14 +989,14 @@ module TraditionalPreservationFishMeat
     }
 
     /* InheritFoodAge carries freshness as a share of each item's fresh days (Food.copyAgeFrom), so a stale dried
-       fish soaks into a stale one. */
+       fish soaks into a stale one; onCreateSoak gives a fresh one its whole fresh days (F.soakAge). */
     craftRecipe SoakSaltFish
     {
         timedAction = Making,
         time = 100,
         Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
         category = Cooking,
-        OnCreate = TraditionalPreservationFishMeat.onCreateCured,
+        OnCreate = TraditionalPreservationFishMeat.onCreateSoak,
         inputs
         {
             item 1 [TraditionalPreservationFishMeat.SaltDriedFish] flags[InheritFoodAge;ItemCount] mode:destroy,

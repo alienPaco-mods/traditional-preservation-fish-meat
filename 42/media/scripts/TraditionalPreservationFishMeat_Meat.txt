@@ -893,7 +893,7 @@ module TraditionalPreservationFishMeat
         time = 100,
         Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
         category = Cooking,
-        OnCreate = TraditionalPreservationFishMeat.onCreateCured,
+        OnCreate = TraditionalPreservationFishMeat.onCreateSoak,
         inputs
         {
             item 1 [TraditionalPreservationFishMeat.Charque] flags[InheritFoodAge;ItemCount] mode:destroy,
@@ -998,7 +998,7 @@ module TraditionalPreservationFishMeat
         DisplayCategory = Food,
         ItemType = base:food,
         Weight = 0.15,
-        Icon = Smallanimalmeat,
+        Icon = PottedMeatPortion,
         HungerChange = -18.0,
         Calories = 500.0,
         Carbohydrates = 0.0,
