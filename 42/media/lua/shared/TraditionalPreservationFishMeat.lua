@@ -274,7 +274,6 @@ F.AGED_HAM_BOREDOM = -20
 F.RINSE_LITRES = 0.15
 F.RINSED_THIRST = 2 / 3
 F.RINSED_KEEPING = 0.9
-F.RINSE_REACH = 3
 F.RINSE_TICKS = 60
 
 -- The Stockfish Pallet: stockfish on it ripens faster where the warehouses kept it, dry and airy. An aired room (TP
@@ -782,10 +781,18 @@ function F.onCreateRinsed(craftRecipeData)
     end
 end
 
--- The nearest sink, bathtub, barrel or well of clean water within RINSE_REACH on the character's floor with at least litres.
+-- Rinse at Sink and Soak at Sink from a piece's menu: a sink, bathtub, barrel or well next to the character (one tile).
+F.SINK_REACH = 1
+
+-- A sink, bathtub, barrel or well of clean water holding at least litres.
+function F.isWaterSource(isoObject, litres)
+    return isoObject.hasWater ~= nil and isoObject:hasWater() and not isoObject:isTaintedWater() and isoObject:getFluidAmount() >= litres
+end
+
+-- The nearest water source within SINK_REACH on the character's floor with at least litres.
 function F.findWaterSource(character, litres)
-    return Station.nearAt(math.floor(character:getX()), math.floor(character:getY()), math.floor(character:getZ()), F.RINSE_REACH, function(waterSource)
-        return waterSource:hasWater() and not waterSource:isTaintedWater() and waterSource:getFluidAmount() >= litres
+    return Station.nearAt(math.floor(character:getX()), math.floor(character:getY()), math.floor(character:getZ()), F.SINK_REACH, function(waterSource)
+        return F.isWaterSource(waterSource, litres)
     end)[1]
 end
 

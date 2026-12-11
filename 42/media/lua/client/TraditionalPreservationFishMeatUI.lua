@@ -143,6 +143,39 @@ end
 
 Events.OnFillInventoryObjectContextMenu.Add(onFillSoakMenu)
 
+-- Soak at Sink on the water source's own menu too: every soakable piece in reach (as a craft sees it: carried, in bags,
+-- in the containers and on the floor round you), a litre each while the water lasts, after walking there.
+-- The clicked objects are not always the sink: like vanilla's menu, every object on their squares is looked at.
+local function clickedWaterSource(worldobjects, litres)
+    local seen = {}
+    for _, clicked in ipairs(worldobjects) do
+        local square = clicked.getSquare and clicked:getSquare()
+        if F.isWaterSource(clicked, litres) then return clicked end
+        if square and not seen[square] then
+            seen[square] = true
+            local isoObjects = square:getObjects()
+            for i = 0, isoObjects:size() - 1 do
+                if F.isWaterSource(isoObjects:get(i), litres) then return isoObjects:get(i) end
+            end
+        end
+    end
+end
+
+local function onFillSinkSoakMenu(playerNum, context, worldobjects, test)
+    local source = clickedWaterSource(worldobjects, F.SOAK_LITRES)
+    if not source then return end
+    local playerObj = getSpecificPlayer(playerNum)
+    local pieces = UI.findItems(playerObj, F.canSoak)
+    if #pieces == 0 then return end
+    if test then return true end
+    for i = #pieces, math.floor(source:getFluidAmount() / F.SOAK_LITRES) + 1, -1 do table.remove(pieces, i) end
+    local option = context:addOption(getText("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount", tostring(#pieces)), playerObj, onSoak, pieces, source)
+    option.iconTexture = pieces[1]:getTexture()
+    UI.tooltip(option, getText("Tooltip_TraditionalPreservationFishMeat_SoakAtSink", tostring(#pieces), string.format("%.0f", F.SOAK_LITRES * #pieces)))
+end
+
+Events.OnFillWorldObjectContextMenu.Add(onFillSinkSoakMenu)
+
 -- Tie a Bale on selected stockfish, in the fish's submenu, and Untie Bale on a bale. The fish, the cord and the
 -- bale come into the main inventory first.
 local function onTieBale(playerObj, fish, cordItem, cord)

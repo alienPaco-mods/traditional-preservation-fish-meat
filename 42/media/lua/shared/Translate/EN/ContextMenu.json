@@ -10,6 +10,7 @@
   "ContextMenu_EvolvedRecipe_FishHeadStock": "Fish Head Stock",
   "ContextMenu_TraditionalPreservationFishMeat_RinseAtSink": "Rinse at Sink",
   "ContextMenu_TraditionalPreservationFishMeat_SoakAtSink": "Soak at Sink",
+  "ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount": "Soak at Sink (%1)",
   "ContextMenu_TraditionalPreservationFishMeat_PalletSpeed": "Stockfish Pallet: ripens stockfish x%1 (%2)",
   "ContextMenu_TraditionalPreservationFishMeat_PalletNoSpeed": "Stockfish Pallet: no faster than a shelf here",
   "ContextMenu_TraditionalPreservationFishMeat_TieBale": "Tie a Bale",

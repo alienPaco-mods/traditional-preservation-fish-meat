@@ -121,6 +121,7 @@ local function rinsable(fullType, name)
         getActualWeight = function() return 1 end }
 end
 local sink
+local sinkX = 11
 local person = {
     getX = function() return 10 end, getY = function() return 10 end, getZ = function() return 0 end,
     isTimedActionInstant = function() return false end,
@@ -128,7 +129,7 @@ local person = {
 function getSpecificPlayer() return person end
 function getCell()
     return { getGridSquare = function(_, x, y)
-        if x ~= 12 or y ~= 10 or not sink then return nil end
+        if x ~= sinkX or y ~= 10 or not sink then return nil end
         return { getObjects = function() return H.list({ sink }) end }
     end }
 end
@@ -146,7 +147,7 @@ local stack = { items = { pressedOne, pressedOne, pressedTwo } }
 check("no sink, no option: the Rinse recipe covers carried water", #rinseMenu({ stack }).options == 0)
 sink = {
     hasWater = function() return true end, isTaintedWater = function() return false end,
-    getFluidAmount = function() return 10 end, getSquare = function() return "sink square" end,
+    getFluidAmount = function() return 10 end, getSquare = function() return { getObjects = function() return H.list({ sink }) end } end,
 }
 check("no Rinse at Sink on a fish that isn't Salt Cured", rinseOption(rinseMenu({ rinsable("TraditionalPreservationFishMeat.SaltDriedFish") }).options[1].subOption) == nil)
 
@@ -199,6 +200,44 @@ check("and soaks each piece once, after walking to the sink", #ui.queued == 2 an
 sink.getFluidAmount = function() return 0.5 end
 check("a sink with less than a litre doesn't count", soakOption(rinseMenu({ driedOne })) == nil)
 sink.getFluidAmount = function() return 10 end
+sinkX = 12
+check("a sink two tiles off doesn't count: one tile's reach", soakOption(rinseMenu({ driedOne })) == nil)
+sinkX = 11
+
+-- Soak at Sink on the sink's own menu: every soakable piece in reach, a litre each while the water lasts.
+sink.getSprite = function() return nil end
+local reachItems = {}
+ISInventoryPaneContextMenu.getContainers = function()
+    return H.list({ { getItems = function() return H.list(reachItems) end } })
+end
+local function favourable(item) item.isFavorite = function() return false end return item end
+local function sinkMenu()
+    local context = H.menu()
+    ui.queued = {}
+    handlers.OnFillWorldObjectContextMenu(0, context, { sink })
+    return context
+end
+check("no soakable piece in reach, no row on the sink", #sinkMenu().options == 0)
+local pieceA, pieceB, pieceC = favourable(rinsable("TraditionalPreservationFishMeat.SaltDriedFish")),
+    favourable(rinsable("TraditionalPreservationFishMeat.Charque")), favourable(rinsable("TraditionalPreservationFishMeat.SaltPressedFish"))
+reachItems = { pieceA, pieceC, pieceB }
+local onSink = sinkMenu():getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount")
+check("soakable pieces in reach: Soak at Sink on the sink", onSink ~= nil)
+onSink.onSelect(onSink.target, unpack(onSink.args))
+check("and it soaks every one of them, not the Salt Cured fish", #ui.queued == 2 and ui.queued[1].piece == pieceA and ui.queued[2].piece == pieceB)
+sink.getFluidAmount = function() return 1.5 end
+onSink = sinkMenu():getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount")
+onSink.onSelect(onSink.target, unpack(onSink.args))
+check("as many as the water allows, a litre each", #ui.queued == 1)
+sink.getFluidAmount = function() return 10 end
+sink.isTaintedWater = function() return true end
+check("no row on a sink of tainted water", #sinkMenu().options == 0)
+sink.isTaintedWater = function() return false end
+local floorTile = { getSprite = function() return nil end, getSquare = function() return { getObjects = function() return H.list({ sink }) end } end }
+local onFloor = H.menu()
+handlers.OnFillWorldObjectContextMenu(0, onFloor, { floorTile })
+check("clicking the sink's square (its floor) finds the sink there", onFloor:getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount") ~= nil)
+sink.isTaintedWater = function() return false end
 
 -- Tie a Bale and Untie Bale
 dofile("42/media/lua/shared/TimedActions/TPFMTieBale.lua")
@@ -242,7 +281,7 @@ local Tiles = require "TraditionalPreservationFishMeat/Tiles"
 local function palletAt(z, place)
     package.loaded["TraditionalPreservationCore/Weather"].placeOf = function() return place end
     return { getSprite = function() return { getName = function() return Tiles.PALLET end } end,
-        getSquare = function() return { getZ = function() return z end } end }
+        getSquare = function() return { getZ = function() return z end, getObjects = function() return H.list({}) end } end }
 end
 local realPlaceOf = package.loaded["TraditionalPreservationCore/Weather"].placeOf
 local function palletLine(z, place)

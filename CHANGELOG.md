@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.136
+- **Soak at Sink on the sink**: right-clicking a sink, bathtub, barrel or well of clean water offers **Soak at Sink
+  (n)** when salt dried fish, stockfish or charque are in reach (carried, in bags, in the containers and on the floor
+  round you): all of them, a litre each while the water lasts. Like vanilla's menu, it looks at every object on the clicked
+  squares, as the click doesn't always land on the sink itself.
+- Rinse at Sink and Soak at Sink from a piece's menu now want the water next to you (one tile, `F.SINK_REACH`; it was
+  three, so a sink across the room counted).
+
 ## 0.4.135
 - **Soak at Sink**: salt dried fish, stockfish and charque soak with a litre each from a sink, bathtub, barrel or well
   of clean water close by, as Rinse at Sink does for Salt Cured pieces. It makes what Soak Fish and Soak Charque make
