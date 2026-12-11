@@ -721,7 +721,7 @@ Every tub, rack and crock works by the weather of the place it stands in, and go
 | April, October | Turning | About three fifths |
 | November to February | Cold | **A fifth** |
 
-**Frost keeps it.** Loose raw meat and fish lying where it is **-2 C or colder** keep as in a freezer for every hour it stays that cold: on the ground, in a crate or in your pack.
+**Cold keeps it.** Loose raw meat and fish keep longer where it is cold, as real meat does: on the ground, in a crate or in your pack. A steak fresh for 2 days in a warm room keeps 4 at 12 C, 10 in a cellar at 4 C (as long as a fridge), about 13 at 0 C, and at **-2 C or colder** it keeps as in a freezer. A rack keeps a piece that stands still no better than a shelf in the same spot.
 
 | Kept by frost | Not kept |
 |---|---|
@@ -800,7 +800,7 @@ Under **Traditional Preservation (Fish & Meat)**:
 | Butchering gives legs of pork | On | Off, a pig gives all its Pork as Pork |
 | Potted Meat keeps by place | On | Off, a crock keeps 60 / 90 days anywhere and opening costs nothing |
 | Dried, smoked and cured foods keep by place | On | Off, they keep their warm-room days anywhere (chapter 15) |
-| Frost keeps meat | On | Off, raw meat spoils as in the base game however cold |
+| Cold keeps raw meat | On | Off, raw meat spoils as in the base game however cold |
 | Fishing by season | On | Off, the base game's bite |
 | Animals keep their days | On | Off, the base game's count of age and pregnancy |
 

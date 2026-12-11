@@ -1,8 +1,10 @@
--- Traditional Preservation (Fish & Meat): the natural freezer. Vanilla's food ages by the clock wherever it is, unless
--- a powered freezer stops it; raw meat and fish left in the frost keep as in a freezer too. Each look brings a raw
--- piece's frost record (TP Core's Frost) up to now, at the place it was seen in last, and gives back the age the hours
--- at or below MEAT_FREEZE_C put on it. Above it, vanilla's clock as ever. Only loose pieces: carried, in a container
--- or on the floor. A piece hung on a rack or packed in a tub is on the station's own record (F.keptPiece leaves its
+-- Traditional Preservation (Fish & Meat): raw meat and fish keep by place (0.4.127; the natural freezer before). Vanilla's
+-- raw food ages a day a day wherever it is but a powered fridge (0.2 by default) or freezer; here a cold place slows it
+-- as it does real meat, on RAW_AGE_CURVE by Core's place temperature: vanilla's pace at 20 C, a fridge's at 4 C (a
+-- cold cellar keeps as a fridge does), nothing at MEAT_FREEZE_C and below. Each look brings a raw piece's record (TP
+-- Core's Frost ledger, a rate kind: the share of each hour the place takes off its ageing) up to now, at the place it
+-- was seen in last, and gives that back. A powered fridge or freezer keeps vanilla's own rules. Only loose pieces:
+-- carried, in a container or on the floor. A piece hung on a rack or packed in a tub is on the station's own record (F.keptPiece leaves its
 -- frost record behind). Required by TraditionalPreservationFishMeat.lua.
 require "TraditionalPreservationFishMeat/Common"
 TraditionalPreservationFishMeat = TraditionalPreservationFishMeat or {}
@@ -15,6 +17,14 @@ local Weather = require "TraditionalPreservationCore/Weather"
 -- there too (F.dryCureRate): frozen meat takes no salt.
 F.MEAT_FREEZE_C = -2
 F.MEAT_FROST = Frost.point(F.MEAT_FREEZE_C)
+-- Days of age a day for raw meat and fish by the place's temperature (user, 2026-12-11): a steak's 2 fresh days keep 4
+-- at 12 C, 10 at 4 C, about 13 at 0 C, as real meat keeps about five times longer cold than warm.
+F.RAW_AGE_CURVE = { { F.MEAT_FREEZE_C, 0 }, { 0, 0.15 }, { 4, 0.2 }, { 8, 0.35 }, { 12, 0.5 }, { 16, 0.75 }, { 20, 1 } }
+function F.rawAgeRate(celsius)
+    return Weather.curve(F.RAW_AGE_CURVE, celsius)
+end
+-- The ledger's kind: the share of each hour a place takes off raw food's ageing (its process a save key).
+F.RAW_KEEP = Frost.rateKind("rawKeepFM", function(celsius) return 1 - F.rawAgeRate(celsius) end)
 F.FROST_KEY = "tpfmFrost"     -- a raw piece's frost record in its modData; never rename once the mod is out
 
 -- TP's own raw pieces: from Gut Fish, Split Fish, butchering, the sausage and blood recipes, and the soaked stages,
@@ -61,12 +71,15 @@ function F.keepFrozen(item, now, place)
     local itemModData = item:getModData()
     local record = itemModData[F.FROST_KEY]
     place = place or (record and record.place) or Weather.DEFAULT_PLACE
-    if not record then
-        record = Frost.newRecord(F.MEAT_FROST, now, place)
+    -- A record from before 0.4.127 counted frozen hours only (its process frostAt-2): it starts again from here.
+    if not record or record.process ~= F.RAW_KEEP.process then
+        record = Frost.newRecord(F.RAW_KEEP, now, place)
         itemModData[F.FROST_KEY] = record
     else
-        local hours = Frost.catchUp(record, F.MEAT_FROST, now, place, record)
-        if hours > 0 and F.frostKeepsMeat() then F.giveFrostBack(item, hours, record.itemAge) end
+        -- A powered fridge or freezer is vanilla's: its own slowing (or stop) holds, nothing given back on top.
+        local inVanillaCold = record.place == FluidAgeing.FRIDGE or record.place == FluidAgeing.FREEZER
+        local hours = Frost.catchUp(record, F.RAW_KEEP, now, place, record)
+        if hours > 0 and not inVanillaCold and F.frostKeepsMeat() then F.giveFrostBack(item, hours, record.itemAge) end
     end
     -- The age at this look: the next look's frost never takes it younger.
     record.itemAge = item:getAge()
@@ -74,7 +87,8 @@ function F.keepFrozen(item, now, place)
     return record
 end
 
--- Hours frozen in all on a raw piece's frost record, or nil when it has none.
+-- The hours a raw piece's record has taken off its ageing in all (frozen hours count whole, a cold one's share), or nil
+-- when it has none.
 function F.frozenHours(item)
     local record = item:getModData()[F.FROST_KEY]
     return record and record.age

@@ -134,9 +134,11 @@ hours = hours + 48
 T.advance(ledger, hours, MILD)
 T.updateRack(shutRack, "Sheltered", ledger, hours)
 check("in a shut room a piece doesn't dry, and counts the hours as stalled", shut.state.dried == 0 and shut.stalled == 48)
-check("standing still above freezing counts as thawed stalled hours", near(shut.state.thawedStalled, 48))
-check("taken off, it has aged those days at the normal pace, as on a shelf there", near(T.rackOutput(shut, hours):getAge(),
-    2 + 120 * math.max((shut.state.spoiled or 0) - (shut.data.cureSpoiled or 0), 0)))
+local roomRate = T.rawAgeRate(T.ownTemperature(ledger, "Room"))
+check("standing still counts its hours at the room's raw keeping rate (warming up to 20 C: under 48)",
+    shut.state.thawedStalled > 0 and shut.state.thawedStalled <= 48)
+check("taken off, it has aged those days as on a shelf there", math.abs(T.rackOutput(shut, hours):getAge()
+    - (shut.state.thawedStalled / 24 + 120 * math.max((shut.state.spoiled or 0) - (shut.data.cureSpoiled or 0), 0))) < 1e-6)
 check("and asking twice ages it once", near(T.rackOutput(shut, hours):getAge(), T.rackOutput(shut, hours):getAge()))
 -- Frozen, standing still ages it nothing: a frozen piece keeps.
 local frozenRack = {}

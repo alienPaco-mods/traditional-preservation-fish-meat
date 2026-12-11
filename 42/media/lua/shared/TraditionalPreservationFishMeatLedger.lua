@@ -155,7 +155,7 @@ end
 -- hour's, a shut room, an aired room and a basement by their own); saltSpoil, salt fish in
 -- a muggy season in still air (the Smokehouse by the season, a shut room and a basement by their own temperature);
 -- warmCure, longCure and tubCure, a tub's (a roof by the hour); heat, hot sun; charqueRain, rain on open charque;
--- hotOnly, poultry and rabbit waiting in the shed; thaw, hours above freezing.
+-- hotOnly, poultry and rabbit waiting in the shed; thaw, raw food's ageing by the place.
 local ROOF = "Covered"
 F.TOTALS = {
     dry = { Open = "open", Covered = "covered", Shed = "sheltered", Room = "roomSheltered", Aired = "aired",
@@ -179,7 +179,8 @@ F.TOTALS = {
     tubCure = { Open = "tubCureOpen", Covered = "tubCure", Shed = "tubCure", Room = "tubCureRoom",
         Aired = "tubCureAired", Basement = "tubCureBasement" },
     heat = "heat", coldWet = "coldWet", charqueRain = "charqueRain", hotOnly = "hotOnlyUnder",
-    -- thaw: hours a place was above MEAT_FREEZE_C, when raw or cured food ages at all (a rack's stalled hours, 0.4.126).
+    -- thaw: raw food's days of age at a place, in hours (F.rawAgeRate: a rack's stalled hours age a piece as a shelf
+    -- there, 0.4.126-0.4.127).
     thaw = { Open = "thawOpen", Covered = "thawCovered", Shed = "thawShed", Room = "thawRoom", Aired = "thawAired",
         Basement = "thawBasement" },
 }
@@ -349,8 +350,9 @@ function F.advance(ledger, now, weather)
     Weather.seasonTemperature(ledger, weather.temperature, hours)
     Weather.seasonHumidity(ledger, weather.humidity, hours)
     local roof = Weather.placeTemperature(ledger, PLACE_WORDS.Covered)
-    -- Hours above freezing, by each place's temperature (the Smokehouse by its air with the fire out).
-    local thawed = function(celsius) return celsius > F.MEAT_FREEZE_C and 1 or 0 end
+    -- Raw food's ageing, by each place's temperature (F.rawAgeRate: nothing frozen, a fridge's at 4 C, vanilla's at
+    -- 20 C; the Smokehouse by its air with the fire out).
+    local thawed = F.rawAgeRate
     add(ledger, "thawOpen", thawed(weather.temperature), hours)
     add(ledger, "thawCovered", thawed(roof), hours)
     add(ledger, "thawShed", thawed(Weather.placeTemperature(ledger, PLACE_WORDS.Shed)), hours)
@@ -370,7 +372,7 @@ function F.advance(ledger, now, weather)
         local celsius = Weather.placeTemperature(ledger, PLACE_WORDS[place])
         temperatures[place] = celsius
         add(ledger, F.TOTALS.under[place], F.underCureRate(celsius), hours)
-        add(ledger, F.TOTALS.thaw[place], celsius > F.MEAT_FREEZE_C and 1 or 0, hours)
+        add(ledger, F.TOTALS.thaw[place], F.rawAgeRate(celsius), hours)
         addRawSpoil(ledger, F.TOTALS.rawSpoil[place], celsius, hours)
         addCureSpoil(ledger, place, celsius, hours)
         addTubCure(ledger, place, celsius, hours)

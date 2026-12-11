@@ -1,5 +1,5 @@
--- Checks the natural freezer (TraditionalPreservationFishMeatFrost.lua): loose raw meat and fish age nothing in the
--- hours at or below -2 C, by vanilla's clock above it, never in a basement, never cooked; the sandbox off; a piece
+-- Checks raw meat and fish keeping by place (TraditionalPreservationFishMeatFrost.lua): loose pieces age nothing at or
+-- below -2 C and on F.RAW_AGE_CURVE above it (a basement's cold slows them), never cooked; the sandbox off; a piece
 -- kept by a station leaves its frost record behind. Run from the mod folder: luajit tests/test_frost.lua
 local H = dofile((os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/tests/harness.lua")
 local check, near = H.check, H.near
@@ -61,23 +61,30 @@ SandboxVars = { TraditionalPreservationFishMeat = { FrostKeepsMeat = false } }
 F.keepFrozen(off, hour, "Open")
 SandboxVars = nil
 check("ten hours at -5 C outside age a Steak nothing", near(out.age, 1) and near(F.frozenHours(out), 10, 1e-6))
-check("a basement never freezes: its Walleye aged the ten hours", near(cellar.age, 1 + 10 / 24) and F.frozenHours(cellar) == 0)
+local Weather = require "TraditionalPreservationCore/Weather"
+local cellarRate = F.rawAgeRate(Weather.placeTemperature(Frost.ledger(), "Basement"))
+check("a basement never freezes, but its cold keeps: the Walleye aged ten hours at the cellar's rate",
+    cellarRate > 0 and cellarRate < 1 and near(cellar.age, 1 + 10 / 24 * cellarRate, 1e-4))
+check("the curve: nothing frozen, a fridge's 0.2 at 4 C, vanilla's at 20 C and over", F.rawAgeRate(-5) == 0
+    and F.rawAgeRate(-2) == 0 and near(F.rawAgeRate(4), 0.2) and near(F.rawAgeRate(12), 0.5) and F.rawAgeRate(25) == 1)
 check("the sandbox off: vanilla's clock however cold, though the record kept up", near(off.age, 1 + 10 / 24)
     and near(F.frozenHours(off), 10, 1e-6))
 
--- Ten hours at +5 C: vanilla's clock.
+-- Ten hours at +5 C: the cold's rate (F.rawAgeRate), the rest given back.
 weather(10, 5)
 ageBy(mild, 20)
 ageBy(out, 10)
 F.keepFrozen(out, hour, "Open")
-check("ten hours at +5 C age it as vanilla does", near(out.age, 1 + 10 / 24) and near(F.frozenHours(out), 10, 1e-6))
+check("ten hours at +5 C age it at the cold's rate", near(out.age, 1 + 10 / 24 * F.rawAgeRate(5), 1e-4)
+    and near(F.frozenHours(out), 10 + 10 * (1 - F.rawAgeRate(5)), 1e-3))
 F.keepFrozen(mild, hour, "Open")
-check("a gutted fish out the whole twenty: only the frozen ten given back", near(mild.age, 1 + 10 / 24))
+check("a gutted fish out the whole twenty: the frozen ten given back, the cold ten in part",
+    near(mild.age, 1 + 10 / 24 * F.rawAgeRate(5), 1e-4))
 
 -- Never younger than at the last look (a stretch the clock didn't count, say in a powered freezer), never below 0.
 weather(10, -5)
 F.keepFrozen(out, hour, "Open")
-check("frost never takes it younger than at the last look", near(out.age, 1 + 10 / 24))
+check("frost never takes it younger than at the last look", near(out.age, 1 + 10 / 24 * F.rawAgeRate(5), 1e-4))
 local young = piece("Base.Pork", 0.1)
 F.giveFrostBack(young, 48, 0)
 check("nor below 0", young.age == 0)

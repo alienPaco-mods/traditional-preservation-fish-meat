@@ -135,8 +135,8 @@ local function updatePiece(piece, place, now, fire, ledger)
     if inShed then F.smokeStep(state, fire, ledger) end
     if method.sausage then F.sausageSmokeStep(state, now) end
     if inShed and not method.sausage and F.hotDone(state) then state.cooked = true end
-    -- Standing still above freezing ages a piece at the food's own pace, as on a shelf in the same place (user,
-    -- 2026-12-11: "a rack is no cold store"); frozen hours don't. Read by F.earlyOutput.
+    -- Standing still ages a piece as raw food on a shelf in the same place (F.rawAgeRate: vanilla's pace at 20 C, a
+    -- fridge's at 4 C, nothing frozen; user, 2026-12-11: "a rack is no cold store"). Read by F.earlyOutput.
     if state.dried <= before and not method.sausage then state.thawedStalled = (state.thawedStalled or 0) + thawed end
     return state.dried > before
 end
@@ -157,8 +157,7 @@ F.takePiece = Rack.take
 -- A piece taken off before it is done (user, 2026-12-11, ROADMAP section 3): as it was hung, at the spoilage it took on
 -- the rack and with its dryness kept. Its keeping loses what the hanging spoiled (its spoiling since it went up, and a
 -- Corned piece's under-salting), as a finished piece's is; all of it gone, it comes off rotten. The hours it stood
--- without drying age it at vanilla's pace only when the place was above freezing (state.thawedStalled, as raw food on
--- a shelf there: frozen, it keeps; session 53 aged every stalled hour, and a stockfish half weeks up in the frost read
+-- without drying age it as raw food on a shelf in the same place (state.thawedStalled, F.rawAgeRate: frozen, it keeps; session 53 aged every stalled hour, and a stockfish half weeks up in the frost read
 -- rotten). What it dried, its cold smoke and the rack's spoiling go in its modData
 -- (HUNG_KEY), so hung again it goes on from there (newPiece); its tooltip reads "Dried 53%".
 F.HUNG_KEY = "tpfmHung"

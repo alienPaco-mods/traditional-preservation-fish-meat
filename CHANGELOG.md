@@ -1,5 +1,16 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.127
+- **Raw meat and fish keep by place** (user, 2026-12-11: "what's more realistic"; numbers agreed). Vanilla ages raw
+  food a day a day anywhere but a powered fridge; real meat keeps about five times longer cold. `F.RAW_AGE_CURVE` by
+  Core's place temperature, days of age a day: 1 at 20 C (vanilla's), 0.75 at 16, 0.5 at 12, 0.35 at 8, 0.2 at 4
+  (vanilla's fridge), 0.15 at 0, nothing at -2 C and below (the natural freezer, now the curve's bottom). Loose
+  pieces: a rate kind on Core's frost ledger (`F.RAW_KEEP`, Core 0.1.107's `Frost.rateKind`), given back each look; a
+  powered fridge or freezer keeps vanilla's rules; a record from before starts again. A rack's stalled hours age a
+  piece on the same curve (the ledger's `thaw` totals), so a rack keeps no better than a shelf there. Pieces hanging
+  now are unchanged (their stalled hours can only count for less). Sandbox "Cold keeps raw meat" (was "Frost keeps
+  meat", same option). test_frost, test_rack.
+
 ## 0.4.126
 - **A piece taken off a rack part way keeps its dryness and its hung spoilage** (user, 2026-12-10 and 2026-12-11,
   ROADMAP section 3: a stockfish half at 53% hovered "Rotten"). `F.earlyOutput`: the raw item as it was hung, its
