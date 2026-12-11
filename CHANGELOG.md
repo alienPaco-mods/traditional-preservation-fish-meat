@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.138
+- **Potted Meat: the fat goes in at packing**, as kavurma and confit are sealed. **Put Meat in Fat** is now **Salt
+  Meat for Potting** (a pot, a cut, salt: a **Pot of Salted Meat**, `PotOfSaltedMeat` / `PotForgedSaltedMeat`), and
+  **Pack Potted Meat** takes the block of Lard, Tallow or Clarified Butter; **Pack Potted Meat in Melted Fat** takes
+  0.5 L of Lard (Melted) or Tallow from any container (it replaces Put Meat in the Melted Fat). Same ingredients and
+  the same crock: each cut still gets a quarter block (`F.sealPotted`). Pots of meat in fat made before are gone.
+
 ## 0.4.137
 - **Raw keeping by place no longer loses a night in a container**: the look brings vanilla's own clock up to now
   first (TP Core 0.1.110, `FluidAgeing.ageNow`). Vanilla aged a crate's meat only when the window drew it, after the

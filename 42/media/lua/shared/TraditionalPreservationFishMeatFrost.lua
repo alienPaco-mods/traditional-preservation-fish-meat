@@ -36,9 +36,9 @@ F.FROST_RAW = { F.GUTTED_FISH, F.FISH_HALF, F.FISH_HEAD, F.FRESH_SAUSAGE, F.RAW_
     "TraditionalPreservationFishMeat.Cracklings", "TraditionalPreservationFishMeat.BlackPudding",
     "TraditionalPreservationFishMeat.BlackPuddingSlice", F.BLOOD_SAUSAGE, "TraditionalPreservationFishMeat.BloodSausageSlice",
     "TraditionalPreservationFishMeat.PottedMeatPortion",
-    -- Pots of meat before and after cooking (user, 2026-12-21: a pot of meat in fat at -3 C read 44 hours): meat in fat,
+    -- Pots of meat before and after cooking (user, 2026-12-21: a pot of meat in fat at -3 C read 44 hours): salted meat,
     -- raw fat, links in water.
-    "TraditionalPreservationFishMeat.PotOfMeatInFat", "TraditionalPreservationFishMeat.PotForgedMeatInFat",
+    "TraditionalPreservationFishMeat.PotOfSaltedMeat", "TraditionalPreservationFishMeat.PotForgedSaltedMeat",
     "TraditionalPreservationFishMeat.PotOfPorkFat", "TraditionalPreservationFishMeat.PotForgedPorkFat",
     "TraditionalPreservationFishMeat.PotOfSuet", "TraditionalPreservationFishMeat.PotForgedSuet",
     "TraditionalPreservationFishMeat.PotOfSausage", "TraditionalPreservationFishMeat.PotForgedSausage",

@@ -1,7 +1,8 @@
 -- Traditional Preservation (Fish & Meat): Potted Meat (ROADMAP §7, phase 4). Kavurma, meso u masti and confit in
--- English: cuts cooked slowly in Lard or Tallow with salt, packed into a clay jar or pot and sealed under the fat.
--- A pot takes a cut, a block of fat (or a pot of melted fat, 0.5 L, the same block) and salt, and up to three more
--- cuts (Add Meat to the Pot: hand crafts can't take a varying count); cooked on any stove or fire it can burn, and packed it gives a Crock of Potted Meat of a portion a cut, which is eaten from as
+-- English: cuts salted and cooked slowly in their own juices, packed into a clay jar or pot and sealed under fat.
+-- A pot takes a cut and salt (Salt Meat for Potting), and up to three more cuts (Add Meat to the Pot: hand crafts
+-- can't take a varying count); cooked on any stove or fire it can burn. Packed with a block of fat (or 0.5 L of melted
+-- fat, the same block) it gives a Crock of Potted Meat of a portion a cut, which is eaten from as
 -- Dairy's Jar of Yogurt is: vanilla's Eat, Eat Half and Eat Quarter take portions, and the last bite gives the
 -- jar or pot back.
 require "TraditionalPreservationFishMeat/Common"
@@ -29,18 +30,18 @@ F.POTTED_FATS = { ["Base.Lard"] = true, ["TraditionalPreservationFishMeat.Tallow
 -- when Dairy is on: its line is widened at load (F.applyPottedButter), as a script naming a missing item would break.
 F.CLARIFIED_BUTTER = "TraditionalPreservationDairy.ClarifiedButter"
 F.POTTED_FATS[F.CLARIFIED_BUTTER] = true
-F.POTTED_FAT_RECIPE = "TraditionalPreservationFishMeat.PutMeatInLard"
-F.MEAT_FAT_POTS = {
-    ["TraditionalPreservationFishMeat.PotOfMeatInFat"] = true,
-    ["TraditionalPreservationFishMeat.PotForgedMeatInFat"] = true,
+F.POTTED_FAT_RECIPE = "TraditionalPreservationFishMeat.PackPottedMeat"
+F.SALTED_MEAT_POTS = {
+    ["TraditionalPreservationFishMeat.PotOfSaltedMeat"] = true,
+    ["TraditionalPreservationFishMeat.PotForgedSaltedMeat"] = true,
 }
 -- The empty pot each is, for its weight.
-F.MEAT_FAT_POT_VESSELS = {
-    ["TraditionalPreservationFishMeat.PotOfMeatInFat"] = "Base.Pot",
-    ["TraditionalPreservationFishMeat.PotForgedMeatInFat"] = "Base.PotForged",
+F.SALTED_MEAT_POT_VESSELS = {
+    ["TraditionalPreservationFishMeat.PotOfSaltedMeat"] = "Base.Pot",
+    ["TraditionalPreservationFishMeat.PotForgedSaltedMeat"] = "Base.PotForged",
 }
 -- A block of fat covers POTTED_MAX cuts, about 1 fat to 3 or 4 meat by weight with what the meat gives itself.
--- A clay jar (2.5 L) holds about that much. A smaller batch leaves the rest of the block in the pot's fat.
+-- A clay jar (2.5 L) holds about that much. A smaller batch takes its share of the block; the rest is used up sealing.
 F.POTTED_MAX = 4
 -- A full block's food, for the melted fat, which has none of its own (vanilla Lard's and our Tallow's; hunger as
 -- the engine keeps it, -24 in the script).
@@ -65,29 +66,36 @@ local function addFood(total, food)
 end
 
 
--- A pot of meat in fat keeps its batch in modData tpfmPotted: { portions = cuts in, food = all of it, weight = all of
--- it, fat = a full block's food, blocks = blocks of fat still free }. Each cut takes its own food and a quarter
--- block of the fat's (what a part-used block has left, if less); a smaller batch leaves the rest in the pot's fat.
+-- A pot of salted meat keeps its batch in modData tpfmPotted: { portions = cuts in, food = all of it, weight = all of
+-- it }. Packing seals it under fat (F.sealPotted): each cut takes a quarter block of the fat's food (what a part-used
+-- block has left, if less).
 
--- A new batch from the fat: a block (a food item, maybe part-used) or nil for a pot of melted fat, a whole block.
-function F.newPottedBatch(fat)
-    local batch = { portions = 0, food = {}, weight = 0, fat = F.FAT_BLOCK, blocks = 1 }
-    if fat then
-        local left = fat:getHungChange() / F.FAT_BLOCK.hunger
-        batch.blocks = math.max(0, math.min(left, 1))
-        if left > 0 then batch.fat = foodOf(fat, 1 / left) end
-    end
-    return batch
+-- A new batch, no cuts yet.
+function F.newPottedBatch()
+    return { portions = 0, food = {}, weight = 0 }
 end
 
 -- Adds a cut (a food item) to a batch.
 function F.addPottedCut(batch, cut)
-    local blocks = math.min(1 / F.POTTED_MAX, batch.blocks)
-    batch.blocks = batch.blocks - blocks
     addFood(batch.food, foodOf(cut))
-    for key, amount in pairs(batch.fat) do batch.food[key] = (batch.food[key] or 0) + amount * blocks end
-    batch.weight = batch.weight + cut:getActualWeight() * F.POTTED_WEIGHT + F.FAT_BLOCK_WEIGHT * blocks
+    batch.weight = batch.weight + cut:getActualWeight() * F.POTTED_WEIGHT
     batch.portions = batch.portions + 1
+end
+
+-- A batch sealed under the fat: a copy with each cut's quarter block of it added. fat: a block (a food item, maybe
+-- part-used), or nil for 0.5 L of melted fat, a whole block.
+function F.sealPotted(batch, fat)
+    local sealed = { portions = batch.portions, food = {}, weight = batch.weight }
+    addFood(sealed.food, batch.food)
+    local food, left = F.FAT_BLOCK, 1
+    if fat then
+        left = math.max(0, math.min(fat:getHungChange() / F.FAT_BLOCK.hunger, 1))
+        if left > 0 then food = foodOf(fat, 1 / left) end
+    end
+    local blocks = math.min(batch.portions / F.POTTED_MAX, left)
+    for key, amount in pairs(food) do sealed.food[key] = (sealed.food[key] or 0) + amount * blocks end
+    sealed.weight = sealed.weight + F.FAT_BLOCK_WEIGHT * blocks
+    return sealed
 end
 
 -- One portion's food and weight in a batch.
@@ -103,40 +111,40 @@ end
 local function setPot(pot, batch)
     pot:getModData().tpfmPotted = batch
     Portions.set(pot, (F.pottedPortion(batch)), batch.portions, batch.portions)
-    Portions.weigh(pot, 1, F.MEAT_FAT_POT_VESSELS[pot:getFullType()] or "Base.Pot", batch.weight)
+    Portions.weigh(pot, 1, F.SALTED_MEAT_POT_VESSELS[pot:getFullType()] or "Base.Pot", batch.weight)
 end
 
 -- A pot made before 0.4.132 weighed by its food: weighed again when it is looked at (F.keepFrozen).
 function F.reweighPot(pot)
-    local batch = F.MEAT_FAT_POTS[pot:getFullType()] and pot:getModData().tpfmPotted
+    local batch = F.SALTED_MEAT_POTS[pot:getFullType()] and pot:getModData().tpfmPotted
     if batch and not pot:isCustomWeight() then
-        Portions.weigh(pot, 1, F.MEAT_FAT_POT_VESSELS[pot:getFullType()] or "Base.Pot", batch.weight or 0)
+        Portions.weigh(pot, 1, F.SALTED_MEAT_POT_VESSELS[pot:getFullType()] or "Base.Pot", batch.weight or 0)
     end
 end
 
 local consumed = Recipes.consumed
 
 local function createdPots(craftRecipeData)
-    return Recipes.created(craftRecipeData, F.MEAT_FAT_POTS)
+    return Recipes.created(craftRecipeData, F.SALTED_MEAT_POTS)
 end
 
--- OnCreate of Put Meat in Lard, Put Meat in Tallow and Put Meat in the Melted Fat: a new batch of one cut.
-function F.onPutMeatInFat(craftRecipeData)
-    local batch = F.newPottedBatch(consumed(craftRecipeData, F.POTTED_FATS)[1])
+-- OnCreate of Salt Meat for Potting: a new batch of one cut.
+function F.onSaltMeatForPotting(craftRecipeData)
+    local batch = F.newPottedBatch()
     for _, cut in ipairs(consumed(craftRecipeData, F.POTTED_CUTS)) do F.addPottedCut(batch, cut) end
     for _, pot in ipairs(createdPots(craftRecipeData)) do setPot(pot, batch) end
 end
 
 -- OnTest of Add Meat to the Pot: an uncooked pot with room for another cut.
 function F.canAddPottedCut(item)
-    if not F.MEAT_FAT_POTS[item:getFullType()] then return true end
+    if not F.SALTED_MEAT_POTS[item:getFullType()] then return true end
     local batch = item:getModData().tpfmPotted
     return batch ~= nil and batch.portions < F.POTTED_MAX and not item:isCooked() and not item:isBurnt()
 end
 
 -- OnCreate of Add Meat to the Pot: the pot comes back as itself (sameItem) with the cut added.
 function F.onAddPottedCut(craftRecipeData)
-    local pot = consumed(craftRecipeData, F.MEAT_FAT_POTS)[1]
+    local pot = consumed(craftRecipeData, F.SALTED_MEAT_POTS)[1]
     local batch = pot and pot:getModData().tpfmPotted
     if not batch then return end
     for _, cut in ipairs(consumed(craftRecipeData, F.POTTED_CUTS)) do F.addPottedCut(batch, cut) end
@@ -149,7 +157,7 @@ end
 
 -- OnTest of Pack Potted Meat: the recipe's cooked-food flag lets burnt food through, and burnt meat packs nothing.
 function F.canPackPotted(item)
-    if not F.MEAT_FAT_POTS[item:getFullType()] then return true end
+    if not F.SALTED_MEAT_POTS[item:getFullType()] then return true end
     return not item:isBurnt() and item:getModData().tpfmPotted ~= nil
 end
 
@@ -179,18 +187,21 @@ function F.fillCrock(crock, batch, vessel)
     F.labelCrock(crock)
 end
 
--- OnCreate of Pack Potted Meat: the crock from the cooked pot's batch and the vessel that went in.
+-- OnCreate of Pack Potted Meat and Pack Potted Meat in Melted Fat: the crock from the cooked pot's batch sealed under
+-- the fat that went in (none: the melted fat's whole block), and the vessel.
 function F.onPackPotted(craftRecipeData, character)
     character = character or craftRecipeData:getCharacter()
     local used = craftRecipeData:getAllConsumedItems()
-    local batch, vessel
+    local batch, vessel, fat
     for i = 0, used:size() - 1 do
         local item = used:get(i)
         local fullType = item:getFullType()
-        if F.MEAT_FAT_POTS[fullType] then batch = item:getModData().tpfmPotted end
+        if F.SALTED_MEAT_POTS[fullType] then batch = item:getModData().tpfmPotted end
         if F.POTTED_VESSELS[fullType] then vessel = fullType end
+        if F.POTTED_FATS[fullType] then fat = item end
     end
     if not batch then return end
+    batch = F.sealPotted(batch, fat)
     local created = craftRecipeData:getAllCreatedItems()
     for i = 0, created:size() - 1 do
         local crock = created:get(i)
@@ -300,7 +311,7 @@ end, function(crock, container, before)
     F.afterCrockUse(crock, container)
 end)
 
--- Puts Dairy's Clarified Butter on Put Meat in Fat's fat line when Dairy is on. Returns the lines changed.
+-- Puts Dairy's Clarified Butter on Pack Potted Meat's fat line when Dairy is on. Returns the lines changed.
 function F.applyPottedButter()
     if not getScriptManager():FindItem(F.CLARIFIED_BUTTER) then return 0 end
     return Recipes.addItems(F.POTTED_FAT_RECIPE, { ["Base.Lard"] = { F.CLARIFIED_BUTTER } }, "TPFM")

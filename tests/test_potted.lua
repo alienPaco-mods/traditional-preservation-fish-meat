@@ -87,7 +87,7 @@ ISEatFoodAction.serverStop = ISEatFoodAction.complete
 H.installEvents()
 dofile("42/media/lua/shared/TraditionalPreservationFishMeatPotted.lua")
 local F = TraditionalPreservationFishMeat
-local POT, CROCK = "TraditionalPreservationFishMeat.PotOfMeatInFat", F.CROCK
+local POT, CROCK = "TraditionalPreservationFishMeat.PotOfSaltedMeat", F.CROCK
 
 -- Dairy's Clarified Butter joins the fat line only when Dairy is on
 local Recipes = require "TraditionalPreservationCore/Recipes"
@@ -99,20 +99,20 @@ function getScriptManager() return { FindItem = function(_, fullType) return dai
 check("without Dairy the recipe is left alone", F.applyPottedButter() == 0 and #widened == 0)
 dairyOn = true
 H.fire("OnInitWorld")
-check("with Dairy, at load, Put Meat in Fat's Lard line takes Clarified Butter", #widened == 1
-    and widened[1].name == "TraditionalPreservationFishMeat.PutMeatInLard" and widened[1].extra["Base.Lard"][1] == F.CLARIFIED_BUTTER)
+check("with Dairy, at load, Pack Potted Meat's Lard line takes Clarified Butter", #widened == 1
+    and widened[1].name == "TraditionalPreservationFishMeat.PackPottedMeat" and widened[1].extra["Base.Lard"][1] == F.CLARIFIED_BUTTER)
 check("and a batch takes it as its fat", F.POTTED_FATS[F.CLARIFIED_BUTTER])
 Recipes.addItems, getScriptManager = realAddItems, nil
 
--- Putting meat in fat
+-- Salting meat for potting: the cuts in the pot, no fat yet
 local pot = newFood(POT, {})
 local salt = newFood("Base.Salt", {})
-F.onPutMeatInFat(craft({ steak(), lard(), salt }, { pot }))
+F.onSaltMeatForPotting(craft({ steak(), salt }, { pot }))
 local batch = pot.modData.tpfmPotted
-check("a Steak and a block of Lard make a batch of one portion", batch.portions == 1)
-check("it takes a quarter block of the fat", near(batch.blocks, 0.75) and near(pot.calories, 220 + 4095 / 4))
-check("the pot shows the batch's food", near(pot.hunger, -0.4 - 0.06) and near(pot.base, pot.hunger))
-check("its weight: two thirds of the cut plus the fat", near(batch.weight, 0.3 * 0.67 + 0.3 / 4))
+check("a Steak and salt make a batch of one portion", batch.portions == 1)
+check("its food is the cut's alone: the fat comes at packing", near(pot.calories, 220) and batch.blocks == nil)
+check("the pot shows the batch's food", near(pot.hunger, -0.4) and near(pot.base, pot.hunger))
+check("its weight: two thirds of the cut", near(batch.weight, 0.3 * 0.67))
 check("and the pot weighs the empty pot and the batch, its own weight (not by its food)", near(pot.weight, 1 + batch.weight)
     and pot.customWeight == true)
 local oldPot = newFood(POT, {})
@@ -131,38 +131,37 @@ for _, cut in ipairs({ beef(), porkChop(), steak() }) do
 end
 batch = pot.modData.tpfmPotted
 check("three more cuts make four portions", batch.portions == 4)
-check("four cuts use the whole block", near(batch.blocks, 0))
-check("food is the cuts' and the block's", near(pot.calories, 220 + 440 + 150 + 220 + 4095))
+check("food is the cuts'", near(pot.calories, 220 + 440 + 150 + 220))
 check("a pot of four takes no fifth", not F.canAddPottedCut(pot))
-pot.modData.tpfmPotted = { portions = 2, food = {}, weight = 0, fat = F.FAT_BLOCK, blocks = 0.5 }
+pot.modData.tpfmPotted = { portions = 2, food = {}, weight = 0 }
 pot.cooked = true
 check("a cooked pot takes no more", not F.canAddPottedCut(pot))
 pot.modData.tpfmPotted = batch
 check("other inputs pass the test", F.canAddPottedCut(steak()))
 
--- Melted fat counts as a whole block; a part-used block gives what it has left
-local melted = newFood(POT, {})
-F.onPutMeatInFat(craft({ beef(), salt }, { melted }))
-check("a pot of melted fat is a block", near(melted.calories, 440 + 4095 / 4))
-local scraps = newFood(POT, {})
-F.onPutMeatInFat(craft({ steak(), lard(0.1), salt }, { scraps }))
-check("a tenth of a block gives a tenth", near(scraps.calories, 220 + 409.5) and near(scraps.modData.tpfmPotted.blocks, 0))
-local more = newFood(POT, {})
-F.onAddPottedCut(craft({ scraps, steak() }, { more }))
-check("and a second cut gets none", near(more.calories, 220 + 409.5 + 220))
+-- Sealing under fat: a block covers four cuts; melted fat counts as a whole block; a part-used block gives what it has left
+local four = F.sealPotted(batch, lard())
+check("four cuts take the whole block", near(four.food.calories, 220 + 440 + 150 + 220 + 4095)
+    and near(four.weight, batch.weight + 0.3))
+check("sealing leaves the pot's batch as it was", near(batch.food.calories, 1030))
+local one = F.newPottedBatch()
+F.addPottedCut(one, beef())
+check("one cut takes a quarter block", near(F.sealPotted(one, lard()).food.calories, 440 + 4095 / 4))
+check("0.5 L of melted fat is a block", near(F.sealPotted(one, nil).food.calories, 440 + 4095 / 4))
+check("a tenth of a block gives a tenth", near(F.sealPotted(one, lard(0.1)).food.calories, 440 + 409.5))
 
--- Chicken, turkey and rabbit pot as red meat does, in any mix; the script's three cut lists name them all
+-- Chicken, turkey and rabbit pot as red meat does, in any mix; the script's two cut lists name them all
 for _, cut in ipairs(F.POTTED_GAME) do check(cut .. " goes into a pot", F.POTTED_CUTS[cut] == true) end
 local birds = newFood(POT, {})
-F.onPutMeatInFat(craft({ newFood("Base.Chicken", { hunger = -0.33, calories = 230, lipids = 9, proteins = 38, weight = 0.3 }),
-    lard(), salt }, { birds }))
+F.onSaltMeatForPotting(craft({ newFood("Base.Chicken", { hunger = -0.33, calories = 230, lipids = 9, proteins = 38, weight = 0.3 }),
+    salt }, { birds }))
 local mixed = newFood(POT, {})
 F.onAddPottedCut(craft({ birds, newFood("Base.Rabbitmeat", { hunger = -0.3, calories = 969, carbs = 20, lipids = 20,
     proteins = 185, weight = 0.3 }) }, { mixed }))
 check("a chicken leg and a rabbit share a pot", mixed.modData.tpfmPotted.portions == 2
-    and near(mixed.calories, 230 + 969 + 2 * 4095 / 4) and near(mixed.carbs, 20))
+    and near(mixed.calories, 230 + 969) and near(mixed.carbs, 20))
 local script = io.open("42/media/scripts/TraditionalPreservationFishMeat_Meat.txt"):read("*a")
-script = script:sub((script:find("item PotOfMeatInFat", 1, true)))
+script = script:sub((script:find("item PotOfSaltedMeat", 1, true)))
 local lists = 0
 for list in script:gmatch("item 1 %[(Base%.Beef;[^%]]*)%]") do
     lists = lists + 1
@@ -171,7 +170,10 @@ for list in script:gmatch("item 1 %[(Base%.Beef;[^%]]*)%]") do
     for cut in pairs(F.POTTED_CUTS) do check("a recipe's cut list names " .. cut, named[cut]) end
     for cut in pairs(named) do check("a recipe's cut list is a potted cut: " .. cut, F.POTTED_CUTS[cut]) end
 end
-check("three recipes take the cuts", lists == 3)
+check("two recipes take the cuts", lists == 2)
+check("the fat goes in at packing: a block, or 0.5 L melted", script:match("craftRecipe PackPottedMeat%s.-Base%.Lard;TraditionalPreservationFishMeat%.Tallow")
+    and script:match("craftRecipe PackPottedMeatInMeltedFat.--fluid 0%.5 %[MeltedLard;MeltedTallow%]")
+    and not script:match("craftRecipe SaltMeatForPotting.-outputs"):find("Lard", 1, true))
 
 -- Packing
 check("a burnt pot can't be packed", not F.canPackPotted(newFood(POT, { burnt = true })))
@@ -179,13 +181,16 @@ check("a pot with no batch can't be packed", not F.canPackPotted(newFood(POT, {}
 check("a cooked pot can", F.canPackPotted(pot))
 local crock = newFood(CROCK, { age = 3 })
 local glazed = newFood("Base.ClayJarGlazed", {})
-F.onPackPotted(craft({ pot, glazed }, { newFood("Base.Pot", {}), crock }, cook))
+F.onPackPotted(craft({ pot, glazed, lard() }, { newFood("Base.Pot", {}), crock }, cook))
 check("the crock holds four portions", near(F.crockPortions(crock), 4))
-check("its food is the pot's", near(crock.calories, pot.calories) and near(crock.base, crock.hunger))
+check("its food is the pot's and the block's", near(crock.calories, pot.calories + 4095) and near(crock.base, crock.hunger))
 check("it starts fresh", crock.age == 0)
 check("it remembers the glazed jar and looks it", crock.modData.tpfmVessel == "Base.ClayJarGlazed" and crock.modelIndex == 1)
 check("it keeps its plain name", crock.name == "Crock of Potted Meat" and crock.customName == false)
-check("it weighs the jar and the meat", near(crock.weight, 0.3 + batch.weight) and crock.customWeight)
+check("it weighs the jar, the meat and the fat", near(crock.weight, 0.3 + batch.weight + 0.3) and crock.customWeight)
+local meltedCrock = newFood(CROCK, {})
+F.onPackPotted(craft({ pot, newFood("Base.ClayJar", {}) }, { newFood("Base.Pot", {}), meltedCrock }))
+check("packed in melted fat (no block in): a whole block's food", near(meltedCrock.calories, pot.calories + 4095))
 check("packing gives Cooking XP for each cut", xp == 4 * F.POTTED_XP)
 
 -- Eating
@@ -196,7 +201,7 @@ function container:AddItem(fullType) self.added = fullType return fullType end
 crock.container = container
 ISEatFoodAction.complete({ item = crock, share = 0.25 })
 check("a quarter eaten leaves three portions", near(F.crockPortions(crock), 3, 1e-4) and crock.name == "Crock of Potted Meat")
-check("and it weighs less", near(crock.weight, 0.3 + 3 * batch.weight / 4, 1e-4))
+check("and it weighs less", near(crock.weight, 0.3 + 3 * (batch.weight + 0.3) / 4, 1e-4))
 ISEatFoodAction.complete({ item = crock, share = 2 / 3 })
 check("one portion left, still its plain name", near(F.crockPortions(crock), 1, 1e-4) and crock.name == "Crock of Potted Meat")
 ISEatFoodAction.serverStop({ item = crock, share = 1 })
@@ -216,8 +221,9 @@ ISEatFoodAction.complete({ item = bare, share = 1 })
 check("eaten out, it gives the plain Ceramic Jar back", not shelf:contains(bare) and shelf.added == "Base.ClayJar")
 
 -- Scoop Out a Portion: 500 kcal of the crock's food a scoop, for a stew or a stir fry; the last is what is left
-local scoopBatch = F.newPottedBatch(lard())
+local scoopBatch = F.newPottedBatch()
 for _ = 1, 4 do F.addPottedCut(scoopBatch, beef()) end
+scoopBatch = F.sealPotted(scoopBatch, lard())
 local big = newFood(CROCK, {})
 F.fillCrock(big, scoopBatch, "Base.ClayJar")
 function big:isRotten() return false end

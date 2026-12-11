@@ -67,7 +67,7 @@ POTS = {"PotOfFat": "Item_PotFull", "PotForgedFat": "Item_Pot_Forged_Stew"}
 FAT_IN_POT = (244, 232, 196)
 # Potted Meat (phase 4): the same pots with brown meat in the fat, and vanilla's clay jars (a Clay Pot shares the
 # unglazed jar's icon) with the dark of the mouth turned to set white fat, as Dairy's yogurt jars are painted.
-MEAT_POTS = {"PotOfMeatInFat": "Item_PotFull", "PotForgedMeatInFat": "Item_Pot_Forged_Stew"}
+MEAT_POTS = {"PotOfSaltedMeat": "Item_PotFull", "PotForgedSaltedMeat": "Item_Pot_Forged_Stew"}
 MEAT_IN_FAT = (150, 92, 60)
 CROCKS = {"PottedMeat_Clay": "Item_ClayJar_Fired", "PottedMeat_Glazed": "Item_ClayJar_Glazed_Fired"}
 SET_FAT = (240, 234, 212)

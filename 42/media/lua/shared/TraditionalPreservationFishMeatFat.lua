@@ -137,7 +137,7 @@ end
 -- OnTest of Scrape Out Burnt Fat: only a burnt pot, of fat or of Potted Meat's meat in fat.
 function F.canScrape(item)
     local fullType = item:getFullType()
-    if not F.FAT_POTS[fullType] and not F.MEAT_FAT_POTS[fullType] then return true end
+    if not F.FAT_POTS[fullType] and not F.SALTED_MEAT_POTS[fullType] then return true end
     return item:isBurnt()
 end
 

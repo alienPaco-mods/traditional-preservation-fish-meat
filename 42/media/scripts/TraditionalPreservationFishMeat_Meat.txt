@@ -383,7 +383,7 @@ module TraditionalPreservationFishMeat
         OnTest = TraditionalPreservationFishMeat.canScrape,
         inputs
         {
-            item 1 [TraditionalPreservationFishMeat.PotOfPorkFat;TraditionalPreservationFishMeat.PotForgedPorkFat;TraditionalPreservationFishMeat.PotOfSuet;TraditionalPreservationFishMeat.PotForgedSuet;TraditionalPreservationFishMeat.PotOfMeatInFat;TraditionalPreservationFishMeat.PotForgedMeatInFat] mappers[potType] flags[InheritCondition;AllowRottenItem;ItemCount] mode:destroy,
+            item 1 [TraditionalPreservationFishMeat.PotOfPorkFat;TraditionalPreservationFishMeat.PotForgedPorkFat;TraditionalPreservationFishMeat.PotOfSuet;TraditionalPreservationFishMeat.PotForgedSuet;TraditionalPreservationFishMeat.PotOfSaltedMeat;TraditionalPreservationFishMeat.PotForgedSaltedMeat] mappers[potType] flags[InheritCondition;AllowRottenItem;ItemCount] mode:destroy,
         }
         outputs
         {
@@ -395,8 +395,8 @@ module TraditionalPreservationFishMeat
             Base.Pot = TraditionalPreservationFishMeat.PotOfSuet,
             Base.PotForged = TraditionalPreservationFishMeat.PotForgedPorkFat,
             Base.PotForged = TraditionalPreservationFishMeat.PotForgedSuet,
-            Base.Pot = TraditionalPreservationFishMeat.PotOfMeatInFat,
-            Base.PotForged = TraditionalPreservationFishMeat.PotForgedMeatInFat,
+            Base.Pot = TraditionalPreservationFishMeat.PotOfSaltedMeat,
+            Base.PotForged = TraditionalPreservationFishMeat.PotForgedSaltedMeat,
         }
     }
 
@@ -1031,16 +1031,16 @@ module TraditionalPreservationFishMeat
         }
     }
 
-    /* Potted Meat, phase 4 (TraditionalPreservationFishMeatPotted.lua): cuts cooked slowly in Lard or Tallow with
-       salt, then packed into a clay jar or pot under the fat. A pot takes a cut, a block of fat and salt, then up to
-       three more cuts (Add Meat to the Pot); a block covers four. Its food values are set from the cuts and the fat
-       (the script's are a Steak and a quarter block); it can't be eaten, cooks in two hours and can burn. */
-    item PotOfMeatInFat
+    /* Potted Meat, phase 4 (TraditionalPreservationFishMeatPotted.lua): cuts salted in a pot and cooked slowly in their
+       own juices, then packed into a clay jar or pot and sealed under fat (Pack Potted Meat). A pot takes a cut and
+       salt, then up to three more cuts (Add Meat to the Pot). Its food values are set from the cuts (the script's are
+       a Steak's); it can't be eaten, cooks in two hours and can burn. */
+    item PotOfSaltedMeat
     {
         DisplayCategory = Food,
         ItemType = base:food,
         Weight = 1.8,
-        Icon = PotOfMeatInFat,
+        Icon = PotOfSaltedMeat,
         CantEat = true,
         BadInMicrowave = true,
         CookingSound = FryingFood,
@@ -1049,24 +1049,24 @@ module TraditionalPreservationFishMeat
         MinutesToBurn = 240,
         DaysFresh = 2,
         DaysTotallyRotten = 4,
-        HungerChange = -46.0,
-        Calories = 1244.0,
+        HungerChange = -40.0,
+        Calories = 220.0,
         Carbohydrates = 0.0,
-        Lipids = 123.0,
+        Lipids = 9.0,
         Proteins = 32.0,
         FoodType = Meat,
         StaticModel = CookingPotSoup_Ground,
         WorldStaticModel = CookingPotSoup_Ground,
         Tags = base:hasmetal,
-        Tooltip = Tooltip_TraditionalPreservationFishMeat_PotOfMeatInFat,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_PotOfSaltedMeat,
     }
 
-    item PotForgedMeatInFat
+    item PotForgedSaltedMeat
     {
         DisplayCategory = Food,
         ItemType = base:food,
         Weight = 1.8,
-        Icon = PotForgedMeatInFat,
+        Icon = PotForgedSaltedMeat,
         CantEat = true,
         BadInMicrowave = true,
         CookingSound = FryingFood,
@@ -1075,16 +1075,16 @@ module TraditionalPreservationFishMeat
         MinutesToBurn = 240,
         DaysFresh = 2,
         DaysTotallyRotten = 4,
-        HungerChange = -46.0,
-        Calories = 1244.0,
+        HungerChange = -40.0,
+        Calories = 220.0,
         Carbohydrates = 0.0,
-        Lipids = 123.0,
+        Lipids = 9.0,
         Proteins = 32.0,
         FoodType = Meat,
         StaticModel = CookingPotForged_StewGround,
         WorldStaticModel = CookingPotForged_StewGround,
         Tags = base:hasmetal,
-        Tooltip = Tooltip_TraditionalPreservationFishMeat_PotOfMeatInFat,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_PotOfSaltedMeat,
     }
 
     /* A crock of Potted Meat: a vanilla Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot (in ModData tpfmVessel, given back
@@ -1201,18 +1201,17 @@ module TraditionalPreservationFishMeat
         Tooltip = Tooltip_TraditionalPreservationFishMeat_PottedMeatPortion,
     }
 
-    craftRecipe PutMeatInLard
+    craftRecipe SaltMeatForPotting
     {
         timedAction = MixingBowl,
         time = 80,
         Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
         category = Cooking,
-        OnCreate = TraditionalPreservationFishMeat.onPutMeatInFat,
-        Tooltip = Tooltip_TraditionalPreservationFishMeat_PutMeatInFat,
+        OnCreate = TraditionalPreservationFishMeat.onSaltMeatForPotting,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_SaltMeatForPotting,
         inputs
         {
             item 1 [Base.Pot;Base.PotForged] mode:destroy flags[InheritCondition;IsEmpty] mappers[potType],
-            item 1 [Base.Lard;TraditionalPreservationFishMeat.Tallow] flags[ItemCount] mode:destroy,
             item 1 [Base.Beef;Base.Steak;Base.MuttonChop;Base.Venison;Base.Pork;Base.PorkChop;Base.Chicken;Base.ChickenWings;Base.ChickenFillet;Base.TurkeyLegs;Base.TurkeyWings;Base.TurkeyFillet;Base.Rabbitmeat;TraditionalPreservationFishMeat.Veal;TraditionalPreservationFishMeat.LambChop] flags[InheritFoodAge;IsUncookedFoodItem;ItemCount] mode:destroy,
             item 1 tags[base:salt],
         }
@@ -1222,35 +1221,8 @@ module TraditionalPreservationFishMeat
         }
         itemMapper potType
         {
-            TraditionalPreservationFishMeat.PotOfMeatInFat = Base.Pot,
-            TraditionalPreservationFishMeat.PotForgedMeatInFat = Base.PotForged,
-        }
-    }
-
-    /* A pot of Lard (Melted) or Tallow from Pour Off (or ladled from the cauldron): its 0.5 L is a block. */
-    craftRecipe PutMeatInMeltedFat
-    {
-        timedAction = MixingBowl,
-        time = 80,
-        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
-        category = Cooking,
-        OnCreate = TraditionalPreservationFishMeat.onPutMeatInFat,
-        Tooltip = Tooltip_TraditionalPreservationFishMeat_PutMeatInFat,
-        inputs
-        {
-            item 1 [Base.Pot;Base.PotForged] mode:destroy flags[InheritCondition] mappers[potType],
-            -fluid 0.5 [MeltedLard;MeltedTallow],
-            item 1 [Base.Beef;Base.Steak;Base.MuttonChop;Base.Venison;Base.Pork;Base.PorkChop;Base.Chicken;Base.ChickenWings;Base.ChickenFillet;Base.TurkeyLegs;Base.TurkeyWings;Base.TurkeyFillet;Base.Rabbitmeat;TraditionalPreservationFishMeat.Veal;TraditionalPreservationFishMeat.LambChop] flags[InheritFoodAge;IsUncookedFoodItem;ItemCount] mode:destroy,
-            item 1 tags[base:salt],
-        }
-        outputs
-        {
-            item 1 mapper:potType,
-        }
-        itemMapper potType
-        {
-            TraditionalPreservationFishMeat.PotOfMeatInFat = Base.Pot,
-            TraditionalPreservationFishMeat.PotForgedMeatInFat = Base.PotForged,
+            TraditionalPreservationFishMeat.PotOfSaltedMeat = Base.Pot,
+            TraditionalPreservationFishMeat.PotForgedSaltedMeat = Base.PotForged,
         }
     }
 
@@ -1264,7 +1236,7 @@ module TraditionalPreservationFishMeat
         OnCreate = TraditionalPreservationFishMeat.onAddPottedCut,
         inputs
         {
-            item 1 [TraditionalPreservationFishMeat.PotOfMeatInFat;TraditionalPreservationFishMeat.PotForgedMeatInFat] mode:destroy flags[InheritCondition] mappers[sameItem],
+            item 1 [TraditionalPreservationFishMeat.PotOfSaltedMeat;TraditionalPreservationFishMeat.PotForgedSaltedMeat] mode:destroy flags[InheritCondition] mappers[sameItem],
             item 1 [Base.Beef;Base.Steak;Base.MuttonChop;Base.Venison;Base.Pork;Base.PorkChop;Base.Chicken;Base.ChickenWings;Base.ChickenFillet;Base.TurkeyLegs;Base.TurkeyWings;Base.TurkeyFillet;Base.Rabbitmeat;TraditionalPreservationFishMeat.Veal;TraditionalPreservationFishMeat.LambChop] flags[IsUncookedFoodItem;ItemCount] mode:destroy,
         }
         outputs
@@ -1273,13 +1245,15 @@ module TraditionalPreservationFishMeat
         }
         itemMapper sameItem
         {
-            TraditionalPreservationFishMeat.PotOfMeatInFat = TraditionalPreservationFishMeat.PotOfMeatInFat,
-            TraditionalPreservationFishMeat.PotForgedMeatInFat = TraditionalPreservationFishMeat.PotForgedMeatInFat,
+            TraditionalPreservationFishMeat.PotOfSaltedMeat = TraditionalPreservationFishMeat.PotOfSaltedMeat,
+            TraditionalPreservationFishMeat.PotForgedSaltedMeat = TraditionalPreservationFishMeat.PotForgedSaltedMeat,
         }
     }
 
-    /* The cooked pot packed into a clay jar or pot: the crock, and the pot back. Burnt, it is only good for
-       Scrape Out Burnt Fat (canPackPotted). */
+    /* The cooked pot packed into a clay jar or pot and sealed under fat: a block of Lard or Tallow (Clarified Butter
+       too with Dairy, F.applyPottedButter), or 0.5 L of melted fat from any container, a whole block. A block covers
+       four cuts; a smaller batch leaves the rest of it in the crock. The crock, and the pot back. Burnt, the pot is
+       only good for Scrape Out Burnt Fat (canPackPotted). */
     craftRecipe PackPottedMeat
     {
         timedAction = MixingBowl,
@@ -1288,10 +1262,12 @@ module TraditionalPreservationFishMeat
         category = Cooking,
         OnTest = TraditionalPreservationFishMeat.canPackPotted,
         OnCreate = TraditionalPreservationFishMeat.onPackPotted,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_PackPottedMeat,
         inputs
         {
-            item 1 [TraditionalPreservationFishMeat.PotOfMeatInFat;TraditionalPreservationFishMeat.PotForgedMeatInFat] mappers[potType] flags[InheritCondition;IsCookedFoodItem;ItemCount] mode:destroy,
+            item 1 [TraditionalPreservationFishMeat.PotOfSaltedMeat;TraditionalPreservationFishMeat.PotForgedSaltedMeat] mappers[potType] flags[InheritCondition;IsCookedFoodItem;ItemCount] mode:destroy,
             item 1 [Base.ClayJar;Base.ClayJarGlazed;Base.ClayPot] flags[IsEmpty] mode:destroy,
+            item 1 [Base.Lard;TraditionalPreservationFishMeat.Tallow] flags[ItemCount] mode:destroy,
         }
         outputs
         {
@@ -1300,8 +1276,36 @@ module TraditionalPreservationFishMeat
         }
         itemMapper potType
         {
-            Base.Pot = TraditionalPreservationFishMeat.PotOfMeatInFat,
-            Base.PotForged = TraditionalPreservationFishMeat.PotForgedMeatInFat,
+            Base.Pot = TraditionalPreservationFishMeat.PotOfSaltedMeat,
+            Base.PotForged = TraditionalPreservationFishMeat.PotForgedSaltedMeat,
+        }
+    }
+
+    craftRecipe PackPottedMeatInMeltedFat
+    {
+        timedAction = MixingBowl,
+        time = 80,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        OnTest = TraditionalPreservationFishMeat.canPackPotted,
+        OnCreate = TraditionalPreservationFishMeat.onPackPotted,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_PackPottedMeat,
+        inputs
+        {
+            item 1 [TraditionalPreservationFishMeat.PotOfSaltedMeat;TraditionalPreservationFishMeat.PotForgedSaltedMeat] mappers[potType] flags[InheritCondition;IsCookedFoodItem;ItemCount] mode:destroy,
+            item 1 [Base.ClayJar;Base.ClayJarGlazed;Base.ClayPot] flags[IsEmpty] mode:destroy,
+            item 1 [*],
+            -fluid 0.5 [MeltedLard;MeltedTallow],
+        }
+        outputs
+        {
+            item 1 mapper:potType,
+            item 1 TraditionalPreservationFishMeat.CrockOfPottedMeat,
+        }
+        itemMapper potType
+        {
+            Base.Pot = TraditionalPreservationFishMeat.PotOfSaltedMeat,
+            Base.PotForged = TraditionalPreservationFishMeat.PotForgedSaltedMeat,
         }
     }
 

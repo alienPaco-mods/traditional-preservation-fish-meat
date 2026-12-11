@@ -15,7 +15,7 @@ F.MOD_DATA_KEY = "TraditionalPreservationFishMeat"
 
 -- Pots on the hob (Core's Stone Hearth sets its pot in the hole for them): fat rendering, potting, stocks, soups and
 -- stews, poached sausage. The pudding pans are oven food.
-for _, pot in ipairs({ "PorkFat", "Suet", "MeatInFat", "BoneBroth", "ChickenStock", "BoneBrothSoup", "BoneBrothStew",
+for _, pot in ipairs({ "PorkFat", "Suet", "SaltedMeat", "BoneBroth", "ChickenStock", "BoneBrothSoup", "BoneBrothStew",
     "ChickenSoup", "ChickenStew", "Sausage", "BloodSausage", "FishHeadStock", "FishHeadSoup", "FishHeadStew" }) do
     StoneHearth.cooksOn(StoneHearth.STOVE, "TraditionalPreservationFishMeat.PotOf" .. pot, "TraditionalPreservationFishMeat.PotForged" .. pot)
 end

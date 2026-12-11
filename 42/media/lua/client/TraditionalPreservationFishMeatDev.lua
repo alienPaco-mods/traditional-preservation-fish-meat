@@ -463,8 +463,9 @@ local GIVES = {
         end
     end,
     crock = function(count)
-        local batch = F.newPottedBatch(nil)
+        local batch = F.newPottedBatch()
         for _ = 1, F.POTTED_MAX do F.addPottedCut(batch, instanceItem("Base.Steak")) end
+        batch = F.sealPotted(batch, nil)
         for _, crock in ipairs(give(F.CROCK, count)) do F.fillCrock(crock, batch, "Base.ClayJarGlazed") end
     end,
     -- A Potted Meat portion as Scoop Out a Portion gives it (500 kcal), for adding to a stew or a stir fry.

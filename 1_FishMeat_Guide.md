@@ -551,16 +551,16 @@ Pork Fat renders to **Lard**, the game's own. Beef Suet and Mutton Fat render to
 
 ## 13. Potted Meat
 
-Cuts cooked slowly in fat with salt, then sealed in a ceramic jar under that fat. Any season, any red meat, pork, chicken, turkey or rabbit. No station.
+Cuts salted and cooked slowly in their own juices, then sealed in a ceramic jar under fat. Any season, any red meat, pork, chicken, turkey or rabbit. No station.
 
 **To pot meat**
-1. **Put Meat in Fat**: an empty Cooking Pot, a block of Lard or Tallow, one raw cut and 1 salt. Or **Put Meat in the Melted Fat**, with a pot holding half a litre of Lard (Melted) or Tallow (Melted).
+1. **Salt Meat for Potting**: an empty Cooking Pot, one raw cut and 1 salt.
 2. **Add Meat to the Pot**, up to **four cuts** in all, in any mix. Cut a whole bird up first.
 3. Cook it on any stove or fire: **2 hours**. It burns at four.
-4. **Pack Potted Meat** into an empty Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot: a **Crock of Potted Meat**, and the pot back.
+4. **Pack Potted Meat** into an empty Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot with a block of Lard or Tallow, or **Pack Potted Meat in Melted Fat** with half a litre of Lard (Melted) or Tallow (Melted): a **Crock of Potted Meat**, and the pot back. A block seals four cuts.
 5. Eat from it like any food. The jar comes back with the last bite.
 
-| | Pot of Meat in Fat | Crock of Potted Meat |
+| | Pot of Salted Meat | Crock of Potted Meat |
 |---|---|---|
 | Holds | 1 to 4 cuts | A portion a cut |
 | A portion | | The cut's food plus a quarter block of fat, about 1,000 kcal of it |
