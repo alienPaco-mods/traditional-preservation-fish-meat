@@ -101,6 +101,10 @@ check("cooked meat keeps on the curve too: a record", F.keepFrozen(cooked, hour,
 local burnt = piece("Base.Steak")
 function burnt:isBurnt() return true end
 check("burnt meat keeps vanilla's clock: no record", F.keepFrozen(burnt, hour, "Open") == nil)
+check("vanilla's other meat, seafood and meat dishes are on the curve; salami and cans aren't",
+    F.frostKeptTypes()["Base.MincedMeat"] and F.frostKeptTypes()["Base.Ham"] and F.frostKeptTypes()["Base.Shrimp"]
+    and F.frostKeptTypes()["Base.FishFried"] and not F.frostKeptTypes()["Base.Salami"]
+    and not F.frostKeptTypes()["Base.CannedChiliOpen"])
 check("the cooked perishables are on the curve", F.frostKeptTypes()["TraditionalPreservationFishMeat.Cracklings"]
     and F.frostKeptTypes()["TraditionalPreservationFishMeat.BlackPudding"] and F.frostKeptTypes()[F.BLOOD_SAUSAGE]
     and F.frostKeptTypes()["TraditionalPreservationFishMeat.PottedMeatPortion"])

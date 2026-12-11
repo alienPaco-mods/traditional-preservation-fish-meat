@@ -37,13 +37,22 @@ F.FROST_RAW = { F.GUTTED_FISH, F.FISH_HALF, F.FISH_HEAD, F.FRESH_SAUSAGE, F.RAW_
     "TraditionalPreservationFishMeat.BlackPuddingSlice", F.BLOOD_SAUSAGE, "TraditionalPreservationFishMeat.BloodSausageSlice",
     "TraditionalPreservationFishMeat.PottedMeatPortion" }
 
--- The full types frost keeps: vanilla's raw fish (F.FISH_ICONS) and raw cuts (F.MEAT_CUTS, the Leg of Pork too) and
--- F.FROST_RAW. Made on first use, as the lists are on the mod's table once TraditionalPreservationFishMeat.lua has run.
+-- Vanilla's other meat, seafood and meat dishes, raw or cooked, on the same curve (user, 2026-12-20: "I want vanilla
+-- meat affected"). Salami and Pepperoni (long keepers already) and opened cans keep vanilla's clock.
+F.FROST_VANILLA = { "Base.MincedMeat", "Base.MeatPatty", "Base.Smallanimalmeat", "Base.Smallbirdmeat", "Base.FrogMeat",
+    "Base.Crayfish", "Base.Shrimp", "Base.Squid", "Base.SquidCalamari", "Base.Lobster", "Base.Oysters",
+    "Base.Bacon", "Base.BaconRashers", "Base.BaconBits", "Base.Ham", "Base.HamSlice", "Base.Sausage", "Base.Hotdog",
+    "Base.Hotdog_single", "Base.Baloney", "Base.BaloneySlice",
+    "Base.ChickenNuggets", "Base.FishFried", "Base.FishFingers", "Base.MeatDumpling", "Base.ShrimpDumpling",
+    "Base.OystersFried", "Base.ShrimpFried", "Base.ShrimpFriedCraft" }
+
+-- The full types the curve keeps: vanilla's fish (F.FISH_ICONS) and cuts (F.MEAT_CUTS, the joints too),
+-- F.FROST_VANILLA and F.FROST_RAW. Made on first use, as the lists are on the mod's table once TraditionalPreservationFishMeat.lua has run.
 local frostKept
 function F.frostKeptTypes()
     if not frostKept then
         frostKept = {}
-        for _, list in ipairs({ F.FISH_ICONS, F.MEAT_CUTS, F.FROST_RAW }) do
+        for _, list in ipairs({ F.FISH_ICONS, F.MEAT_CUTS, F.FROST_VANILLA, F.FROST_RAW }) do
             for _, fullType in ipairs(list) do frostKept[fullType] = true end
         end
     end

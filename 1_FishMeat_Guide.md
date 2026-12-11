@@ -721,7 +721,7 @@ Every tub, rack and crock works by the weather of the place it stands in, and go
 | April, October | Turning | About three fifths |
 | November to February | Cold | **A fifth** |
 
-**Cold keeps it.** Loose raw meat and fish keep longer where it is cold, as real meat does: on the ground, in a crate or in your pack. A steak fresh for 2 days in a warm room keeps 4 at 12 C, 10 in a cellar at 4 C (as long as a fridge), about 13 at 0 C, and at **-2 C or colder** it keeps as in a freezer. Cooked meat, Cracklings, Black Pudding, Blood Sausage and Potted Meat portions keep the same way, and every cured, dried and smoked food stops ageing once it is frozen too. A rack keeps a piece that stands still no better than a shelf in the same spot.
+**Cold keeps it.** Loose raw meat and fish keep longer where it is cold, as real meat does: on the ground, in a crate or in your pack. A steak fresh for 2 days in a warm room keeps 4 at 12 C, 10 in a cellar at 4 C (as long as a fridge), about 13 at 0 C, and at **-2 C or colder** it keeps as in a freezer. This goes for the base game's meat and fish too, raw or cooked: every cut and fish, minced meat, small game, seafood, bacon, ham, sausages, hot dogs, baloney and fried meat and fish dishes (not salami, pepperoni or opened cans). Cracklings, Black Pudding, Blood Sausage and Potted Meat portions keep the same way, and every cured, dried and smoked food stops ageing once it is frozen too. A rack keeps a piece that stands still no better than a shelf in the same spot.
 
 | Kept by frost | Not kept |
 |---|---|

@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.131
+- **Vanilla's other meat keeps by the cold too** (user, 2026-12-20: "I want vanilla meat affected"). `F.FROST_VANILLA`
+  on the raw curve, raw or cooked: Minced Meat, Meat Patty, Small Animal and Small Bird Meat, Frog Meat, Crayfish,
+  Shrimp, Squid and Calamari, Lobster, Oysters, Bacon (rashers and bits), Ham (slices; this mod's hot smoked pork),
+  Sausage, Hot Dogs, Baloney (slices), Chicken Nuggets, fried fish, fish fingers, meat and shrimp dumplings, fried
+  oysters and shrimp. Not Salami, Pepperoni or opened cans. The README and the guide list every food that keeps by
+  the cold. test_frost.
+
 ## 0.4.130
 - **Frozen food keeps** (user, 2026-12-20 in game: Pork (Cold Smoked) aged 0.20x at -4 C, Cracklings at full speed in
   the frost). The cured, dried and smoked foods' curves (`F.keptCurve`) slope below 4 C down to nothing at -2 C (they
