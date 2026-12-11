@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.145
+- Rack rows and the sausages' Info say time to stale as TP Core's keeping times (`UI.keepTime`): "stale in 30
+  hours", "about 5 days", not "1.3 d".
+
 ## 0.4.144
 - The rack window's fire reading moved to TP Core (`RackUI.fireView`, Core 0.1.117), so it shows on every rack, empty or
   holding any kind.

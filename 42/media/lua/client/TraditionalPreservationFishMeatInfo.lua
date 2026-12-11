@@ -28,7 +28,7 @@ function Info.sausageBatch(modData, ledger, now)
     table.insert(row.notes, UI.say(status.hot and KEY .. "HotSmokeHours" or KEY .. "ColdSmokeNeed",
         string.format("%.1f", status.cold), string.format("%.0f", status.need)))
     if status.staleDays then
-        table.insert(row.notes, UI.say(KEY .. (status.hot and "FreshSausageStaleIn" or "SausageStaleIn"), string.format("%.1f", status.staleDays)))
+        table.insert(row.notes, UI.say(KEY .. (status.hot and "FreshSausageStaleIn" or "SausageStaleIn"), UI.keepTime(status.staleDays)))
     end
     return row
 end

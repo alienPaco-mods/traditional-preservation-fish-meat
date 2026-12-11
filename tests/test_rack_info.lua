@@ -273,7 +273,7 @@ check("over 15 C: too warm to count", RackUI.smokeNote(smoked, 1000, { temperatu
 smoked.state.smokeFrom = nil
 check("no fire joined: nothing said of the warmth", RackUI.smokeNote(smoked, 1000, { temperature = 18 }) == "12.0 of 24 h of smoke")
 check("a run cooking it comes first", shown.pieces[2].note:find("^2%.0 of %d+ h stoked in a row, 0%.0 of 24 h of smoke$") ~= nil)
-check("a link's smoke and its days to stale", shown.pieces[3].note:find("^0%.0 of %d+ h of smoke, stale in %d") ~= nil
+check("a link's smoke and its days to stale", shown.pieces[3].note:find("^0%.0 of %d+ h of smoke, stale in [%w ]+[hd]") ~= nil
     and shown.pieces[3].tab == "Sausages")
 check("a rack's piece has no line under its bar", RackUI.pieceRow(salt, ledger, 1000).note == nil)
 lines = {}

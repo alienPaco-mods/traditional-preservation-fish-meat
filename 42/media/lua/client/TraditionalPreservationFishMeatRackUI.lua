@@ -84,7 +84,7 @@ local function drawSausagePopup(tooltip, piece, ledger, now)
         end
         if status.staleDays then
             UI.addLine(layout, KEY .. "Spoilage", UI.say(KEY .. (status.hot and "FreshSausageStaleIn" or "SausageStaleIn"),
-                string.format("%.1f", status.staleDays)), UI.WARNING_COLOUR)
+                UI.keepTime(status.staleDays)), UI.WARNING_COLOUR)
         end
     end)
 end
@@ -131,7 +131,7 @@ function RackUI.smokeNote(piece, now, ledger)
         local smoke, need = F.sausageSmoke(state)
         hours(state.sausage == "pork" and "HotSmokeHours" or "ColdSmokeNeed", smoke, need)
         if not state.smokedAt and state.staleAt and state.staleAt > now then
-            table.insert(parts, UI.say(KEY .. "RackStaleIn", string.format("%.1f", (state.staleAt - now) / 24)))
+            table.insert(parts, UI.say(KEY .. "RackStaleIn", UI.keepTime((state.staleAt - now) / 24)))
         end
     else
         if state.hotSmokeHoursNeeded and not state.noHotSmoke and (state.hotOnly or F.cookShare(state)) then
