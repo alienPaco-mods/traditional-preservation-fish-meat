@@ -204,31 +204,57 @@ sinkX = 12
 check("a sink two tiles off doesn't count: one tile's reach", soakOption(rinseMenu({ driedOne })) == nil)
 sinkX = 11
 
--- Soak at Sink on the sink's own menu: every soakable piece in reach, a litre each while the water lasts.
+-- Soak at Sink on the sink's own menu: a row a kind in reach, One (nearest to stale) or All (what the water allows).
 sink.getSprite = function() return nil end
 local reachItems = {}
 ISInventoryPaneContextMenu.getContainers = function()
     return H.list({ { getItems = function() return H.list(reachItems) end } })
 end
-local function favourable(item) item.isFavorite = function() return false end return item end
+function getItemNameFromFullType(fullType) return fullType end
+local function inReach(fullType, age)
+    local item = rinsable(fullType)
+    item.isFavorite = function() return false end
+    item.getAge = function() return age or 0 end
+    item.getOffAge = function() return 100 end
+    return item
+end
 local function sinkMenu()
     local context = H.menu()
     ui.queued = {}
     handlers.OnFillWorldObjectContextMenu(0, context, { sink })
     return context
 end
+local function kindRow(menu, kind)
+    local top = menu:getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSink")
+    return top and top.subOption and top.subOption:getOptionFromName("TraditionalPreservationFishMeat." .. kind), top
+end
+local function pick(option) option.onSelect(option.target, unpack(option.args or {})) end
 check("no soakable piece in reach, no row on the sink", #sinkMenu().options == 0)
-local pieceA, pieceB, pieceC = favourable(rinsable("TraditionalPreservationFishMeat.SaltDriedFish")),
-    favourable(rinsable("TraditionalPreservationFishMeat.Charque")), favourable(rinsable("TraditionalPreservationFishMeat.SaltPressedFish"))
-reachItems = { pieceA, pieceC, pieceB }
-local onSink = sinkMenu():getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount")
-check("soakable pieces in reach: Soak at Sink on the sink", onSink ~= nil)
-onSink.onSelect(onSink.target, unpack(onSink.args))
-check("and it soaks every one of them, not the Salt Cured fish", #ui.queued == 2 and ui.queued[1].piece == pieceA and ui.queued[2].piece == pieceB)
-sink.getFluidAmount = function() return 1.5 end
-onSink = sinkMenu():getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount")
-onSink.onSelect(onSink.target, unpack(onSink.args))
-check("as many as the water allows, a litre each", #ui.queued == 1)
+local young, old, third = inReach("TraditionalPreservationFishMeat.SaltDriedFish", 10),
+    inReach("TraditionalPreservationFishMeat.SaltDriedFish", 90), inReach("TraditionalPreservationFishMeat.SaltDriedFish", 50)
+local charque, cured = inReach("TraditionalPreservationFishMeat.Charque"), inReach("TraditionalPreservationFishMeat.SaltPressedFish")
+reachItems = { young, cured, old, charque, third }
+local menu = sinkMenu()
+local fishRow, top = kindRow(menu, "SaltDriedFish")
+check("soakable pieces in reach: Soak at Sink on the sink, a row a kind, none for Salt Cured fish", top ~= nil
+    and fishRow ~= nil and kindRow(menu, "Charque") ~= nil and #top.subOption.options == 2)
+local one, all = fishRow.subOption.options[1], fishRow.subOption.options[2]
+check("three of a kind: One and All (3)", one.name == "ContextMenu_TraditionalPreservationCore_PiecesOne"
+    and all.name == "ContextMenu_TraditionalPreservationCore_PiecesAll")
+pick(one)
+check("One soaks the piece nearest to going stale", #ui.queued == 1 and ui.queued[1].piece == old and ui.queued[1].source == sink)
+ui.queued = {}
+pick(all)
+check("All soaks the three, oldest first", #ui.queued == 3 and ui.queued[1].piece == old and ui.queued[2].piece == third
+    and ui.queued[3].piece == young)
+ui.queued = {}
+pick(kindRow(sinkMenu(), "Charque"))
+check("a kind of one soaks it from its row", #ui.queued == 1 and ui.queued[1].piece == charque)
+sink.getFluidAmount = function() return 2.5 end
+local short = kindRow(sinkMenu(), "SaltDriedFish")
+ui.queued = {}
+pick(short.subOption.options[2])
+check("All takes as many as the water allows, a litre each", #ui.queued == 2 and ui.queued[1].piece == old)
 sink.getFluidAmount = function() return 10 end
 sink.isTaintedWater = function() return true end
 check("no row on a sink of tainted water", #sinkMenu().options == 0)
@@ -236,8 +262,7 @@ sink.isTaintedWater = function() return false end
 local floorTile = { getSprite = function() return nil end, getSquare = function() return { getObjects = function() return H.list({ sink }) end } end }
 local onFloor = H.menu()
 handlers.OnFillWorldObjectContextMenu(0, onFloor, { floorTile })
-check("clicking the sink's square (its floor) finds the sink there", onFloor:getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount") ~= nil)
-sink.isTaintedWater = function() return false end
+check("clicking the sink's square (its floor) finds the sink there", onFloor:getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSink") ~= nil)
 
 -- Tie a Bale and Untie Bale
 dofile("42/media/lua/shared/TimedActions/TPFMTieBale.lua")

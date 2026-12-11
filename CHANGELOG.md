@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.140
+- **Soak at Sink on the sink picks what to soak**: a row for each kind in reach (salt dried fish, stockfish,
+  charque), each **One** (the piece nearest to going stale) or **All (n)** (as many as the water allows), TP Core's
+  `PiecesUI.row`; a kind of one soaks from its row. It soaked everything in reach at once, a larder's worth near a
+  sink, and soaking can't be undone (a soaked piece keeps 2 to 4 days).
+
 ## 0.4.139
 - No doubled "about" in the Salting Tub's band for fish and meat ("cured in about about 16 days"): the time text says "about" itself.
 

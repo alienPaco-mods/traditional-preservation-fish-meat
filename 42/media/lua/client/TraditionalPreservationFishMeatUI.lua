@@ -3,6 +3,7 @@
 -- Smokehouse's hanging are TP Core's (RackUI: this mod's pieces in their menu and window in ...RackUI.lua); the Salting
 -- Tub is TP Core's (this mod's words for it in ...TubUI.lua).
 local UI = require "TraditionalPreservationCore/UI"
+local PiecesUI = require "TraditionalPreservationCore/PiecesUI"
 local Transfer = require "TraditionalPreservationCore/Transfer"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
 local Frost = require "TraditionalPreservationCore/Frost"
@@ -143,8 +144,10 @@ end
 
 Events.OnFillInventoryObjectContextMenu.Add(onFillSoakMenu)
 
--- Soak at Sink on the water source's own menu too: every soakable piece in reach (as a craft sees it: carried, in bags,
--- in the containers and on the floor round you), a litre each while the water lasts, after walking there.
+-- Soak at Sink on the water source's own menu too: a row a kind of soakable piece in reach (as a craft sees it:
+-- carried, in bags, in the containers and on the floor round you), each One (the nearest to going stale) or All (as
+-- many as the water allows, a litre each), after walking there. Soaking can't be undone, so all of a larder's needs
+-- picking out.
 -- The clicked objects are not always the sink: like vanilla's menu, every object on their squares is looked at.
 local function clickedWaterSource(worldobjects, litres)
     local seen = {}
@@ -168,10 +171,29 @@ local function onFillSinkSoakMenu(playerNum, context, worldobjects, test)
     local pieces = UI.findItems(playerObj, F.canSoak)
     if #pieces == 0 then return end
     if test then return true end
-    for i = #pieces, math.floor(source:getFluidAmount() / F.SOAK_LITRES) + 1, -1 do table.remove(pieces, i) end
-    local option = context:addOption(getText("ContextMenu_TraditionalPreservationFishMeat_SoakAtSinkCount", tostring(#pieces)), playerObj, onSoak, pieces, source)
+    local room = math.floor(source:getFluidAmount() / F.SOAK_LITRES)
+    local byKind, kinds = {}, {}
+    for _, piece in ipairs(pieces) do
+        local kind = piece:getFullType()
+        if not byKind[kind] then
+            byKind[kind] = {}
+            table.insert(kinds, kind)
+        end
+        table.insert(byKind[kind], piece)
+    end
+    table.sort(kinds)
+    local option = context:addOption(getText("ContextMenu_TraditionalPreservationFishMeat_SoakAtSink"))
     option.iconTexture = pieces[1]:getTexture()
-    UI.tooltip(option, getText("Tooltip_TraditionalPreservationFishMeat_SoakAtSink", tostring(#pieces), string.format("%.0f", F.SOAK_LITRES * #pieces)))
+    local sub = context:getNew(context)
+    context:addSubMenu(option, sub)
+    for _, kind in ipairs(kinds) do
+        local list = PiecesUI.oldestFirst(byKind[kind], function(item) return item:getOffAge() - item:getAge() end)
+        for n = #list, room + 1, -1 do table.remove(list, n) end
+        local row = PiecesUI.row(sub, { label = getItemNameFromFullType(kind), room = room, pieces = list,
+            help = getText("Tooltip_TraditionalPreservationFishMeat_SoakAtSinkKind", tostring(F.SOAK_LITRES)) },
+            function(chosen) onSoak(playerObj, chosen, source) end)
+        row.iconTexture = list[1]:getTexture()
+    end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(onFillSinkSoakMenu)
