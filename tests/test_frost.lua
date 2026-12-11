@@ -112,6 +112,18 @@ check("the cooked perishables are on the curve", F.frostKeptTypes()["Traditional
 check("anything else is left alone", F.keepFrozen(piece("Base.Cabbage"), hour, "Open") == nil
     and F.keepFrozen(piece(F.CHARQUE), hour, "Open") == nil)
 
+-- Vanilla ages a piece in a container only when the window draws it, after the look on the container being shown
+-- (DaysForRottenFoodRemoval off): the look brings vanilla's clock up first, so the hours unseen come back.
+local crated = piece("Base.Beef", 1.9)
+local pending = 0
+function crated:updateAge() self.age = self.age + pending / 24; pending = 0 end
+F.keepFrozen(crated, hour, "Open")
+weather(10, -9)
+pending = 10
+F.keepFrozen(crated, hour, "Open")
+crated:updateAge()
+check("a night in an outdoor crate at -9 C: vanilla's late hours given back, not added after the look", near(crated.age, 1.9, 1e-6))
+
 -- A piece a station keeps: frost up to the hour it goes in, its record left behind.
 local walleye = piece("Base.Walleye")
 F.keepFrozen(walleye, hour, "Open")

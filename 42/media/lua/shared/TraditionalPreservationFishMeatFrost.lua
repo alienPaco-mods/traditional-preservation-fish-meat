@@ -86,6 +86,9 @@ end
 function F.keepFrozen(item, now, place)
     if not F.frostKeptTypes()[item:getFullType()] or item:isBurnt() then return nil end
     if F.reweighPot then F.reweighPot(item) end
+    -- Vanilla's own hours first: the give-back below floors at the age of the last look, so hours vanilla adds after
+    -- this look would never come back (FluidAgeing.ageNow).
+    FluidAgeing.ageNow(item)
     now = now or getGameTime():getWorldAgeHours()
     local fire, holder
     if not place then place, fire, holder = FluidAgeing.placeOfItem(item) end

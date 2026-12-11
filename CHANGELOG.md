@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.137
+- **Raw keeping by place no longer loses a night in a container**: the look brings vanilla's own clock up to now
+  first (TP Core 0.1.110, `FluidAgeing.ageNow`). Vanilla aged a crate's meat only when the window drew it, after the
+  look, so the hours unseen were never given back: beef at -9 C overnight went stale (user, 2026-12-23).
+
 ## 0.4.136
 - **Soak at Sink on the sink**: right-clicking a sink, bathtub, barrel or well of clean water offers **Soak at Sink
   (n)** when salt dried fish, stockfish or charque are in reach (carried, in bags, in the containers and on the floor
