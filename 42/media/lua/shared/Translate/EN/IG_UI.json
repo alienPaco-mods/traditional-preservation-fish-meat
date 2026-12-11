@@ -278,7 +278,7 @@
   "IGUI_TraditionalPreservationFishMeat_TubBandSpoiling": "Spoiling",
   "IGUI_TraditionalPreservationFishMeat_TubBandSpoilingText": "too warm for the cure, %1 spoiled",
   "IGUI_TraditionalPreservationFishMeat_TubBandPausedText": "the cure has stopped",
-  "IGUI_TraditionalPreservationFishMeat_TubBandCuringText": "cured in about %1",
+  "IGUI_TraditionalPreservationFishMeat_TubBandCuringText": "cured in %1",
   "IGUI_TraditionalPreservationFishMeat_TubBarText": "%1, %2 speed",
   "IGUI_TraditionalPreservationFishMeat_TubHoldsName_empty": "Tub",
   "IGUI_TraditionalPreservationFishMeat_TubHoldsName_fish": "Fish",

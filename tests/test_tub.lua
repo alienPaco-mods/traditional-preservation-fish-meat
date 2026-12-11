@@ -256,7 +256,9 @@ word, text, look = bandOf(packing, {})
 check("packing: amber, the salt it wants", word == "TubStagePacking" and look == InfoWindow.BAND_WAITING and text:find("salt it", 1, true))
 local curing = { stage = "Curing", pieces = packing.pieces, kind = "fish" }
 word, text, look = bandOf(curing, { hoursLeft = 30, spoiled = 0 })
-check("curing: green, the time left", word == "TubStageCuring" and look == InfoWindow.BAND_WORKING and text:find("cured in about", 1, true))
+check("curing: green, the time left", word == "TubStageCuring" and look == InfoWindow.BAND_WORKING and text:find("cured in ", 1, true))
+local _, longText = bandOf(curing, { hoursLeft = 400, spoiled = 0 })
+check("a long cure says about once", longText:find("cured in about", 1, true) and not longText:find("about about", 1, true))
 word, _, look = bandOf(curing, { hoursLeft = 30, spoiling = true, spoiled = 0.1 })
 check("a warm cure beats the time left: red", word == "TubBandSpoiling" and look == InfoWindow.BAND_AT_RISK)
 

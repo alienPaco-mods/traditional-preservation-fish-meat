@@ -1,5 +1,8 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.139
+- No doubled "about" in the Salting Tub's band for fish and meat ("cured in about about 16 days"): the time text says "about" itself.
+
 ## 0.4.138
 - **Potted Meat: the fat goes in at packing**, as kavurma and confit are sealed. **Put Meat in Fat** is now **Salt
   Meat for Potting** (a pot, a cut, salt: a **Pot of Salted Meat**, `PotOfSaltedMeat` / `PotForgedSaltedMeat`), and
