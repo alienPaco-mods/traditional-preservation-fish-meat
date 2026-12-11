@@ -133,7 +133,7 @@ These are a typical animal's. A poorer one gives less; a better one more, but no
 
 **Joints.** Each big animal gives a few whole joints from its cuts: a **Brisket** from cattle, a **Leg of Mutton** from a sheep, a **Leg of Lamb** from a lamb, a **Haunch of Venison** from a deer, beside the pig's Leg of Pork. Corn a brisket for corned beef; country cure any joint (21 days) and dry cure or smoke it in a Smokehouse; or roast it, or put it in a stew. Too thick for charque.
 
-A Poor Beef from a bull is a big meal (about 1,800 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do; a lamb still gives its hide on the ground, a calf or piglet only on the hook. Carry a **Hunting Knife** and you get a tenth more meat cuts.
+A Poor Beef from a bull is a big meal (about 1,800 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too, and so does a soup or stew made with them. Lambs and piglets go on the Butchering Hook, as calves do; a lamb still gives its hide on the ground, a calf or piglet only on the hook. Carry a **Hunting Knife** and you get a tenth more meat cuts.
 
 **The Leg of Pork.** A grown pig gives some of its Pork as whole legs, **2.5 weight** each, for country ham. They aren't extra meat: five of the pig's Pork become one leg, with their food. At most half a pig's Pork goes into legs, and never more than three.
 

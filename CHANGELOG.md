@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.133
+- **A dish takes its meat's mood** (user, 2026-12-22: Veal kept for stews to keep its cheer). Vanilla's
+  `EvolvedRecipe.addItem` takes an ingredient's food into a dish by the share used and its unhappiness off it, but
+  gives the dish none. This mod's meat and fish (the cold-keeping list and every stage) now bring theirs by the same
+  share (`F.moodBefore`, `F.carryMood` in the `ISAddItemInRecipe.complete` wrap): Veal and Lamb Chop cheer a soup or
+  stew up, matured stockfish too (the README's long-standing claim, true now), a young one dulls it. test_curing.
+
 ## 0.4.132
 - **A pot of meat in fat weighs its pot and its meat** (user, 2026-12-21 in game: four cuts of the Angus weighed a pot
   97). A food's weight follows its food unless it has its own, and the richer cuts hold far more; the pot now weighs

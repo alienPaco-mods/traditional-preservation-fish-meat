@@ -77,13 +77,32 @@ end
 
 -- Once vanilla has added an ingredient, its list entry is swapped for the stand-in (see the top). Wraps
 -- ISAddItemInRecipe.complete through TP Core's Wrap: compare with vanilla after a game update.
+-- What an ingredient brings to a dish's mood: vanilla takes its food into the dish by the share used and takes its
+-- unhappiness off it, but gives the dish none (EvolvedRecipe.addItem, 42.22: the dish's mood is its own and its
+-- spices'). Meat and fish here bring theirs, by the same share (user, 2026-12-22): Veal and Lamb Chop cheer a stew up,
+-- a matured stockfish too, a young one dulls it. before: the ingredient's { unhappy, calories } before vanilla ran.
+function F.moodBefore(used)
+    if not used or not instanceof(used, "Food") then return nil end
+    local fullType = used:getFullType()
+    if not (F.frostKeptTypes()[fullType] or F.STAGES[fullType]) then return nil end
+    return { unhappy = used:getUnhappyChangeUnmodified(), calories = used:getCalories() }
+end
+function F.carryMood(used, dish, before)
+    if not (before and dish) or before.unhappy == 0 or before.calories <= 0 then return end
+    local share = math.min(math.max((before.calories - used:getCalories()) / before.calories, 0), 1)
+    if share <= 0 then return end
+    dish:setUnhappyChange(dish:getUnhappyChangeUnmodified() + before.unhappy * share)
+end
+
 Wrap.method("ISAddItemInRecipe", "complete", function(vanillaComplete, self)
     local stock = self.baseItem
     local used = self.usedItem
     local usedType = used and used:getFullType()
     local animalStandin = F.standinFor(usedType, cutOf(used), used and used:getModData().airDried)
+    local mood = F.moodBefore(used)
     local vanillaReturn = vanillaComplete(self)
     F.carryStock(stock, self.baseItem, self.recipe)
+    F.carryMood(used, self.baseItem, mood)
     local renamed = F.useAnimalStandin(self.baseItem, usedType, animalStandin)
     F.useStandins(self.baseItem)
     if renamed and not self.baseItem:isCustomName() then ISAddItemInRecipe.checkName(self.baseItem, self.recipe) end

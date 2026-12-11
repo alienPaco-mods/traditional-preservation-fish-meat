@@ -995,6 +995,38 @@ local extras = { size = function() return #listed end, get = function(_, i) retu
 T.useStandins({ getExtraItems = function() return extras end })
 check("fish stages in a dish become stand-ins", listed[3] == "TraditionalPreservationFishMeat.GuttedFishIngredient" and listed[4] == "TraditionalPreservationFishMeat.SoakedColdFishIngredient")
 check("everything else stays", listed[1] == "TraditionalPreservationFishMeat.FishHead" and listed[2] == "Base.Carrots")
+-- A dish takes its meat's mood by the share of it used (vanilla gives a dish none of its ingredients').
+do
+    local function moodFood(fullType, unhappy, calories)
+        local f = { fullType = fullType, unhappy = unhappy, calories = calories }
+        function f:getFullType() return self.fullType end
+        function f:getUnhappyChangeUnmodified() return self.unhappy end
+        function f:setUnhappyChange(v) self.unhappy = v end
+        function f:getCalories() return self.calories end
+        return f
+    end
+    local wasInstanceof = instanceof
+    instanceof = function() return true end
+    local veal = moodFood("TraditionalPreservationFishMeat.Veal", -10, 400)
+    local stew = moodFood("Base.PotOfStew", 0, 100)
+    local before = T.moodBefore(veal)
+    veal.calories = 100   -- vanilla took three quarters of it in
+    T.carryMood(veal, stew, before)
+    check("a stew takes three quarters of the Veal's cheer", near(stew.unhappy, -7.5))
+    local carrot = moodFood("Base.Carrots", -5, 30)
+    check("a vegetable isn't this mod's to carry", T.moodBefore(carrot) == nil)
+    local plain = moodFood("Base.Steak", 0, 200)
+    local plainBefore = T.moodBefore(plain)
+    plain.calories = 0
+    T.carryMood(plain, stew, plainBefore)
+    check("a cut with no mood changes nothing", near(stew.unhappy, -7.5))
+    local young = moodFood("TraditionalPreservationFishMeat.SoakedColdFish", 10, 300)
+    local youngBefore = T.moodBefore(young)
+    young.calories = 0
+    T.carryMood(young, stew, youngBefore)
+    check("a dull young stockfish, all used, dulls it by all its 10", near(stew.unhappy, 2.5))
+    instanceof = wasInstanceof
+end
 -- Both item scripts: the meat stages are in their own file.
 local bothScripts = script .. io.open("42/media/scripts/TraditionalPreservationFishMeat_Meat.txt"):read("*a")
 -- In a fixed order, so the output is the same on every run.
