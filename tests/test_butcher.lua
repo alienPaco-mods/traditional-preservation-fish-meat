@@ -5,6 +5,7 @@ local H = dofile((os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/
 local check = H.check
 H.useModPaths()
 H.installEvents()
+instanceof = function() return false end
 
 -- Vanilla's butchering as far as the wraps see it: addAnimalPart gives a row's items, each sized by modifyMeat.
 local given
@@ -85,7 +86,7 @@ local beef = butcher("bull", "Base.Beef", "angus")
 check("an Angus bull's Beef has 5.4 times the calories", near(beef.calories, 440 * 5.4))
 check("and the hunger, its base hunger with it", near(beef.hunger, -0.8 * 5.4) and near(beef.base, -0.8 * 5.4))
 check("and the macros", near(beef.proteins, 54) and near(beef.lipids, 27) and near(beef.carbs, 5.4))
-check("and twice the weight, its own now", near(beef.weight, 1) and near(beef.shownWeight, 1) and beef.custom)
+check("and 1.4 times the weight, its own now", near(beef.weight, 0.7) and near(beef.shownWeight, 0.7) and beef.custom)
 check("a Holstein's x11.05, a Simmental's x6.33", near(butcher("cow", "Base.Beef", "holstein").calories, 440 * 11.05)
     and near(butcher("bull", "Base.Beef", "simmental").calories, 440 * 6.33))
 check("a Rambouillet ewe's x5.01, a Friesian lamb's x5.22, a Suffolk's its type's",
@@ -96,11 +97,12 @@ check("cattle of a breed not listed take the Angus's", near(butcher("cow", "Base
 local suet = butcher("bull", "TraditionalPreservationFishMeat.BeefSuet", "angus")
 check("a bull's suet isn't meat: vanilla's calories and weight", near(suet.calories, 900) and suet.weight == 0.5)
 local chop = butcher("sow", "Base.PorkChop")
-check("a sow's chop x6.4, half as heavy again", near(chop.calories, 150 * 6.4) and near(chop.weight, 0.75))
+check("a sow's chop x6.4, 1.4 times as heavy", near(chop.calories, 150 * 6.4) and near(chop.weight, 0.7))
 check("a calf's x7.5, a sheep's x2.3, a lamb's x2.7", F.BUTCHER_FACTORS.cowcalf == 7.5 and F.BUTCHER_FACTORS.ewe == 2.3
     and F.BUTCHER_FACTORS.lamb == 2.7)
 local venison = butcher("doe", "Base.Venison")
-check("a deer's Venison x1.4, half as heavy again", near(venison.calories, 440 * 1.4) and near(venison.weight, 0.75))
+check("a deer's Venison x1.4, its weight vanilla's but its own (the food no longer weighs it)",
+    near(venison.calories, 440 * 1.4) and near(venison.weight, 0.5) and venison.custom)
 check("a fawn's is vanilla's", near(butcher("fawn", "Base.Venison").calories, 440) and butcher("fawn", "Base.Venison").weight == 0.5)
 check("an unknown animal is vanilla's", near(butcher("raccoonboar", "Base.Beef").calories, 440)
     and butcher("raccoonboar", "Base.Beef").weight == 0.5)
@@ -132,10 +134,13 @@ check("lambs and piglets go on the hook, placed as a calf; rabbit kittens don't"
 do
     local list = {}
     local floor = {}
+    local unlimited = false
     local inv = { getItems = function() return { size = function() return #list end,
         get = function(_, i) return list[i + 1] end } end }
     function inv:Remove(item) for i, it in ipairs(list) do if it == item then table.remove(list, i) return end end end
     local function weight() local w = 0 for _, it in ipairs(list) do w = w + it.w end return w end
+    function inv:getCapacityWeight() return unlimited and 0 or weight() end
+    function inv:getMaxWeight() return 10 end
     local square = { AddWorldInventoryItem = function(_, item) table.insert(floor, item) end }
     local player = { getInventory = function() return inv end, getCurrentSquare = function() return square end,
         getInventoryWeight = function() return weight() end, getMaxWeight = function() return 10 end }
@@ -151,7 +156,43 @@ do
     list[1].w = 20
     F.dropOverflow(player, 10)
     check("only the row's own items go, even if still over", #floor == 10 and list[1].name == "old1")
+    unlimited = true
+    for i = 1, 30 do table.insert(list, { w = 1, name = "cheat" .. i }) end
+    check("with unlimited carry nothing drops", F.dropOverflow(player, 10) == 0)
 end
+
+-- On the hook vanilla reads the display size (0.6) of the animal it made to show: a row is given at the size noted
+-- when the animal died (modData.animalSize), then it's shown at 0.6 again with its own originalSize back.
+do
+    local data = { size = 0.6, original = 0.55 }   -- a new animal's starting size, not the cow's
+    function data:getSize() return self.size end
+    function data:getOriginalSize() return self.original end
+    function data:setSizeForced(size) self.original, self.size = self.size, size end
+    local modData = { AnimalType = "cow", AnimalBreed = "angus", animalSize = 1.0, originalSize = 0.88 }
+    local hooked = { isOnHook = function() return true end, getData = function() return data end,
+        getModData = function() return modData end, getAnimalSize = function() return data.size end }
+    instanceof = function(object, class) return class == "IsoAnimal" and object.isOnHook ~= nil end
+    local undo = F.trueSize(hooked)
+    local seen = hooked:getAnimalSize()
+    undo()
+    check("a hooked animal is its own size (the corpse's, not its genetic full size) while the meat comes off", near(seen, 0.88))
+    check("and shown at 0.6 again after, the shown animal's originalSize back", near(data.size, 0.6) and near(data.original, 0.55))
+    check("on the ground nothing changes", F.trueSize({ getModData = function() return modData end }) == nil and F.trueSize(nil) == nil)
+    modData.originalSize = 0.18
+    data.size, data.original = 0.6, 0.55
+    undo = F.trueSize(hooked)
+    seen = hooked:getAnimalSize()
+    undo()
+    check("an unborn calf on the hook is its own small size too", near(seen, 0.18) and near(data.size, 0.6))
+    modData.originalSize = 0.6
+    check("an animal at its display size is left alone", F.trueSize(hooked) == nil)
+end
+
+check("the console line says what vanilla reads off a carcass", F.butcherLine({ getModData = function()
+    return { AnimalType = "cow", AnimalBreed = "angus", originalSize = 0.88, animalSize = 1, meatRatio = 0.82, wasPregnant = true,
+        pregnancyTime = 0.36, babiesNbr = 1 } end, getAnimalSize = function() return 0.6 end }, true)
+    == "[TPFM] butchering cow angus on the ground: size 0.880 (vanilla reads 0.600), meat gene 0.820, wasPregnant true, "
+    .. "pregnancyTime 0.36, babiesNbr 1")
 
 -- The Hunting Knife: carried, unbroken, a tenth more of every graded meat row.
 AnimalPartsDefinitions.meat["Base.Beef"] = { variants = {} }

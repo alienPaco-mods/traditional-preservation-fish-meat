@@ -218,7 +218,7 @@ The Drying Frame, Hanging Beam, Gantry and Smokehouse hang one piece at a time, 
 |---|---|
 | **Hang Salt Fish**, **Hang Gutted Fish**, **Hang Corned Meat**, **Hang Country Cured Meat**, **Hang Sausages** | A row for each kind you carry, **One** or **All**. A red row says why it won't hang |
 | **Take Done** | The finished pieces. Greyed until one is done; its hover says when the next will be |
-| **Take Everything Off** | Unfinished pieces come down as they went up, less what the weather spoiled |
+| **Take Everything Off** | Unfinished pieces come down as they went up, less what the weather spoiled, and keep how far they dried ("Dried 53%" in the tooltip). Hang one again and it goes on from there |
 | **Drying Frame Info** (Hanging Beam, Gantry, Smokehouse likewise) | The place and its temperature, wind and wetness, and a row for each piece: how far along, the time left, or why it stands still |
 
 In the Info window a row's hover shows the item's tooltip, and its right click has **Take Off**. Drag fish or meat onto the load's cells to hang it. Times left assume today's weather holds.

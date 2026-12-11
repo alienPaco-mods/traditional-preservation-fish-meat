@@ -83,7 +83,9 @@ local function newPiece(item, place, now, ledger)
     end
     state.dried, state.spoiled, state.stackId, state.place = 0, piece.data.cureSpoiled or 0, now, place
     F.markStack(state, ledger)
+    F.mark(state, ledger, { "thaw" })
     if method.smoke then F.startSmoke(state, listOf(F.keptItem(piece)), method.isMeat == true) end
+    F.resumeHung(piece, state, item)
     state.style = method.styles()
     piece.state = state
     return piece
@@ -116,7 +118,7 @@ F.pieceDone = Rack.done
 
 -- Brings one of this mod's pieces up to now at place, the rack's place at this look (Core's Rack.update runs it for
 -- each piece not done, then counts a piece that didn't dry at all since the last look as stalled: drying keeps food,
--- standing still doesn't, F.earlyOutput ages a piece taken off early by those hours). In the Smokehouse (place
+-- standing still doesn't; F.earlyOutput no longer reads them, the spoiling counts them). In the Smokehouse (place
 -- Smokehouse.PLACE) each piece also counts the joined Stone Hearth's fire (fire, its fireModData, or nil: F.smokeStep,
 -- its own stoked run and smoke) and is done once its cook is (F.hotDone); a sausage notes when its smoke was done
 -- (F.sausageSmokeStep). Returns whether it dried.
@@ -126,10 +128,16 @@ local function updatePiece(piece, place, now, fire, ledger)
     local state, before = piece.state, piece.state.dried
     local method = METHODS[piece.method]
     state.place = place
+    -- The hours above freezing since the last look, read before the step (its place's; F.thawedStalled below).
+    local thawed = F.gain(state, ledger, "thaw", F.ledgerPlace(state))
+    F.mark(state, ledger, { "thaw" })
     method.step(state, ledger)
     if inShed then F.smokeStep(state, fire, ledger) end
     if method.sausage then F.sausageSmokeStep(state, now) end
     if inShed and not method.sausage and F.hotDone(state) then state.cooked = true end
+    -- Standing still above freezing ages a piece at the food's own pace, as on a shelf in the same place (user,
+    -- 2026-12-11: "a rack is no cold store"); frozen hours don't. Read by F.earlyOutput.
+    if state.dried <= before and not method.sausage then state.thawedStalled = (state.thawedStalled or 0) + thawed end
     return state.dried > before
 end
 
@@ -146,22 +154,51 @@ end
 F.pieceIds = Rack.pieceIds
 F.takePiece = Rack.take
 
--- A piece taken off before it is done (user, session 53): as it was hung, aged by the hours it hung without drying
--- (piece.stalled, at vanilla's pace: a rack is no cold store), less the keeping the hanging spoiled (its spoiling
--- since it went up, and a Corned piece's under-salting), as a finished piece's spoilage is taken off; all of it gone,
--- it comes off rotten. Hours spent drying don't age it by the clock.
+-- A piece taken off before it is done (user, 2026-12-11, ROADMAP section 3): as it was hung, at the spoilage it took on
+-- the rack and with its dryness kept. Its keeping loses what the hanging spoiled (its spoiling since it went up, and a
+-- Corned piece's under-salting), as a finished piece's is; all of it gone, it comes off rotten. The hours it stood
+-- without drying age it at vanilla's pace only when the place was above freezing (state.thawedStalled, as raw food on
+-- a shelf there: frozen, it keeps; session 53 aged every stalled hour, and a stockfish half weeks up in the frost read
+-- rotten). What it dried, its cold smoke and the rack's spoiling go in its modData
+-- (HUNG_KEY), so hung again it goes on from there (newPiece); its tooltip reads "Dried 53%".
+F.HUNG_KEY = "tpfmHung"
 function F.earlyOutput(piece)
     local state = piece.state
     local item = F.itemFromKept(piece)
-    item:setAge(item:getAge() + (piece.stalled or 0) / 24 * FluidAgeing.foodRotSpeed())
+    item:setAge(item:getAge() + (state.thawedStalled or 0) / 24 * FluidAgeing.foodRotSpeed())
     local lost = math.max((state.spoiled or 0) - (piece.data.cureSpoiled or 0), 0)
     if piece.method == "meat" then lost = lost + F.underLoss(F.keptItem(piece), state) end
     if lost >= 1 then
         item:setAge(math.max(item:getAge(), item:getOffAgeMax()))
+        item:getModData()[F.HUNG_KEY] = nil
+        return item
     elseif lost > 0 then
         item:setAge(item:getAge() + item:getOffAge() * lost)
     end
+    local modData = item:getModData()
+    if (state.dried or 0) > 0 or (state.coldSmokeHours or 0) > 0 then
+        modData[F.HUNG_KEY] = { method = piece.method, dried = state.dried or 0, smoke = state.coldSmokeHours,
+            spoiled = state.spoiled or 0, lost = lost, thawed = state.thawedStalled, share = (F.pieceProgress(piece)) }
+    else
+        modData[F.HUNG_KEY] = nil
+    end
     return item
+end
+
+-- A piece taken off part way and hung again (its HUNG_KEY): it goes on from its dryness, its cold smoke, the rack's
+-- spoiling and its thawed stalled hours, which come out of its age again (earlyOutput put them in), so nothing counts
+-- twice. Hung another way (a
+-- salt fish in the Smokehouse's meat?) it starts afresh. Called by newPiece.
+function F.resumeHung(piece, state, item)
+    local hung = piece.data[F.HUNG_KEY]
+    piece.data[F.HUNG_KEY] = nil
+    if type(hung) ~= "table" or hung.method ~= piece.method then return end
+    state.dried = hung.dried or 0
+    state.spoiled = hung.spoiled or state.spoiled
+    if hung.smoke and state.coldSmokeHours ~= nil then state.coldSmokeHours = hung.smoke end
+    local back = (hung.lost or 0) * (item.getOffAge and item:getOffAge() or 0) + (hung.thawed or 0) / 24 * FluidAgeing.foodRotSpeed()
+    if back > 0 then piece.age = math.max(0, piece.age - back) end
+    state.thawedStalled = hung.thawed
 end
 
 -- A done piece ages on the rack at vanilla's pace from the hour it finished; dry cured meat left hanging where it

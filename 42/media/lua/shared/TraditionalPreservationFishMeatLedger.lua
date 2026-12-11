@@ -155,7 +155,7 @@ end
 -- hour's, a shut room, an aired room and a basement by their own); saltSpoil, salt fish in
 -- a muggy season in still air (the Smokehouse by the season, a shut room and a basement by their own temperature);
 -- warmCure, longCure and tubCure, a tub's (a roof by the hour); heat, hot sun; charqueRain, rain on open charque;
--- hotOnly, poultry and rabbit waiting in the shed.
+-- hotOnly, poultry and rabbit waiting in the shed; thaw, hours above freezing.
 local ROOF = "Covered"
 F.TOTALS = {
     dry = { Open = "open", Covered = "covered", Shed = "sheltered", Room = "roomSheltered", Aired = "aired",
@@ -179,6 +179,9 @@ F.TOTALS = {
     tubCure = { Open = "tubCureOpen", Covered = "tubCure", Shed = "tubCure", Room = "tubCureRoom",
         Aired = "tubCureAired", Basement = "tubCureBasement" },
     heat = "heat", coldWet = "coldWet", charqueRain = "charqueRain", hotOnly = "hotOnlyUnder",
+    -- thaw: hours a place was above MEAT_FREEZE_C, when raw or cured food ages at all (a rack's stalled hours, 0.4.126).
+    thaw = { Open = "thawOpen", Covered = "thawCovered", Shed = "thawShed", Room = "thawRoom", Aired = "thawAired",
+        Basement = "thawBasement" },
 }
 
 -- A family's key at a place, or nil.
@@ -239,7 +242,7 @@ function F.newLedger(now)
     return ledger
 end
 -- The last total a new ledger has: getLedger fills in a table without it.
-local NEWEST_TOTAL = "rawSpoilBasement"
+local NEWEST_TOTAL = "thawBasement"
 
 -- Adds rate x hours to a total and keeps its rate.
 local function add(ledger, key, rate, hours)
@@ -346,6 +349,11 @@ function F.advance(ledger, now, weather)
     Weather.seasonTemperature(ledger, weather.temperature, hours)
     Weather.seasonHumidity(ledger, weather.humidity, hours)
     local roof = Weather.placeTemperature(ledger, PLACE_WORDS.Covered)
+    -- Hours above freezing, by each place's temperature (the Smokehouse by its air with the fire out).
+    local thawed = function(celsius) return celsius > F.MEAT_FREEZE_C and 1 or 0 end
+    add(ledger, "thawOpen", thawed(weather.temperature), hours)
+    add(ledger, "thawCovered", thawed(roof), hours)
+    add(ledger, "thawShed", thawed(Weather.placeTemperature(ledger, PLACE_WORDS.Shed)), hours)
     addRawSpoil(ledger, F.TOTALS.rawSpoil.Covered, roof, hours)
     addCureSpoil(ledger, ROOF, roof, hours)
     addTubCure(ledger, ROOF, roof, hours)
@@ -362,6 +370,7 @@ function F.advance(ledger, now, weather)
         local celsius = Weather.placeTemperature(ledger, PLACE_WORDS[place])
         temperatures[place] = celsius
         add(ledger, F.TOTALS.under[place], F.underCureRate(celsius), hours)
+        add(ledger, F.TOTALS.thaw[place], celsius > F.MEAT_FREEZE_C and 1 or 0, hours)
         addRawSpoil(ledger, F.TOTALS.rawSpoil[place], celsius, hours)
         addCureSpoil(ledger, place, celsius, hours)
         addTubCure(ledger, place, celsius, hours)

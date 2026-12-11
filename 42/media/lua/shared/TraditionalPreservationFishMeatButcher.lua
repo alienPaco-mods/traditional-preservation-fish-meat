@@ -21,8 +21,10 @@ local F = TraditionalPreservationFishMeat
 -- 0.65, Holstein 0.45 on average) already cuts their count, size and grade. Piglets, fawns, rabbits and birds have
 -- none (a rabbit about 3,000 to 5,000 with F.RABBIT_MEAT_FOOD). tools/butcher_yield.py solves them.
 F.BUTCHER_COUNT = { cow = 1.5, bull = 1.5, sow = 1.5, boar = 1.5, cowcalf = 1.25, ewe = 1.25, ram = 1.25, lamb = 1.25 }
-F.BUTCHER_WEIGHT = { cow = 2, bull = 2, sow = 1.5, boar = 1.5, cowcalf = 1.5, ewe = 1.5, ram = 1.5, lamb = 1.5,
-    doe = 1.5, buck = 1.5 }
+-- Weight: a vanilla cut with no weight of its own weighs its script weight times the food it holds against the
+-- script's (Food.getActualWeight), so vanilla's cuts already grow with the animal's size, gene and grade (a big cow's
+-- Prime Beef about 1.0). The factor goes on that: an Angus's meat about 95 in all, a pig's about 40, a sheep's 22.
+F.BUTCHER_WEIGHT = { cow = 1.4, bull = 1.4, sow = 1.4, boar = 1.4, cowcalf = 1.2 }
 F.BUTCHER_FACTORS = { cow = 5.4, bull = 5.4, sow = 6.4, boar = 6.4, cowcalf = 7.5, ewe = 2.3, ram = 2.3, lamb = 2.7,
     doe = 1.4, buck = 1.4 }
 -- By breed, where vanilla's meat gene says more than the real animal (user, 2026-12-11): a Holstein gives about three
@@ -85,15 +87,14 @@ function F.butcherWeight(carcass)
 end
 
 -- A cut's food times factor, as vanilla's modifyMeat sets it (hunger kept as its base too), and its weight times
--- weight (vanilla's cuts weigh their script weight).
+-- weight: its weight as vanilla left it (by its food, before the factor), fixed as its own so the richer food doesn't
+-- make it heavier still.
 function F.richerCut(item, factor, weight)
     if not F.BUTCHER_CUTS[item:getFullType()] then return end
     weight = weight or 1
-    if weight ~= 1 then
-        item:setActualWeight(item:getActualWeight() * weight)
-        item:setWeight(item:getActualWeight())
-        item:setCustomWeight(true)
-    end
+    item:setActualWeight(item:getActualWeight() * weight)
+    item:setWeight(item:getActualWeight())
+    item:setCustomWeight(true)
     if factor == 1 then return end
     item:setHungChange(item:getHungChange() * factor)
     item:setBaseHunger(item:getHungChange())
@@ -145,13 +146,14 @@ end
 
 -- What butchering gives that the player can't carry (over their weight limit) goes on the floor at their feet, the
 -- last given first: a bull's meat is about 90 weight. A row's items are added at the end of the inventory's list.
+-- The weight is the inventory's getCapacityWeight, as the game's encumbrance reads it (0 with unlimited carry).
 function F.dropOverflow(player, before)
     local inventory = player and player:getInventory()
     local square = player and player:getCurrentSquare()
     if not inventory or not square then return 0 end
     local items, dropped = inventory:getItems(), 0
     for i = items:size() - 1, before, -1 do
-        if player:getInventoryWeight() <= player:getMaxWeight() then break end
+        if inventory:getCapacityWeight() <= inventory:getMaxWeight() then break end
         local item = items:get(i)
         inventory:Remove(item)
         sendRemoveItemFromContainer(inventory, item)
@@ -161,13 +163,59 @@ function F.dropOverflow(player, before)
     return dropped
 end
 
+-- Vanilla's hook makes a new animal to show (ButcheringUtil.createAnimalForHook), sized to the avatar's
+-- animalPositionSize (0.6 for cattle and sheep), and addAnimalPart reads its getAnimalSize(): everything on the hook
+-- was butchered as size 0.6 (the long save's Angus cow, 0.88: two thirds of her meat). The animal's own size is only in
+-- the carcass's modData: originalSize, the corpse's size as it went on the hook (0.882 for that cow; animalSize, noted
+-- at death, is its genetic full size, 1.0 for her, and the new animal's own originalSize its starting size). While a
+-- row is given the hooked animal has that size, smaller too (an unborn calf, 0.18, was butchered as 0.6: 36 Veal);
+-- then its display size and originalSize again (setSizeForced sets originalSize to the size it replaces). Returns
+-- the undo, or nil.
+function F.trueSize(carcass)
+    if not (carcass and instanceof(carcass, "IsoAnimal") and carcass:isOnHook()) then return nil end
+    local data, modData = carcass:getData(), carcass:getModData()
+    local real = modData and (modData["originalSize"] or modData["animalSize"])
+    local shown, original = data:getSize(), data:getOriginalSize()
+    if not real or math.abs(real - shown) < 0.001 then return nil end
+    data:setSizeForced(real)
+    return function()
+        data:setSizeForced(original)
+        data:setSizeForced(shown)
+    end
+end
+
+-- One line in the console for each carcass butchered (its first row): what vanilla's butchering reads off it, its
+-- size and whether it was marked pregnant (vanilla leaves her young dead beside her then). Changes nothing.
+local logged = setmetatable({}, { __mode = "k" })
+function F.butcherLine(carcass, fromGround)
+    local modData = carcass:getModData()
+    local onHook = instanceof(carcass, "IsoAnimal") and carcass:isOnHook()
+    return string.format("[TPFM] butchering %s %s on the %s: size %.3f (vanilla reads %.3f), meat gene %.3f, "
+        .. "wasPregnant %s, pregnancyTime %s, babiesNbr %s", tostring(modData["AnimalType"]), tostring(modData["AnimalBreed"]),
+        onHook and "hook" or (fromGround and "ground" or "ground (no hook for it)"), modData["originalSize"] or modData["animalSize"] or -1,
+        carcass:getAnimalSize(), modData["meatRatio"] or -1, tostring(modData["wasPregnant"]),
+        tostring(modData["pregnancyTime"]), tostring(modData["babiesNbr"]))
+end
+
 local rowFactor, rowWeight = 1, 1
 Wrap.method("ButcheringUtil", "addAnimalPart", function(vanilla, part, player, carcass, fromGround)
+    if carcass and not logged[carcass] then
+        logged[carcass] = true
+        local ok, line = pcall(F.butcherLine, carcass, fromGround)
+        if ok then print(line) end
+    end
     F.keepGroundHide(carcass, fromGround)
+    local shown = F.trueSize(carcass)
     local row = F.knifeRow(part, player, carcass)
     rowFactor, rowWeight = F.butcherFactor(carcass), F.butcherWeight(carcass)
     local before = player and player:getInventory() and player:getInventory():getItems():size() or 0
     local ok, text = pcall(vanilla, row, player, carcass, fromGround)
+    if shown then shown() end
+    local inventory = player and player:getInventory()
+    if ok and row ~= part and inventory then
+        print(string.format("[TPFM]   %s: base %g-%g, given as %.1f-%.1f, %d items", tostring(part.item), part.minNb,
+            part.maxNb or part.minNb, row.minNb, row.maxNb, inventory:getItems():size() - before))
+    end
     rowFactor, rowWeight = 1, 1
     if not ok then error(text, 0) end
     F.dropOverflow(player, before)

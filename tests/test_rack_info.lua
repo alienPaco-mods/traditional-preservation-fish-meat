@@ -301,6 +301,11 @@ local kept = RackUI.pieceRow(quiet, ledger, 1000).keepLines(standIn)
 check("a piece not spoiling says so, then its keeping once off", kept[1] == "Not spoiling while it hangs."
     and kept[2]:find("^Taken off: fresh") ~= nil, kept[1])
 quiet.state.spoiled = 0.11
+-- A piece taken off part way: its tooltip says how far it dried.
+local partDried = { getModData = function() return { [F.HUNG_KEY] = { share = 0.53, dried = 100, method = "salt" } } end }
+check("a part-dried piece's tooltip reads its dryness", RackUI.driedLine(partDried) == "IGUI_TraditionalPreservationFishMeat_DriedSoFar 53%"
+    or tostring(RackUI.driedLine(partDried)):find("53%%", 1) ~= nil)
+check("any other item has no such line", RackUI.driedLine({ getModData = function() return {} end }) == nil)
 kept = RackUI.hangingLines(quiet, ledger, nil)
 check("spoiled earlier, not now: the share so far", kept[1] == "Not spoiling now; 11% spoiled while hanging.", kept[1])
 ledger[F.totalKey("rawSpoil", "Open") .. "On"] = true

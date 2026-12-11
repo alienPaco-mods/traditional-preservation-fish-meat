@@ -1,5 +1,34 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.126
+- **A piece taken off a rack part way keeps its dryness and its hung spoilage** (user, 2026-12-10 and 2026-12-11,
+  ROADMAP section 3: a stockfish half at 53% hovered "Rotten"). `F.earlyOutput`: the raw item as it was hung, its
+  keeping less what the rack spoiled (as before), and aged by the hours it stood without drying only when its place
+  was above freezing (a new ledger total, `thaw`: hours above `MEAT_FREEZE_C`, -2 C, by each place; as raw food on a
+  shelf there, vanilla's pace above, nothing frozen); its dryness, cold smoke and the rack's spoiling go in its modData
+  (`tpfmHung`), its tooltip reads "Dried 53%: hang it again to go on from there" (`RackUI.driedLine`), and hung again
+  the same way it goes on from there (`F.resumeHung`, its age set back by the spoiling it carried, so nothing counts
+  twice). Pieces already hanging keep their saved state. test_rack, test_rack_info.
+
+## 0.4.125
+- **On the Butchering Hook an animal is butchered at its own size** (user, 2026-12-20 in game, long save: the Angus
+  cow A, size 0.88, gave about 107,000 kcal of meat, not about 257,000). Vanilla's `createAnimalForHook` shows the
+  animal at the avatar's `animalPositionSize` (0.6 for cattle and sheep) with `setSizeForced`, and `addAnimalPart`
+  reads `getAnimalSize()`, the display size: every hooked animal gave its meat, fat and casings as size 0.6 (the bull
+  in November too: 49 cuts, as 0.6 predicts). The hooked animal is a new one made to show; the cow's own size is the
+  carcass's `modData.animalSize` (noted at death). The `addAnimalPart` wrap sizes the hooked animal to it for the row,
+  then back to the display size (`F.trueSize`): `modData.originalSize`, the corpse's size (`animalSize` is the
+  animal's genetic full size: a first try with it gave the 0.88 cow as 1.0, about 446,000 kcal).
+  Smaller than the display size too: the long save's unborn calf (0.18) on the hook gave 36 Veal as a 0.6 calf.
+- **Cut weights on vanilla's**: a vanilla cut with no weight of its own weighs by its food (`Food.getActualWeight`:
+  script weight x hunger / script hunger), so its weight already grows with size, gene and grade; 0.4.124's x2 went
+  on top (a bull's meat about 136, not 90). `F.BUTCHER_WEIGHT` now cattle and pigs x1.4, calves x1.2, the rest x1,
+  and every scaled cut keeps its weight as its own.
+- **The floor drop reads the game's encumbrance** (`inventory:getCapacityWeight()`, 0 with unlimited carry): it read
+  the character's raw total and dropped everything for a player with the cheat on.
+- **A console line for each carcass butchered** (`[TPFM] butchering cow angus on the hook: size ..., wasPregnant
+  ...`) and one for each meat row (its base numbers, as given, and how many items came), for checking a slaughter. test_butcher.
+
 ## 0.4.124
 - **Butchering numbers to a 300,000 kcal roof** (user, 2026-12-11: "considering how long a cow's lifecycle is"):
   per type, more cuts (`F.BUTCHER_COUNT`: cattle and pigs x1.5, calves, sheep, lambs x1.25), heavier (`F.BUTCHER_WEIGHT`:

@@ -14,6 +14,7 @@ local Smokehouse = require "TraditionalPreservationCore/Smokehouse"
 local CoreRackUI = require "TraditionalPreservationCore/RackUI"
 local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local F = TraditionalPreservationFishMeat
 local Info = TraditionalPreservationFishMeatInfo
 
@@ -548,3 +549,11 @@ CoreRackUI.words({
     hanging = KEY .. "RackHanging", listCount = KEY .. "RackListCount", lore = KEY .. "RackLore",
     chamberLore = KEY .. "SmokehouseLore", widthPrefix = "TraditionalPreservationFishMeat.",
 })
+
+-- A piece taken off a rack part way says how far it dried (F.earlyOutput's HUNG_KEY): hung again it goes on from there.
+function RackUI.driedLine(item)
+    local hung = item and item:getModData()[F.HUNG_KEY]
+    if type(hung) ~= "table" or not hung.share then return nil end
+    return UI.say(KEY .. "DriedSoFar", UI.percent(hung.share))
+end
+ItemTooltip.add(RackUI.driedLine)

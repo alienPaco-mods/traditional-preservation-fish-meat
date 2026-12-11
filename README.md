@@ -45,7 +45,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationFishMeat`, as a real 
 
 ### What butchering gives
 
-A big animal gives more cuts, heavier and richer ones (`shared/TraditionalPreservationFishMeatButcher.lua`, numbers set with `tools/butcher_yield.py`, which reproduces vanilla's sums). Each type has three factors on its graded meat: **more cuts** (`F.BUTCHER_COUNT` on the row's numbers: cattle and pigs x1.5, calves, sheep and lambs x1.25; Simmental x1.85, Holstein x2.4, Rambouillet and Friesian x2.2 in `F.BUTCHER_BREED_COUNT`, where vanilla's low meat gene cut a big animal's count), **heavier** (`F.BUTCHER_WEIGHT`: cattle x2, pigs, calves, sheep, lambs and deer x1.5) and **richer** (`F.BUTCHER_FACTORS` on hunger, calories and macros; cattle and sheep by breed in `F.BUTCHER_BREED_FACTORS`: a real Holstein gives about three quarters of an Angus's beef and a Rambouillet or Friesian most of a Suffolk's, where vanilla's gene gave a fifth). A cow's whole life of feed makes 300,000 kcal the roof (user, 2026-12-11): above the typical animal the factors were set for (size x gene, `F.BUTCHER_TYPICAL`) the calorie factor falls by the square of the excess (`F.roofShare`), so a big best-gene Angus gives about 340,000, not 630,000. Piglets, fawns, rabbits and birds have no factors. Shop and loot meat stay vanilla's. At Butchering 10 on the hook, a typical animal (the breed's average gene) gives the numbers below; a poorer one less, a better one a little more under the roof (they are typical yields, not hard caps):
+A big animal gives more cuts, heavier and richer ones (`shared/TraditionalPreservationFishMeatButcher.lua`, numbers set with `tools/butcher_yield.py`, which reproduces vanilla's sums). Each type has three factors on its graded meat: **more cuts** (`F.BUTCHER_COUNT` on the row's numbers: cattle and pigs x1.5, calves, sheep and lambs x1.25; Simmental x1.85, Holstein x2.4, Rambouillet and Friesian x2.2 in `F.BUTCHER_BREED_COUNT`, where vanilla's low meat gene cut a big animal's count), **heavier** (`F.BUTCHER_WEIGHT` on the weight vanilla gives, which already grows with the cut's food: size, gene and grade: cattle and pigs x1.4, calves x1.2; each scaled cut keeps its weight as its own, so the richer food doesn't weigh more) and **richer** (`F.BUTCHER_FACTORS` on hunger, calories and macros; cattle and sheep by breed in `F.BUTCHER_BREED_FACTORS`: a real Holstein gives about three quarters of an Angus's beef and a Rambouillet or Friesian most of a Suffolk's, where vanilla's gene gave a fifth). A cow's whole life of feed makes 300,000 kcal the roof (user, 2026-12-11): above the typical animal the factors were set for (size x gene, `F.BUTCHER_TYPICAL`) the calorie factor falls by the square of the excess (`F.roofShare`), so a big best-gene Angus gives about 340,000, not 630,000. Piglets, fawns, rabbits and birds have no factors. Shop and loot meat stay vanilla's. At Butchering 10 on the hook, a typical animal (the breed's average gene) gives the numbers below; a poorer one less, a better one a little more under the roof (they are typical yields, not hard caps):
 
 | Animal | Vanilla | Here |
 |---|---|---|
@@ -59,6 +59,8 @@ A big animal gives more cuts, heavier and richer ones (`shared/TraditionalPreser
 | Friesian sheep, lamb | 19 and 10 cuts, 3,000 and 2,000 | 42 and 24 cuts, 30,000 and 24,000 |
 | Deer | 42 cuts, 29,000 | 42 cuts, 40,000 |
 | Rabbit | 18 cuts, 34,000 | 18 cuts, 5,000 |
+
+**On the hook an animal is butchered at its own size**: vanilla shows a new animal at a display size (0.6 for cattle and sheep, `animalPositionSize`) and its butchering read that as the animal's size, so everything hooked gave about two thirds of its meat or less; while a row is given the hooked animal has the corpse's size (`modData.originalSize`, `F.trueSize`). Each carcass butchered writes one line to the console (`[TPFM] butchering ...`: type, size, gene, pregnancy).
 
 A bull's meat weighs about 90; **what the player can't carry goes on the floor** at their feet, the last cuts given first (`F.dropOverflow`).
 
@@ -92,8 +94,9 @@ a **Hang** submenu for each kind you carry (*Hang Salt Fish*, *Hang Gutted Fish*
 Cured Meat*, and in the Smokehouse *Hang Sausages*), each kind with **One** or **All** (lightest first, so the most fit; a kind the rack won't take is red,
 its hover saying why: too heavy with every rack's limit, full, or the place), **Take Done (n)** (greyed until a piece
 is done, its hover saying when the next one will be) and **Take Everything Off** (pieces not done come off as they
-were hung, less the keeping the hanging spoiled: warmth, frost, wet, a muggy season, under-salting; hours it spent
-drying don't age it, hours it hung without drying (a shut room, the wrong place) do, at the normal pace). **Info** is also at the bottom of the main menu. Hanging and taking down use the take-down-curtain
+were hung, less the keeping the hanging spoiled: warmth, frost, wet, a muggy season, under-salting; and with their
+dryness and cold smoke kept, `F.earlyOutput`'s `tpfmHung`: the tooltip reads "Dried 53%", and hung again a piece goes
+on from there, `F.resumeHung`; hours it stood without drying age it at vanilla's pace only while its place was above -2 C, as raw food on a shelf there: the ledger's `thaw` totals). **Info** is also at the bottom of the main menu. Hanging and taking down use the take-down-curtain
 movement, one piece an action. A rack with anything on it can't be picked up.
 
 The rack's window lists the place, the air, wind and wetness, what it holds, and a row a piece (its bar with the share

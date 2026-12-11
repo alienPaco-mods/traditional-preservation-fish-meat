@@ -125,7 +125,8 @@ check("but not what the tub had already taken", near(T.rackOutput(saltPiece, hou
 saltPiece.state.spoiled, saltPiece.data.cureSpoiled = 1.2, nil
 check("all its keeping gone, it comes off rotten", T.rackOutput(saltPiece, hours + 24):getAge() == 180)
 saltPiece.state.spoiled = 0
--- Stalled hours age it: a rack is no cold store (user, session 53).
+-- Stalled hours age a piece taken off at vanilla's pace when its place was above freezing, as on a shelf there; frozen
+-- hours don't (user, 2026-12-11; session 53 aged every stalled hour).
 local shutRack = {}
 local shut = T.hangPiece(shutRack, fish(PRESSED, 1), "Sheltered", ledger, hours)
 local drying = T.hangPiece(shutRack, fish(PRESSED, 1), "Sheltered", ledger, hours)
@@ -133,8 +134,18 @@ hours = hours + 48
 T.advance(ledger, hours, MILD)
 T.updateRack(shutRack, "Sheltered", ledger, hours)
 check("in a shut room a piece doesn't dry, and counts the hours as stalled", shut.state.dried == 0 and shut.stalled == 48)
-check("taken off, it has aged those days at the normal pace", near(T.rackOutput(shut, hours):getAge(), 2))
-check("and asking twice ages it once", near(T.rackOutput(shut, hours):getAge(), 2))
+check("standing still above freezing counts as thawed stalled hours", near(shut.state.thawedStalled, 48))
+check("taken off, it has aged those days at the normal pace, as on a shelf there", near(T.rackOutput(shut, hours):getAge(),
+    2 + 120 * math.max((shut.state.spoiled or 0) - (shut.data.cureSpoiled or 0), 0)))
+check("and asking twice ages it once", near(T.rackOutput(shut, hours):getAge(), T.rackOutput(shut, hours):getAge()))
+-- Frozen, standing still ages it nothing: a frozen piece keeps.
+local frozenRack = {}
+local frozenPiece = T.hangPiece(frozenRack, fish(PRESSED, 1), "Sheltered", ledger, hours)
+hours = hours + 48
+T.advance(ledger, hours, { temperature = -15, humidity = 0.4, precipitation = 0 })
+T.updateRack(frozenRack, "Sheltered", ledger, hours)
+check("frozen hours (at or below -2 C there) don't age a stalled piece", (frozenPiece.state.thawedStalled or 0) < 1
+    and frozenPiece.stalled == 48)
 local openRack = {}
 local dryingPiece = T.hangPiece(openRack, fish(PRESSED, 1), "Open", ledger, hours)
 hours = hours + 48
@@ -144,6 +155,29 @@ check("one drying in the open counts nothing stalled, and comes off unaged", dry
     and (dryingPiece.stalled or 0) == 0 and T.rackOutput(dryingPiece, hours):getAge() == 0)
 T.updateRack(openRack, "Open", ledger, hours)
 check("a second look at the same hour adds nothing", (dryingPiece.stalled or 0) == 0)
+
+-- Taken off part way, a piece keeps its dryness (and the rack's spoiling) and goes on from there hung again.
+dryingPiece.state.spoiled = 0.1
+local off = T.rackOutput(dryingPiece, hours)
+local hung = off:getModData()[T.HUNG_KEY]
+check("taken off part way: the raw item, its dryness kept in its data", off:getFullType() == PRESSED and hung ~= nil
+    and near(hung.dried, dryingPiece.state.dried) and hung.method == "salt" and hung.share > 0 and hung.share < 1)
+check("and the rack's spoiling in its age", near(off:getAge(), 120 * 0.1) and near(hung.lost, 0.1))
+local again = T.hangPiece({}, off, "Open", ledger, hours)
+check("hung again it goes on from its dryness and the rack's spoiling", near(again.state.dried, dryingPiece.state.dried)
+    and near(again.state.spoiled, 0.1) and again.data[T.HUNG_KEY] == nil)
+check("its age back to as first hung: nothing counted twice", near(again.age, 0))
+check("taken off again at once, the same item", near(T.rackOutput(again, hours):getAge(), 120 * 0.1)
+    and near(T.rackOutput(again, hours):getModData()[T.HUNG_KEY].dried, dryingPiece.state.dried))
+local plain = T.hangPiece({}, fish(PRESSED, 1), "Open", ledger, hours)
+check("a piece that never dried comes off with no dryness", T.rackOutput(plain, hours):getModData()[T.HUNG_KEY] == nil)
+local other = T.hangPiece({}, off, "Open", ledger, hours)
+other.method = "cold"
+local wrongWay = { data = { [T.HUNG_KEY] = { method = "salt", dried = 99 } }, method = "cold", age = 1 }
+local wrongState = { dried = 0, spoiled = 0 }
+T.resumeHung(wrongWay, wrongState, off)
+check("hung another way it starts afresh", wrongState.dried == 0 and wrongWay.data[T.HUNG_KEY] == nil)
+dryingPiece.state.spoiled = 0
 local cornedPiece = T.hangPiece({}, newFood(MEAT, { ActualWeight = 0.4 }, 1), "Sheltered", ledger, hours)
 cornedPiece.state.underSpoiled = 0.5
 check("a Corned piece's under-salting counts too", near(T.rackOutput(cornedPiece, hours):getAge(), 120 * 0.5))
