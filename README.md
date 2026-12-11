@@ -62,7 +62,7 @@ A big animal gives more cuts, heavier and richer ones (`shared/TraditionalPreser
 
 **On the hook an animal is butchered at its own size**: vanilla shows a new animal at a display size (0.6 for cattle and sheep, `animalPositionSize`) and its butchering read that as the animal's size, so everything hooked gave about two thirds of its meat or less; while a row is given the hooked animal has the corpse's size (`modData.originalSize`, `F.trueSize`). Each carcass butchered writes one line to the console (`[TPFM] butchering ...`: type, size, gene, pregnancy).
 
-A bull's meat weighs about 90; **what the player can't carry goes on the floor** at their feet, the last cuts given first (`F.dropOverflow`).
+A bull's meat weighs about 90; **what the player can't carry goes on the floor** at their feet, the last cuts given first (`F.dropOverflow`: past the inventory's `getEffectiveCapacity`, 50, not where being encumbered starts).
 
 - **Rabbit Meat** is set to a lean meat's food: 150 kcal and 29 g protein a cut (vanilla's 969 and 185 g, four steaks' worth, a data error), new cuts only; it applies to trapped rabbits too.
 - **Veal** and **Lamb Chop**: a calf gives Veal (10 to 18 base, its Steak and Beef rows together) and a lamb Lamb Chops (4 to 9) in place of vanilla's Steak, Beef and Mutton Chop, graded Prime, Average and Poor as vanilla's cuts. Veal is lean (200 kcal, 34 g protein), lamb fattier than mutton (280, 30 g); both cheer you up (unhappiness -10), and the cured and smoked pieces and dishes take it on. They go through everything a Steak or Mutton Chop does and name their dishes (*Veal Stew*, *Lamb Stew*). New cuts go at the end of `F.MEAT_CUTS` only: a piece at a meat stage keeps its index in a save.

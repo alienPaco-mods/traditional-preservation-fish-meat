@@ -140,7 +140,8 @@ do
     function inv:Remove(item) for i, it in ipairs(list) do if it == item then table.remove(list, i) return end end end
     local function weight() local w = 0 for _, it in ipairs(list) do w = w + it.w end return w end
     function inv:getCapacityWeight() return unlimited and 0 or weight() end
-    function inv:getMaxWeight() return 10 end
+    function inv:getMaxWeight() return 4 end          -- encumbered from here: not the limit
+    function inv:getEffectiveCapacity() return 10 end
     local square = { AddWorldInventoryItem = function(_, item) table.insert(floor, item) end }
     local player = { getInventory = function() return inv end, getCurrentSquare = function() return square end,
         getInventoryWeight = function() return weight() end, getMaxWeight = function() return 10 end }

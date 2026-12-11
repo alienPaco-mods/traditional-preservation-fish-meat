@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.128
+- **The floor drop keeps what the inventory holds** (user, 2026-12-11 in game: at 13.1 of 12 everything went on the
+  floor, though a character carries 50). It compared with `getMaxWeight`, about 12, where being encumbered starts; now
+  `inventory:getEffectiveCapacity`, the most it holds (50). test_butcher.
+
 ## 0.4.127
 - **Raw meat and fish keep by place** (user, 2026-12-11: "what's more realistic"; numbers agreed). Vanilla ages raw
   food a day a day anywhere but a powered fridge; real meat keeps about five times longer cold. `F.RAW_AGE_CURVE` by

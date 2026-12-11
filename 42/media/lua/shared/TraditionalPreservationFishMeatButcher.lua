@@ -146,14 +146,15 @@ end
 
 -- What butchering gives that the player can't carry (over their weight limit) goes on the floor at their feet, the
 -- last given first: a bull's meat is about 90 weight. A row's items are added at the end of the inventory's list.
--- The weight is the inventory's getCapacityWeight, as the game's encumbrance reads it (0 with unlimited carry).
+-- The weight is the inventory's getCapacityWeight (0 with unlimited carry), against its getEffectiveCapacity, the most
+-- it holds (50 for a player: getMaxWeight, about 12, is only where being encumbered starts).
 function F.dropOverflow(player, before)
     local inventory = player and player:getInventory()
     local square = player and player:getCurrentSquare()
     if not inventory or not square then return 0 end
     local items, dropped = inventory:getItems(), 0
     for i = items:size() - 1, before, -1 do
-        if inventory:getCapacityWeight() <= inventory:getMaxWeight() then break end
+        if inventory:getCapacityWeight() <= inventory:getEffectiveCapacity(player) then break end
         local item = items:get(i)
         inventory:Remove(item)
         sendRemoveItemFromContainer(inventory, item)
