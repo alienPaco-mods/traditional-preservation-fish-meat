@@ -11,6 +11,7 @@ require "TraditionalPreservationFishMeatInfo"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local UI = require "TraditionalPreservationCore/UI"
 local Smokehouse = require "TraditionalPreservationCore/Smokehouse"
+local Weather = require "TraditionalPreservationCore/Weather"
 local CoreRackUI = require "TraditionalPreservationCore/RackUI"
 local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
@@ -251,6 +252,16 @@ function RackUI.view(rack, hanger, place, ledger, now, fire)
     if place == Smokehouse.PLACE then
         temperature = Smokehouse.temperature(ledger, fire)
         if Smokehouse.lift(fire) > 0 then placeNote = getText("IGUI_TraditionalPreservationCore_SmokehouseFire_" .. fire) end
+    else
+        -- A rack by a fire (noted on its pieces at the look, F.byFire): the fire's warmth there, as the pieces dry by it.
+        local state = rack.pieces and rack.pieces[1] and rack.pieces[1].state
+        local near, mode = false, nil
+        if state then near, mode = F.byFire(state, now) end
+        local word = near and F.FIRE_PLACE_WORDS[F.ledgerPlace({ place = place })]
+        if word then
+            temperature = Weather.placeTemperature(ledger, F.FIRE_MODES[mode] .. word)
+            placeNote = getText(mode == "Banked" and "IGUI_TraditionalPreservationCore_PlaceEmbers" or "IGUI_TraditionalPreservationCore_PlaceFireside")
+        end
     end
     return { rows = Info.placeRows(place, ledger, holds, fire), pieces = pieces, notes = notes,
         doneIds = F.pieceIds(rack, true), allIds = F.pieceIds(rack), waitText = RackUI.waitText(rack, ledger),

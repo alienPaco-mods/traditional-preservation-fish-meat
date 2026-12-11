@@ -1,5 +1,16 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.142
+- **Racks by a fire** (user, 2026-12-26: "place inconsistency"): a Frame, Beam or Gantry within 2 tiles of a lit or
+  banked fire dries by its warmth, as the Drying Cloth, barrels and cultures already did: a shut room holds the fire's
+  24 C banked / 28 C stoked and the fire draws its air (it dried nothing before), an aired room, a roof or the open
+  their air plus 10 / 15 C. Salt fish and dry curing meat dry there; unsalted fish doesn't cold dry and rots; frost and
+  muggy damp stop. Each piece notes the fire at a look and counts its share of the stretch while the fuel lasted
+  (`F.notePieceFire`, `F.placeGain`, `F.FIRE_FAMILIES`; ledger totals by place and mode). The window shows the fire's
+  temperature and *(By banked embers)*. No smoke: still the Smokehouse's.
+- **Dry curing spoils when too warm** on a rack (not the Smokehouse): over 25 C its keeping goes in step with the
+  warmth, all of it after 504 hours at 35 C (`F.HANG_WARM_ABOVE`, `F.hangWarmRate`, `hangWarm` totals).
+
 ## 0.4.141
 - **Smoke carries off the Smokehouse**: Country Cured meat that had its hours of cold smoke in the shed, taken off part
   dried and hung to finish elsewhere (a Frame or Beam in the basement), comes out Cold Smoked; it came out air dried

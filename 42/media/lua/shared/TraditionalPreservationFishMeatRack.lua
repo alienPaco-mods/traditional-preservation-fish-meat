@@ -122,14 +122,17 @@ F.pieceDone = Rack.done
 -- Smokehouse.PLACE) each piece also counts the joined Stone Hearth's fire (fire, its fireModData, or nil: F.smokeStep,
 -- its own stoked run and smoke) and is done once its cook is (F.hotDone); a sausage notes when its smoke was done
 -- (F.sausageSmokeStep). Returns whether it dried.
-local function updatePiece(piece, place, now, fire, ledger)
+local function updatePiece(piece, place, now, fire, ledger, fireside)
     ledger = ledger or F.getLedger()
     local inShed = place == Smokehouse.PLACE
     local state, before = piece.state, piece.state.dried
     local method = METHODS[piece.method]
     state.place = place
+    -- By a fire (TP Core's Rack.now notes it, fireside): the share of the stretch since the last look it stood by the
+    -- fire noted then counts at the fire's warmth (F.placeGain); noted afresh for the next stretch once done.
+    local noteFire = F.notePieceFire(state, not inShed and fireside or nil, piece.lastLook or piece.hour or now, now)
     -- The hours above freezing since the last look, read before the step (its place's; F.thawedStalled below).
-    local thawed = F.gain(state, ledger, "thaw", F.ledgerPlace(state))
+    local thawed = F.placeGain(state, ledger, "thaw", F.ledgerPlace(state))
     F.mark(state, ledger, { "thaw" })
     method.step(state, ledger)
     if inShed then F.smokeStep(state, fire, ledger) end
@@ -138,6 +141,7 @@ local function updatePiece(piece, place, now, fire, ledger)
     -- Standing still ages a piece as raw food on a shelf in the same place (F.rawAgeRate: vanilla's pace at 20 C, a
     -- fridge's at 4 C, nothing frozen; user, 2026-12-11: "a rack is no cold store"). Read by F.earlyOutput.
     if state.dried <= before and not method.sausage then state.thawedStalled = (state.thawedStalled or 0) + thawed end
+    noteFire()
     return state.dried > before
 end
 

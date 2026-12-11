@@ -73,6 +73,13 @@ function F.tubCureRate(celsius)
     return Weather.curve(F.TUB_CURE_POINTS, celsius)
 end
 
+-- Dry curing meat's spoiling in warm air, the share of its keeping lost an hour (F.HANG_WARM_ABOVE).
+function F.hangWarmRate(celsius)
+    local warmth = celsius - F.HANG_WARM_ABOVE
+    if warmth <= 0 then return 0 end
+    return warmth / (F.HANG_WARM_ROT_AT - F.HANG_WARM_ABOVE) / F.HANG_WARM_ROT_HOURS
+end
+
 -- Dry curing's rate by temperature: nothing at MEAT_FREEZE_C and below (the meat frozen), DRY_CURE_FROST_RATE at
 -- its lowest above it, full from DRY_CURE_FULL_HEAT.
 function F.dryCureRate(celsius)
@@ -144,7 +151,7 @@ end
 
 -- In a shut room, where everything that dries by air stands still until a window is opened.
 function F.shut(modData)
-    return modData.place == "Sheltered"
+    return modData.place == "Sheltered" and not F.byFire(modData)
 end
 
 -- The ledger's totals, by family and place: the key each place's total is kept under, or one key for every place.
@@ -183,7 +190,31 @@ F.TOTALS = {
     -- there, 0.4.126-0.4.127).
     thaw = { Open = "thawOpen", Covered = "thawCovered", Shed = "thawShed", Room = "thawRoom", Aired = "thawAired",
         Basement = "thawBasement" },
+
+    -- hangWarm: dry curing meat on a rack spoiling in warm air (F.HANG_WARM_ABOVE), by the place's temperature.
+    hangWarm = { Open = "hangWarmOpen", Covered = "hangWarmCovered", Room = "hangWarmRoom", Aired = "hangWarmAired",
+        Basement = "hangWarmBasement" },
 }
+
+-- By a fire (TP Core's Fireside: a lit or banked fire within its radius on the same floor; user, 2026-12-26: a rack by
+-- the kitchen's banked hearth read the room as if the fire weren't there). The families a fire changes keep a total
+-- for each place a rack can stand by one and each mode, by Core's fireside temperature there (a shut room the fire's
+-- own heat, 24 C banked and 28 C stoked; an aired room, a roof and the open their air plus the fire's lift, capped at
+-- those): family .. "Banked" / "Stoked". A fire draws the room's air up its flue, so a shut room dries by one.
+-- FIRE_ZERO: what a fire stops (unsalted fish drying in the cold, frost, a muggy season's damp: the fire's air is
+-- dry). A piece's hours by the fire are F.placeGain's share.
+F.FIRE_FAMILIES = { "dry", "cure", "under", "rawSpoil", "thaw", "hangWarm" }
+F.FIRE_ZERO = { cold = true, hardFrost = true, saltSpoil = true }
+F.FIRE_MODES = { Banked = Fire.EMBERS, Stoked = Fire.PLACE }
+-- Each rack place by a fire, and the Core place word its fire place is named from (a shut room's is the plain fire place).
+F.FIRE_PLACE_WORDS = { Open = "Open", Covered = "Covered", Aired = "AiredRoom", Room = "" }
+for _, family in ipairs(F.FIRE_FAMILIES) do
+    for mode in pairs(F.FIRE_MODES) do
+        local keys = {}
+        for place in pairs(F.FIRE_PLACE_WORDS) do keys[place] = family .. "Fire" .. place .. mode end
+        F.TOTALS[family .. mode] = keys
+    end
+end
 
 -- A family's key at a place, or nil.
 function F.totalKey(family, place)
@@ -203,6 +234,12 @@ for family, keys in pairs(F.TOTALS) do
     end
     FAMILY_KEYS[family] = familyKeys
 end
+-- A family's marks cover its by-the-fire totals too, so marking a family marks them all.
+for _, family in ipairs(F.FIRE_FAMILIES) do
+    for mode in pairs(F.FIRE_MODES) do
+        for _, key in ipairs(FAMILY_KEYS[family .. mode]) do table.insert(FAMILY_KEYS[family], key) end
+    end
+end
 F.FAMILY_KEYS = FAMILY_KEYS
 
 -- A stack's or tub's mark for a total: what the total stood at its last look ("open" is marked as lastOpen).
@@ -219,6 +256,44 @@ function F.gain(modData, ledger, family, place)
     if not key then return 0 end
     local total = ledger[key] or 0
     return total - (modData[MARKS[key]] or total)
+end
+
+-- What a family at a place has added since the last look for a piece that stood part of it by a fire (modData.fireShare
+-- of the stretch, the fire's mode in modData.fireMode, F.notePieceFire): the fire's totals for that share, the place's
+-- own for the rest, as TP Core's Fireside.catchUp splits a stretch. A family the fire stops gives nothing for its share.
+function F.placeGain(modData, ledger, family, place)
+    local gain = F.gain(modData, ledger, family, place)
+    local share = modData.fireShare
+    if not share or share <= 0 then return gain end
+    local fireGain = 0
+    if F.TOTALS[family .. (modData.fireMode or "")] then
+        fireGain = F.gain(modData, ledger, family .. modData.fireMode, place)
+    elseif not F.FIRE_ZERO[family] then
+        return gain
+    end
+    return gain * (1 - share) + fireGain * share
+end
+
+-- Whether a piece stands by a fire now (noted at its last look, its fuel not yet out), and the fire's mode.
+function F.byFire(modData, now)
+    if not modData.fireMode then return false end
+    now = now or getGameTime():getWorldAgeHours()
+    return modData.fireUntil == nil or modData.fireUntil > now, modData.fireMode
+end
+
+-- Notes at a look whether a piece stands by a fire (fireside: { mode = "Banked" or "Stoked", untilHour } from TP Core's
+-- Rack.now, or nil) and the share of the stretch since the last look it stood by the fire noted at that look.
+function F.notePieceFire(modData, fireside, from, now)
+    modData.fireShare = nil
+    if modData.fireMode and now > from then
+        local untilHour = math.min(modData.fireUntil or now, now)
+        modData.fireShare = math.max(math.min((untilHour - from) / (now - from), 1), 0)
+    end
+    return function()
+        modData.fireShare = nil
+        modData.fireMode = fireside and fireside.mode or nil
+        modData.fireUntil = fireside and fireside.untilHour or nil
+    end
 end
 
 -- Marks every total of the families named, at every place, so the next look adds only what came since, wherever
@@ -243,7 +318,7 @@ function F.newLedger(now)
     return ledger
 end
 -- The last total a new ledger has: getLedger fills in a table without it.
-local NEWEST_TOTAL = "thawBasement"
+local NEWEST_TOTAL = "hangWarmFireRoomStoked"
 
 -- Adds rate x hours to a total and keeps its rate.
 local function add(ledger, key, rate, hours)
@@ -283,7 +358,7 @@ end
 
 -- Adds a salt stack's muggy-season spoiling since its last look, by its place, and marks every place's total.
 local function addSaltSpoil(modData, ledger, exempt)
-    local spoil = F.gain(modData, ledger, "saltSpoil", F.ledgerPlace(modData))
+    local spoil = F.placeGain(modData, ledger, "saltSpoil", F.ledgerPlace(modData))
     F.mark(modData, ledger, { "saltSpoil" })
     return exempt and 0 or spoil / F.SALT_SPOIL_HOURS
 end
@@ -407,6 +482,29 @@ function F.advance(ledger, now, weather)
     -- A muggy season spoils salt fish and charque in still air only: moving air (the open, a roof, an aired room)
     -- keeps the skin dry. The Smokehouse by the season's mean (mould and rancid fat come of days of damp warmth, not
     -- one hot afternoon), a shut room (22 C on the grid is not over the limit) and a basement (never) by their own.
+    -- Dry curing meat spoiling in warm air, by each place's temperature (F.hangWarmRate).
+    add(ledger, "hangWarmOpen", F.hangWarmRate(weather.temperature), hours)
+    add(ledger, "hangWarmCovered", F.hangWarmRate(roof), hours)
+    for _, place in ipairs({ "Basement", "Room", "Aired" }) do
+        add(ledger, F.TOTALS.hangWarm[place], F.hangWarmRate(temperatures[place]), hours)
+    end
+    -- By a fire, banked and stoked, at each place a rack stands by one (F.FIRE_FAMILIES): Core's fireside temperature,
+    -- the air's humidity halved for every 10 C the fire adds (as the Smokehouse's, F.liftedRates), the wind as outdoors.
+    local baseC = { Open = weather.temperature, Covered = roof, Aired = aired, Room = temperatures.Room }
+    for mode, firePlace in pairs(F.FIRE_MODES) do
+        for place, word in pairs(F.FIRE_PLACE_WORDS) do
+            local celsius = Weather.placeTemperature(ledger, firePlace .. word)
+            local lift = math.max(celsius - baseC[place], 0)
+            local fireAir = F.airRate(weather.humidity * 0.5 ^ (lift / 10))
+            add(ledger, F.TOTALS["dry" .. mode][place], math.max(F.temperatureRate(celsius) * fireAir, minRate), hours)
+            add(ledger, F.TOTALS["cure" .. mode][place], F.dryCureRate(celsius) * fireAir, hours)
+            add(ledger, F.TOTALS["under" .. mode][place], F.underCureRate(celsius), hours)
+            add(ledger, F.TOTALS["thaw" .. mode][place], F.rawAgeRate(celsius), hours)
+            add(ledger, F.TOTALS["hangWarm" .. mode][place], F.hangWarmRate(celsius), hours)
+            addRawSpoil(ledger, F.TOTALS["rawSpoil" .. mode][place], celsius, hours)
+            ledger[F.TOTALS["cure" .. mode][place] .. "C"] = celsius
+        end
+    end
     local humid = ledger.seasonHumidity > F.SALT_SPOIL_HUMIDITY
     ledger.saltSpoilOn = ledger.seasonTemperature > F.SALT_SPOIL_ABOVE and humid
     if ledger.saltSpoilOn then ledger.saltSpoil = ledger.saltSpoil + hours end
@@ -426,8 +524,12 @@ function F.scorching(modData, temperature)
         and (modData.dried or 0) < F.SALT_FRESH_UNTIL * F.DRY_HOURS
 end
 
--- A total's rate now at a stack's place, 0 if the family has none there.
-local function rateAt(ledger, family, place)
+-- A total's rate now at a stack's place, 0 if the family has none there; by a fire (F.byFire), the fire's.
+local function rateAt(ledger, family, place, modData)
+    local near, mode = false, nil
+    if modData then near, mode = F.byFire(modData) end
+    if near and F.TOTALS[family .. mode] then family = family .. mode end
+    if near and F.FIRE_ZERO[family] then return 0 end
     local key = F.totalKey(family, place)
     return key and ledger[key .. "Rate"] or 0
 end
@@ -458,15 +560,15 @@ function F.stackStatus(isCold, modData, ledger)
         rate, reason = 0, "Shut"
     elseif isCold and F.sheltered(modData) then
         rate, reason = 0, "Roof"
-    elseif isCold and temperature > F.COLD_LIMIT then
+    elseif isCold and (temperature > F.COLD_LIMIT or F.byFire(modData)) then
         rate, reason = 0, "TooWarm"
     elseif isCold then
         rate = rateAt(ledger, "cold", place)
         if rate <= 0 and place == "Open" then reason = "Rain" end
     else
         -- A burning Stone Hearth warms a Smokehouse stack's air (F.smokeStep).
-        rate = rateAt(ledger, "dry", place)
-        if F.sheltered(modData) then rate = fireRate(modData, rate, ledger.stokedRate, ledger.bankedRate) end
+        rate = rateAt(ledger, "dry", place, modData)
+        if F.inShed(modData) then rate = fireRate(modData, rate, ledger.stokedRate, ledger.bankedRate) end
         if rate <= 0 and place == "Open" then reason = "Rain" end
     end
     local dried = modData.dried or 0
@@ -477,8 +579,8 @@ function F.stackStatus(isCold, modData, ledger)
         hoursLeft = rate > 0 and math.max(hours - dried, 0) / rate or nil,
         spoiled = math.min(modData.spoiled or 0, 1),
         -- Unsalted fish by the totals its step reads, each by its place's temperature.
-        spoiling = (isCold and ledger[F.totalKey("rawSpoil", place) .. "On"]
-            or not isCold and F.muggy(ledger, place)) == true,
+        spoiling = (isCold and ledger[F.totalKey(F.byFire(modData) and "rawSpoil" .. modData.fireMode or "rawSpoil", place) .. "On"]
+            or not isCold and not F.byFire(modData) and F.muggy(ledger, place)) == true,
         scorching = not isCold and F.scorching(modData, temperature),
     }
 end
@@ -487,6 +589,7 @@ end
 -- the *TemperatureWord functions, F.windWord).
 F.WORDS = {
     spoilingWarm = "IGUI_TraditionalPreservationFishMeat_SpoilingWarm",
+    spoilingTooWarm = "IGUI_TraditionalPreservationFishMeat_SpoilingTooWarm",
     spoilingMuggy = "IGUI_TraditionalPreservationFishMeat_SpoilingMuggy",
     spoilingSun = "IGUI_TraditionalPreservationFishMeat_SpoilingSun",
     spoiled = "IGUI_TraditionalPreservationFishMeat_Spoiled",
@@ -511,6 +614,7 @@ F.WORDS = {
 -- nothing to say: what is spoiling it now (the season, or hot sun), else just how much has gone.
 function F.spoilWarning(status, isCold)
     if status.spoiling then
+        if status.spoilingWarm then return F.WORDS.spoilingTooWarm end
         return isCold and F.WORDS.spoilingWarm or F.WORDS.spoilingMuggy
     end
     if status.scorching then return F.WORDS.spoilingSun end
@@ -564,7 +668,7 @@ function F.charqueStatus(modData, ledger)
     elseif F.shut(modData) then
         rate, reason = 0, "Shut"
     elseif curing then
-        rate = rateAt(ledger, "cure", place)
+        rate = rateAt(ledger, "cure", place, modData)
         if place == "Shed" and modData.burning then
             rate = fireRate(modData, rate, ledger.dryCureStokedRate, ledger.dryCureBankedRate)
             lift = modData.burning == Fire.STOKED and F.STOKED_LIFT or F.BANKED_LIFT
@@ -576,19 +680,24 @@ function F.charqueStatus(modData, ledger)
     end
     if rate <= 0 and not reason then reason = "TooCold" end
     local dried, hours = modData.dried or 0, F.meatHours(modData)
+    local near, mode = F.byFire(modData)
+    local fireC = near and curing and place ~= "Shed" and ledger[F.totalKey("cure" .. mode, place) .. "C"] or nil
+    -- Too warm for dry curing on a rack (F.HANG_WARM_ABOVE): spoiling now.
+    local warmSpoiling = curing and place ~= "Shed" and rateAt(ledger, "hangWarm", place, modData) > 0
     return {
         progress = math.min(dried / hours, 1),
         rate = rate,
         reason = reason,
         hoursLeft = rate > 0 and math.max(hours - dried, 0) / rate or nil,
         spoiled = math.min((modData.spoiled or 0) + (modData.underSpoiled or 0), 1),
-        spoiling = not curing and F.muggy(ledger, place),
+        spoiling = not curing and F.muggy(ledger, place) or warmSpoiling,
+        spoilingWarm = warmSpoiling,
         scorching = false,
         dryCuring = curing,
         -- Corned meat in the shed, and the shed's temperature it spoils by: the place's own (Core's; the
         -- Smokehouse's an open roof's), or with the fire burning the day's and the fire's.
         underSalted = curing and modData.underCured == true,
-        shedTemperature = curing and lift == 0 and PLACE_WORDS[place] and F.ownTemperature(ledger, PLACE_WORDS[place])
+        shedTemperature = fireC or curing and lift == 0 and PLACE_WORDS[place] and F.ownTemperature(ledger, PLACE_WORDS[place])
             or (ledger.temperature or 0) + lift,
     }
 end
@@ -633,9 +742,9 @@ end
 -- The totals each kind of stack reads, marked at its start and at every look.
 local SALT_FAMILIES = { "dry", "saltSpoil", "heat" }
 local COLD_FAMILIES = { "cold", "hardFrost", "rawSpoil", "coldWet" }
-local MEAT_FAMILIES = { "charque", "charqueRain", "saltSpoil", "cure", "under", "hotOnly" }
+local MEAT_FAMILIES = { "charque", "charqueRain", "saltSpoil", "cure", "under", "hotOnly", "hangWarm" }
 local STACK_FAMILIES = { "dry", "saltSpoil", "heat", "cold", "hardFrost", "rawSpoil", "coldWet", "charque", "charqueRain",
-    "cure", "under", "hotOnly" }
+    "cure", "under", "hotOnly", "hangWarm" }
 
 -- Marks every total a new stack reads, and every total a new tub batch reads.
 function F.markStack(modData, ledger)
@@ -691,7 +800,7 @@ function F.saltStep(modData, ledger)
     if place == "Open" and vulnerability > 1 - F.SALT_FRESH_UNTIL then
         damage = heat / F.HEAT_DAMAGE_HOURS * F.HEAT_DAMAGE * vulnerability
     end
-    modData.dried = modData.dried + F.gain(modData, ledger, "dry", place)
+    modData.dried = modData.dried + F.placeGain(modData, ledger, "dry", place)
     local spoiled = (modData.spoiled or 0) + addSaltSpoil(modData, ledger)
     if damage > 0 and spoiled < F.DAMAGE_CAP then spoiled = math.min(spoiled + damage, F.DAMAGE_CAP) end
     modData.spoiled = spoiled
@@ -706,15 +815,15 @@ end
 function F.coldStep(modData, ledger)
     local place = F.ledgerPlace(modData)
     local vulnerability = 1 - math.min(modData.dried / F.COLD_DRY_HOURS, 1)
-    local frost = F.gain(modData, ledger, "hardFrost", place)
+    local frost = F.placeGain(modData, ledger, "hardFrost", place)
     local wet = F.gain(modData, ledger, "coldWet", place)
     local damage = 0
     if vulnerability > 1 - F.FRESH_UNTIL then
         damage = frost / F.FREEZE_DAMAGE_HOURS * F.FREEZE_DAMAGE
         if place == "Open" then damage = damage + wet / F.WET_DAMAGE_HOURS * F.WET_DAMAGE end
     end
-    modData.dried = modData.dried + F.gain(modData, ledger, "cold", place)
-    local warmSpoil = F.gain(modData, ledger, "rawSpoil", place)
+    modData.dried = modData.dried + F.placeGain(modData, ledger, "cold", place)
+    local warmSpoil = F.placeGain(modData, ledger, "rawSpoil", place)
     -- Warmth rots the wet flesh: once a skin has formed and the fish dries on, it does less and less (step I:
     -- by its wetness squared, so a half-dry stack takes a quarter and a nearly dry one almost none).
     local spoiled = modData.spoiled + warmSpoil / F.RAW_SPOIL_HOURS * vulnerability * vulnerability
@@ -748,8 +857,10 @@ end
 -- dries, and Corned meat spoils as in the shed.
 local function dryCureStep(modData, ledger)
     local place = F.ledgerPlace(modData)
-    local dried = F.gain(modData, ledger, "cure", place)
-    local under = F.gain(modData, ledger, "under", place)
+    local dried = F.placeGain(modData, ledger, "cure", place)
+    local under = F.placeGain(modData, ledger, "under", place)
+    -- Too warm, it spoils (F.HANG_WARM_ABOVE); the Smokehouse's fire runs are its own.
+    if place ~= "Shed" then modData.spoiled = (modData.spoiled or 0) + F.placeGain(modData, ledger, "hangWarm", place) end
     -- Poultry and rabbit never dry: they wait for a cook, spoiling faster than red meat.
     if modData.hotOnly then dried, under = 0, F.gain(modData, ledger, "hotOnly", place) end
     modData.dried = modData.dried + dried

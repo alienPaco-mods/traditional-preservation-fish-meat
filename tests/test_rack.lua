@@ -310,4 +310,54 @@ stale.state.staleAt = hours
 check("a link gone stale before its smoke shows as itself", T.pieceOutputType(stale) == T.BLOOD_SAUSAGE)
 check("the Smokehouse is no rack for the World yet (S4)", T.CHAMBER_HANGER.closed and T.RACK_LIMITS.chamber ~= nil)
 
+-- By a fire (TP Core's Rack.firesideOf): a rack within reach of a lit or banked fire dries by the fire's warmth.
+local Rack = require "TraditionalPreservationCore/Rack"
+local FROSTY = { temperature = -5, humidity = 0.6, precipitation = 0, wind = 0.3 }
+local BANKED, STOKED = { mode = "Banked" }, { mode = "Stoked" }
+local function byFire(item, place, fireside, stretch)
+    local holder = {}
+    local piece = T.hangPiece(holder, item, place, ledger, hours)
+    Rack.update(holder, place, hours, nil, ledger, fireside)
+    hours = hours + stretch
+    T.advance(ledger, hours, FROSTY)
+    Rack.update(holder, place, hours, nil, ledger, fireside)
+    return piece
+end
+local function countryCut()
+    local cut = newFood(MEAT, { ActualWeight = 1 }, 1)
+    cut:getModData().longCure = true
+    return cut
+end
+local shutNoFire = byFire(countryCut(), "Sheltered", nil, 48)
+check("a shut room with no fire dries nothing", shutNoFire.state.dried == 0)
+local shutBanked = byFire(countryCut(), "Sheltered", BANKED, 48)
+check("by a banked fire a shut room dry cures (24 C: full speed less the air's)", shutBanked.state.dried > 30
+    and shutBanked.state.fireMode == "Banked")
+check("and 24 C spoils nothing", (shutBanked.state.spoiled or 0) == 0)
+local shutStoked = byFire(countryCut(), "Sheltered", STOKED, 48)
+check("by a stoked fire (28 C) it spoils a little: over 25 C", near(shutStoked.state.spoiled, 48 * T.hangWarmRate(28)))
+local cellar = byFire(countryCut(), "Basement", nil, 48)
+check("the basement spoils nothing in winter", (cellar.state.spoiled or 0) == 0)
+local airedBanked = byFire(countryCut(), "AiredRoom", BANKED, 48)
+local airedCold = byFire(countryCut(), "AiredRoom", nil, 48)
+check("an aired room by a banked fire: its air plus 10 C, so it dries at -5 C outside", airedBanked.state.dried > 0
+    and airedCold.state.dried == 0)
+local saltBanked = byFire(fish(PRESSED, 1), "Sheltered", BANKED, 48)
+check("salt fish dries by the fire too", saltBanked.state.dried > 0)
+local guttedBanked = byFire(fish(GUTTED, 1), "Sheltered", BANKED, 24)
+check("gutted fish by a fire: no cold drying, and it rots in the warmth", guttedBanked.state.dried == 0
+    and guttedBanked.state.spoiled > 0)
+-- A fire that ran out half way: half the stretch at the fire's warmth, the rest at the shut room's (nothing).
+local holder = {}
+local halfPiece = T.hangPiece(holder, countryCut(), "Sheltered", ledger, hours)
+Rack.update(holder, "Sheltered", hours, nil, ledger, { mode = "Banked", untilHour = hours + 24 })
+hours = hours + 48
+T.advance(ledger, hours, FROSTY)
+Rack.update(holder, "Sheltered", hours, nil, ledger, nil)
+check("its fuel out half way: half the fire's drying", near(halfPiece.state.dried, shutBanked.state.dried / 2)
+    and halfPiece.state.fireMode == nil)
+check("the window: by a banked fire a shut room isn't 'Shut', and dry curing shows the fire's rate",
+    not T.shut(shutBanked.state) and T.charqueStatus(shutBanked.state, ledger).rate > 0
+    and T.charqueStatus(shutBanked.state, ledger).shedTemperature == 24)
+
 H.done()

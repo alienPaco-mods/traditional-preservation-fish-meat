@@ -15,6 +15,9 @@ end
 
 -- Engine stand-ins
 function isClient() return false end
+-- TP Core's scan for stations built this session (Station.players): no players here.
+function isServer() return false end
+function getNumActivePlayers() return 0 end
 ComponentType = { Resources = "Resources", CraftLogic = "CraftLogic", DryingCraftLogic = "DryingCraftLogic" }
 ResourceIO = { Input = "Input", Output = "Output" }
 ResourceType = { Item = "Item" }
@@ -267,7 +270,7 @@ check("a look brings the cure up to now, where the tub stands", record.stage == 
 check("other mods' objects aren't tracked", W.track(station("carpentry_02_122", 4, true, {}, {}, {})) == nil)
 
 -- The stale-station fix: once its chunk unloads the cell no longer returns its square, though the object keeps it.
-cellSquares["2,0,0"] = {}
+cellSquares["2,0,0"] = { getObjects = function() return { size = function() return 0 end } end }
 yard.sprites = {}
 outdoors.progress = 0.9
 tick(30)

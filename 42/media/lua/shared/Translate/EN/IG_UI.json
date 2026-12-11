@@ -44,6 +44,7 @@
   "IGUI_TraditionalPreservationFishMeat_WindLight": "Light breeze",
   "IGUI_TraditionalPreservationFishMeat_WindGood": "Good drying wind",
   "IGUI_TraditionalPreservationFishMeat_SpoilingWarm": "Spoiling (Warm season), %1",
+  "IGUI_TraditionalPreservationFishMeat_SpoilingTooWarm": "Spoiling (Too warm), %1",
   "IGUI_TraditionalPreservationFishMeat_SpoilingMuggy": "Spoiling (Muggy season), %1",
   "IGUI_TraditionalPreservationFishMeat_SpoilingSun": "Spoiling (Hot sun), %1",
   "IGUI_TraditionalPreservationFishMeat_SpoilingWarmCure": "Spoiling (Warm cure), %1",
