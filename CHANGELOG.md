@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.144
+- The rack window's fire reading moved to TP Core (`RackUI.fireView`, Core 0.1.117), so it shows on every rack, empty or
+  holding any kind.
+
 ## 0.4.143
 - **Dry curing's warm spoil, true to life** (user, 2026-12-26): from 20 C (was 25), by the square of the warmth (a fresh
   piece rotten in a week at 30 C) and by how wet the piece still is, squared, so the risk is the first weeks'. A banked
