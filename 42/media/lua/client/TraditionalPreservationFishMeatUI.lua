@@ -5,6 +5,8 @@
 local UI = require "TraditionalPreservationCore/UI"
 local Transfer = require "TraditionalPreservationCore/Transfer"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
+local Frost = require "TraditionalPreservationCore/Frost"
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local Weather = require "TraditionalPreservationCore/Weather"
 local Tiles = require "TraditionalPreservationFishMeat/Tiles"
@@ -67,8 +69,34 @@ KeepingTooltip.add(F.KEPT_TYPES, function(item)
     return KeepingTooltip.keeperLines(keeper, item)
 end)
 
--- Loose raw meat and fish catch up on their frost whenever they are looked at or moved (TP Core's PlaceKeepingUI).
+-- Loose raw meat and fish catch up on their keeping whenever they are looked at or moved (TP Core's PlaceKeepingUI).
 PlaceKeepingUI.watch({ keep = F.keepFrozen }, F.frostKeptTypes())
+
+-- Raw meat and fish say how long they keep where they are, on the raw curve (F.rawAgeRate at the place's temperature:
+-- "Keeps here, frozen" at -6 C, not vanilla's 48 hours; user, 2026-12-20). A powered fridge or freezer is vanilla's,
+-- as are cooked and burnt pieces and the setting off.
+function F.rawForecast(item, place)
+    if not instanceof(item, "Food") or item:isRotten() or item:isCooked() or item:isBurnt() then return nil end
+    local offAge, offAgeMax = item:getOffAge(), item:getOffAgeMax()
+    if not offAgeMax or offAgeMax >= 1e8 then return nil end
+    place = place or FluidAgeing.placeOfItem(item)
+    local celsius, rate
+    if place == FluidAgeing.FRIDGE or place == FluidAgeing.FREEZER or not F.frostKeepsMeat() then
+        rate = FluidAgeing.vanillaRate(place)
+        celsius = place == FluidAgeing.FRIDGE and FluidAgeing.FRIDGE_C or nil
+    else
+        celsius = Weather.placeTemperature(Frost.ledger(), place)
+        rate = F.rawAgeRate(celsius) * FluidAgeing.foodRotSpeed()
+    end
+    local age = item:getAge()
+    local function days(left) return rate > 0 and math.max(left, 0) / rate or math.huge end
+    return { place = place, celsius = celsius, rate = rate, stale = age < offAge and days(offAge - age) or nil,
+        rotten = days(offAgeMax - age) }
+end
+KeepingTooltip.add(F.frostKeptTypes(), function(item)
+    local forecast = F.rawForecast(item)
+    return forecast and KeepingTooltip.forecastLines(forecast) or nil
+end)
 
 -- Rinse at Sink: the Rinse recipe takes carried water, and this takes it from the nearest sink, bathtub, barrel or
 -- well of clean water, walking there. It goes in the fish's own submenu, beside the recipe, for every selected fish.

@@ -237,4 +237,31 @@ package.loaded["TraditionalPreservationCore/Weather"].placeOf = realPlaceOf
 
 check("the Stockfish Pallet has its own loot-window icon, not vanilla's shelves",
     ContainerButtonIcons.stockfishpallet == "media/textures/Container_StockfishPallet.png")
+-- A raw piece's keeping forecast: the raw curve at its place's temperature; frozen it keeps; a fridge is vanilla's.
+do
+    local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+    local Weather = require "TraditionalPreservationCore/Weather"
+    local steak = { age = 0 }
+    function steak:isRotten() return false end
+    function steak:isCooked() return false end
+    function steak:isBurnt() return false end
+    function steak:getOffAge() return 2 end
+    function steak:getOffAgeMax() return 4 end
+    function steak:getAge() return self.age end
+    if not getGameTime then H.installClock(0) end
+    if not ModData then H.installModData() end
+    local wasInstanceof = instanceof
+    instanceof = function() return true end
+    local placeTemperature = Weather.placeTemperature
+    Weather.placeTemperature = function() return -6 end
+    local frozen = F.rawForecast(steak, "Open")
+    Weather.placeTemperature = function() return 4 end
+    local cold = F.rawForecast(steak, "Basement")
+    Weather.placeTemperature = placeTemperature
+    check("raw meat at -6 C keeps", frozen.rate == 0 and frozen.rotten == math.huge and frozen.celsius == -6)
+    check("at 4 C, fresh 10 days of its 2", math.abs(cold.stale - 10) < 1e-6 and math.abs(cold.rotten - 20) < 1e-6)
+    check("in a powered fridge vanilla's own", F.rawForecast(steak, FluidAgeing.FRIDGE).rate == FluidAgeing.vanillaRate(FluidAgeing.FRIDGE))
+    instanceof = wasInstanceof
+end
+
 H.done()

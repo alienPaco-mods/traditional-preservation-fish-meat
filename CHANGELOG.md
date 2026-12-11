@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.129
+- **Raw meat and fish say how long they keep where they are** (user, 2026-12-20 in game: a Brisket at -6 C read "Fresh
+  for 48 hours here", vanilla's warm room). Their tooltip goes by the raw curve at the place's temperature
+  (`F.rawForecast`: frozen "keeps here", 10 days of a steak's 2 at 4 C); a powered fridge or freezer, cooked and burnt
+  pieces and the setting off read vanilla's clock. test_ui.
+
 ## 0.4.128
 - **The floor drop keeps what the inventory holds** (user, 2026-12-11 in game: at 13.1 of 12 everything went on the
   floor, though a character carries 50). It compared with `getMaxWeight`, about 12, where being encumbered starts; now
