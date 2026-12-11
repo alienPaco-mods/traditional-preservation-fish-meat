@@ -104,7 +104,8 @@ piece = hungThrough(fish(GUTTED, 1.5),
       { 24, { temperature = 4, humidity = 0.8, precipitation = 1 }, "Open" }, { 30, { temperature = 12, humidity = 0.5, precipitation = 0 }, "Covered" } })
 check("cold fish: dried and spoiled as a stack did", gave(piece, 62.4, 0.6872949219, 0, 0.08125))
 piece = hungThrough(newFood(MEAT, { ActualWeight = 0.4 }, 1), WEEK)
-check("charque: dried, and under-salted in the room, as a stack did", gave(piece, 120.544, 0, 0.2113703637, 1) and piece.state.cureNeed == 490)
+-- Its day in a shut room a little over 20 C dry curing (still air) costs a touch of keeping since 0.4.143 (F.hangWarmRate).
+check("charque: dried, and under-salted in the room, as a stack did", gave(piece, 120.544, 0.0010960179, 0.2113703637, 1) and piece.state.cureNeed == 490)
 local cured = newFood(MEAT, { ActualWeight = 0.8 }, 0)
 cured:getModData().longCure = true
 piece = hungThrough(cured, { { 100, MILD, "Covered" }, { 200, { temperature = 8, humidity = 0.5, precipitation = 0 }, "Covered" } })
@@ -333,9 +334,20 @@ check("a shut room with no fire dries nothing", shutNoFire.state.dried == 0)
 local shutBanked = byFire(countryCut(), "Sheltered", BANKED, 48)
 check("by a banked fire a shut room dry cures (24 C: full speed less the air's)", shutBanked.state.dried > 30
     and shutBanked.state.fireMode == "Banked")
-check("and 24 C spoils nothing", (shutBanked.state.spoiled or 0) == 0)
+check("24 C spoils a fresh cut a little: over 20 C, by the square of the warmth", near(shutBanked.state.spoiled, 48 * T.hangWarmRate(24))
+    and shutBanked.state.spoiled < 0.1)
 local shutStoked = byFire(countryCut(), "Sheltered", STOKED, 48)
-check("by a stoked fire (28 C) it spoils a little: over 25 C", near(shutStoked.state.spoiled, 48 * T.hangWarmRate(28)))
+check("28 C four times as fast as 24 C", near(shutStoked.state.spoiled, 4 * shutBanked.state.spoiled))
+check("30 C rots a fresh piece in about a week", near(T.hangWarmRate(30) * 168, 1) and T.hangWarmRate(20) == 0)
+local halfDry = countryCut()
+local halfHolder = {}
+local halfDried = T.hangPiece(halfHolder, halfDry, "Sheltered", ledger, hours)
+Rack.update(halfHolder, "Sheltered", hours, nil, ledger, BANKED)
+halfDried.state.dried = halfDried.state.cureNeed / 2
+hours = hours + 48
+T.advance(ledger, hours, FROSTY)
+Rack.update(halfHolder, "Sheltered", hours, nil, ledger, BANKED)
+check("half dried, a quarter as fast: the wet core is what spoils", near(halfDried.state.spoiled, shutBanked.state.spoiled / 4))
 local cellar = byFire(countryCut(), "Basement", nil, 48)
 check("the basement spoils nothing in winter", (cellar.state.spoiled or 0) == 0)
 local airedBanked = byFire(countryCut(), "AiredRoom", BANKED, 48)

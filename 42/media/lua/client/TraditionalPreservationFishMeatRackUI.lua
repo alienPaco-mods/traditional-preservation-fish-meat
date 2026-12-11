@@ -253,10 +253,11 @@ function RackUI.view(rack, hanger, place, ledger, now, fire)
         temperature = Smokehouse.temperature(ledger, fire)
         if Smokehouse.lift(fire) > 0 then placeNote = getText("IGUI_TraditionalPreservationCore_SmokehouseFire_" .. fire) end
     else
-        -- A rack by a fire (noted on its pieces at the look, F.byFire): the fire's warmth there, as the pieces dry by it.
-        local state = rack.pieces and rack.pieces[1] and rack.pieces[1].state
-        local near, mode = false, nil
-        if state then near, mode = F.byFire(state, now) end
+        -- A rack by a fire (TP Core's Rack.now notes it on the rack, rack.fireside): the fire's warmth there, as the
+        -- pieces dry by it, empty or not.
+        local fireside = rack.fireside
+        local near = fireside ~= nil and (fireside.untilHour == nil or fireside.untilHour > (now or 0))
+        local mode = fireside and fireside.mode
         local word = near and F.FIRE_PLACE_WORDS[F.ledgerPlace({ place = place })]
         if word then
             temperature = Weather.placeTemperature(ledger, F.FIRE_MODES[mode] .. word)

@@ -242,13 +242,16 @@ F.WARM_CURE_SHARE = 0.25
 F.LONG_CURE_ABOVE = 10
 F.LONG_CURE_ROT_AT = 15
 F.LONG_CURE_ROT_HOURS = 504
--- Meat dry curing on a rack (not the Smokehouse, whose fire runs are its own) spoils in warm air: above HANG_WARM_ABOVE
--- in step with the warmth, rotten after HANG_WARM_ROT_HOURS at HANG_WARM_ROT_AT (user, 2026-12-26: "realistically it
--- would spoil over a temperature"). A cellar's 10 to 15 C is the ideal; a banked kitchen fire's 24 C is safe, a stoked
--- one's 28 C costs about a third of the keeping over a cut's three weeks, a 30 C summer porch half.
-F.HANG_WARM_ABOVE = 25
-F.HANG_WARM_ROT_AT = 35
-F.HANG_WARM_ROT_HOURS = 504
+-- Meat dry curing on a rack (not the Smokehouse, whose fire runs are its own) spoils in warm air (user, 2026-12-26:
+-- "realistically it would spoil over a temperature", then "true to life"): above HANG_WARM_ABOVE, by the square of the
+-- warmth over it, a fresh piece rotten after HANG_WARM_ROT_HOURS at HANG_WARM_ROT_AT; and by its wetness squared, as
+-- cold fish rots (F.vulnerability): the wet core is what spoils, so the risk is the first weeks', and a piece mostly
+-- dried tolerates heat (country hams aged through the summer). A cellar's 10 to 15 C is the ideal. A banked kitchen
+-- fire's 24 C costs a fresh cut about a tenth of its keeping over its first week and a fifth over its whole drying;
+-- 30 C rots a fresh piece in a week; half dried, a quarter as fast.
+F.HANG_WARM_ABOVE = 20
+F.HANG_WARM_ROT_AT = 30
+F.HANG_WARM_ROT_HOURS = 168
 -- The tub in the cold (realism pass): salt moves slowly near freezing, and the old rule added a day
 -- of cure for each day the meat froze. The cure goes by the tub's place temperature, { C, speed } joined by straight
 -- lines: full from 2 C, half at -5, a quarter from -10 (a brine doesn't freeze solid).

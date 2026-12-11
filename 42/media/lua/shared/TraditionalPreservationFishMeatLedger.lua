@@ -73,11 +73,11 @@ function F.tubCureRate(celsius)
     return Weather.curve(F.TUB_CURE_POINTS, celsius)
 end
 
--- Dry curing meat's spoiling in warm air, the share of its keeping lost an hour (F.HANG_WARM_ABOVE).
+-- Dry curing meat's spoiling in warm air, the share of a fresh piece's keeping lost an hour (F.HANG_WARM_ABOVE).
 function F.hangWarmRate(celsius)
     local warmth = celsius - F.HANG_WARM_ABOVE
     if warmth <= 0 then return 0 end
-    return warmth / (F.HANG_WARM_ROT_AT - F.HANG_WARM_ABOVE) / F.HANG_WARM_ROT_HOURS
+    return (warmth / (F.HANG_WARM_ROT_AT - F.HANG_WARM_ABOVE)) ^ 2 / F.HANG_WARM_ROT_HOURS
 end
 
 -- Dry curing's rate by temperature: nothing at MEAT_FREEZE_C and below (the meat frozen), DRY_CURE_FROST_RATE at
@@ -857,10 +857,14 @@ end
 -- dries, and Corned meat spoils as in the shed.
 local function dryCureStep(modData, ledger)
     local place = F.ledgerPlace(modData)
+    -- Too warm, it spoils (F.HANG_WARM_ABOVE), by how wet it still is, squared (taken before this look's drying, as
+    -- cold fish's); the Smokehouse's fire runs are their own.
+    if place ~= "Shed" then
+        local wet = 1 - math.min((modData.dried or 0) / (modData.cureNeed or 1), 1)
+        modData.spoiled = (modData.spoiled or 0) + F.placeGain(modData, ledger, "hangWarm", place) * wet * wet
+    end
     local dried = F.placeGain(modData, ledger, "cure", place)
     local under = F.placeGain(modData, ledger, "under", place)
-    -- Too warm, it spoils (F.HANG_WARM_ABOVE); the Smokehouse's fire runs are its own.
-    if place ~= "Shed" then modData.spoiled = (modData.spoiled or 0) + F.placeGain(modData, ledger, "hangWarm", place) end
     -- Poultry and rabbit never dry: they wait for a cook, spoiling faster than red meat.
     if modData.hotOnly then dried, under = 0, F.gain(modData, ledger, "hotOnly", place) end
     modData.dried = modData.dried + dried

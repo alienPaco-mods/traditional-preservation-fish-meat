@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.143
+- **Dry curing's warm spoil, true to life** (user, 2026-12-26): from 20 C (was 25), by the square of the warmth (a fresh
+  piece rotten in a week at 30 C) and by how wet the piece still is, squared, so the risk is the first weeks'. A banked
+  kitchen fire's 24 C costs a fresh cut about a fifth of its keeping over its drying; two weeks in the basement first
+  halves it.
+- An empty rack by a fire shows the fire's temperature too (TP Core's `rack.fireside`); it showed the room's.
+
 ## 0.4.142
 - **Racks by a fire** (user, 2026-12-26: "place inconsistency"): a Frame, Beam or Gantry within 2 tiles of a lit or
   banked fire dries by its warmth, as the Drying Cloth, barrels and cultures already did: a shut room holds the fire's

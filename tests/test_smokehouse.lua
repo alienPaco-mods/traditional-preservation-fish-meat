@@ -464,7 +464,10 @@ check("a muggy July shut room (stuffy, over 22 C) spoils salt fish; a cellar, a 
     and cellarSalt.spoiled == 0 and porchSalt.spoiled == 0 and airedSalt.spoiled == 0
     and F.stackStatus(false, roomSalt, july).spoiling and not F.stackStatus(false, cellarSalt, july).spoiling
     and not F.stackStatus(false, airedSalt, july).spoiling)
-check("dry curing in the same room is spared", roomHam.spoiled == 0 and not F.charqueStatus(roomHam, july).spoiling)
+local hamStatus = F.charqueStatus(roomHam, july)
+check("dry curing in the same room is spared the muggy season, but over 20 C it is too warm",
+    roomHam.spoiled == 0 and hamStatus.spoiling and hamStatus.spoilingWarm
+    and F.spoilWarning(hamStatus, false) == F.WORDS.spoilingTooWarm)
 
 -- Poultry and rabbit (0.4.34): hot smoke only. A whole bird counts as its timing weight; a stack never dries, its run
 -- starts again when broken, and it spoils as under-salted meat HOT_ONLY_UNDER_RATE times as fast.
