@@ -34,6 +34,11 @@ F.MEAT_FAT_POTS = {
     ["TraditionalPreservationFishMeat.PotOfMeatInFat"] = true,
     ["TraditionalPreservationFishMeat.PotForgedMeatInFat"] = true,
 }
+-- The empty pot each is, for its weight.
+F.MEAT_FAT_POT_VESSELS = {
+    ["TraditionalPreservationFishMeat.PotOfMeatInFat"] = "Base.Pot",
+    ["TraditionalPreservationFishMeat.PotForgedMeatInFat"] = "Base.PotForged",
+}
 -- A block of fat covers POTTED_MAX cuts, about 1 fat to 3 or 4 meat by weight with what the meat gives itself.
 -- A clay jar (2.5 L) holds about that much. A smaller batch leaves the rest of the block in the pot's fat.
 F.POTTED_MAX = 4
@@ -92,10 +97,21 @@ function F.pottedPortion(batch)
     return portion, batch.weight / batch.portions
 end
 
--- The pot takes the batch's food (it can't be eaten, but its food shows what the crock will hold).
+-- The pot takes the batch's food (it can't be eaten, but its food shows what the crock will hold) and weighs the empty
+-- pot and the batch: a food's weight follows its food unless it has its own, and four of a big beast's cuts weighed a
+-- pot 97 (user, 2026-12-21).
 local function setPot(pot, batch)
     pot:getModData().tpfmPotted = batch
     Portions.set(pot, (F.pottedPortion(batch)), batch.portions, batch.portions)
+    Portions.weigh(pot, 1, F.MEAT_FAT_POT_VESSELS[pot:getFullType()] or "Base.Pot", batch.weight)
+end
+
+-- A pot made before 0.4.132 weighed by its food: weighed again when it is looked at (F.keepFrozen).
+function F.reweighPot(pot)
+    local batch = F.MEAT_FAT_POTS[pot:getFullType()] and pot:getModData().tpfmPotted
+    if batch and not pot:isCustomWeight() then
+        Portions.weigh(pot, 1, F.MEAT_FAT_POT_VESSELS[pot:getFullType()] or "Base.Pot", batch.weight or 0)
+    end
 end
 
 local consumed = Recipes.consumed

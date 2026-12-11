@@ -107,7 +107,8 @@ check("vanilla's other meat, seafood and meat dishes are on the curve; salami an
     and not F.frostKeptTypes()["Base.CannedChiliOpen"])
 check("the cooked perishables are on the curve", F.frostKeptTypes()["TraditionalPreservationFishMeat.Cracklings"]
     and F.frostKeptTypes()["TraditionalPreservationFishMeat.BlackPudding"] and F.frostKeptTypes()[F.BLOOD_SAUSAGE]
-    and F.frostKeptTypes()["TraditionalPreservationFishMeat.PottedMeatPortion"])
+    and F.frostKeptTypes()["TraditionalPreservationFishMeat.PottedMeatPortion"]
+    and F.frostKeptTypes()["TraditionalPreservationFishMeat.PotOfMeatInFat"] and F.frostKeptTypes()["TraditionalPreservationFishMeat.PotOfSuet"])
 check("anything else is left alone", F.keepFrozen(piece("Base.Cabbage"), hour, "Open") == nil
     and F.keepFrozen(piece(F.CHARQUE), hour, "Open") == nil)
 

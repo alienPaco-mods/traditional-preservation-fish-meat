@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.132
+- **A pot of meat in fat weighs its pot and its meat** (user, 2026-12-21 in game: four cuts of the Angus weighed a pot
+  97). A food's weight follows its food unless it has its own, and the richer cuts hold far more; the pot now weighs
+  the empty pot and the batch (`Portions.weigh`), as the crock does; a pot made before is weighed again when it is
+  next looked at (`F.reweighPot`, from `F.keepFrozen`).
+- **The pots of meat keep by the cold** (the same day: a pot at -3 C read "fresh for 44 hours"): meat in fat, raw fat,
+  links in water, uncooked or cooked, on the raw curve (`F.FROST_RAW`). test_potted, test_frost.
+
 ## 0.4.131
 - **Vanilla's other meat keeps by the cold too** (user, 2026-12-20: "I want vanilla meat affected"). `F.FROST_VANILLA`
   on the raw curve, raw or cooked: Minced Meat, Meat Patty, Small Animal and Small Bird Meat, Frog Meat, Crayfish,

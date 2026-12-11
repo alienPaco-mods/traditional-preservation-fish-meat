@@ -62,7 +62,8 @@ local function craft(consumed, created, character)
 end
 
 ScriptManager = { instance = { getItem = function(_, fullType)
-    local weights = { ["Base.ClayJar"] = 0.3, ["Base.ClayJarGlazed"] = 0.3, ["Base.ClayPot"] = 0.3 }
+    local weights = { ["Base.ClayJar"] = 0.3, ["Base.ClayJarGlazed"] = 0.3, ["Base.ClayPot"] = 0.3, ["Base.Pot"] = 1,
+        ["Base.PotForged"] = 1.2 }
     return weights[fullType] and { getActualWeight = function() return weights[fullType] end }
 end } }
 getItemNameFromFullType = function() return "Crock of Potted Meat" end
@@ -112,6 +113,14 @@ check("a Steak and a block of Lard make a batch of one portion", batch.portions 
 check("it takes a quarter block of the fat", near(batch.blocks, 0.75) and near(pot.calories, 220 + 4095 / 4))
 check("the pot shows the batch's food", near(pot.hunger, -0.4 - 0.06) and near(pot.base, pot.hunger))
 check("its weight: two thirds of the cut plus the fat", near(batch.weight, 0.3 * 0.67 + 0.3 / 4))
+check("and the pot weighs the empty pot and the batch, its own weight (not by its food)", near(pot.weight, 1 + batch.weight)
+    and pot.customWeight == true)
+local oldPot = newFood(POT, {})
+oldPot.modData.tpfmPotted = { portions = 4, weight = 3, food = {} }
+oldPot.weight, oldPot.customWeight = 97, false
+function oldPot:isCustomWeight() return self.customWeight == true end
+F.reweighPot(oldPot)
+check("a pot made before, weighed by its food, is weighed again when looked at", near(oldPot.weight, 4) and oldPot.customWeight)
 
 check("an uncooked pot of one cut takes more", F.canAddPottedCut(pot))
 for _, cut in ipairs({ beef(), porkChop(), steak() }) do

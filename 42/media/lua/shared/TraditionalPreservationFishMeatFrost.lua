@@ -35,7 +35,14 @@ F.FROST_RAW = { F.GUTTED_FISH, F.FISH_HALF, F.FISH_HEAD, F.FRESH_SAUSAGE, F.RAW_
     -- Cooked perishables keep on the same curve (user, 2026-12-20: Cracklings aged at full speed in the frost).
     "TraditionalPreservationFishMeat.Cracklings", "TraditionalPreservationFishMeat.BlackPudding",
     "TraditionalPreservationFishMeat.BlackPuddingSlice", F.BLOOD_SAUSAGE, "TraditionalPreservationFishMeat.BloodSausageSlice",
-    "TraditionalPreservationFishMeat.PottedMeatPortion" }
+    "TraditionalPreservationFishMeat.PottedMeatPortion",
+    -- Pots of meat before and after cooking (user, 2026-12-21: a pot of meat in fat at -3 C read 44 hours): meat in fat,
+    -- raw fat, links in water.
+    "TraditionalPreservationFishMeat.PotOfMeatInFat", "TraditionalPreservationFishMeat.PotForgedMeatInFat",
+    "TraditionalPreservationFishMeat.PotOfPorkFat", "TraditionalPreservationFishMeat.PotForgedPorkFat",
+    "TraditionalPreservationFishMeat.PotOfSuet", "TraditionalPreservationFishMeat.PotForgedSuet",
+    "TraditionalPreservationFishMeat.PotOfSausage", "TraditionalPreservationFishMeat.PotForgedSausage",
+    "TraditionalPreservationFishMeat.PotOfBloodSausage", "TraditionalPreservationFishMeat.PotForgedBloodSausage" }
 
 -- Vanilla's other meat, seafood and meat dishes, raw or cooked, on the same curve (user, 2026-12-20: "I want vanilla
 -- meat affected"). Salami and Pepperoni (long keepers already) and opened cans keep vanilla's clock.
@@ -78,6 +85,7 @@ end
 -- anything else and for a burnt piece (vanilla's clock). Cooked meat keeps on the curve too, as cooked meat does.
 function F.keepFrozen(item, now, place)
     if not F.frostKeptTypes()[item:getFullType()] or item:isBurnt() then return nil end
+    if F.reweighPot then F.reweighPot(item) end
     now = now or getGameTime():getWorldAgeHours()
     local fire, holder
     if not place then place, fire, holder = FluidAgeing.placeOfItem(item) end
