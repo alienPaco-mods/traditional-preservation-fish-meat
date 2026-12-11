@@ -131,9 +131,9 @@ AnimalDays.records()["991"] = { kept = 4, keptPregnancy = 0 }
 check("an animal whose days TP kept says so", AnimalDays.reportLine(reported) == "days kept by TP: 4 of age, 0 of pregnancy")
 AnimalDays.records()["991"] = { kept = 4, keptPregnancy = 1, trimmedPregnancy = 3 }
 check("and the pregnancy days it took back", AnimalDays.reportLine(reported) == "days kept by TP: 4 of age, 1 of pregnancy (3 taken back)")
-AnimalDays.records()["991"] = { kept = 0, keptPregnancy = 0 }
 AnimalDays.records()["991"] = { kept = 4, keptPregnancy = 0, trimmedAge = 2 }
 check("and the age it took back", AnimalDays.reportLine(reported) == "days kept by TP: 4 of age (2 taken back), 0 of pregnancy")
+AnimalDays.records()["991"] = { kept = 0, keptPregnancy = 0 }
 check("a record that kept nothing: no line", AnimalDays.reportLine(reported) == nil)
 AnimalDays.records()["991"] = nil
 
