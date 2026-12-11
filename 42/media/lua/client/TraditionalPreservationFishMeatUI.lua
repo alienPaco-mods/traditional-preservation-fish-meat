@@ -74,9 +74,9 @@ PlaceKeepingUI.watch({ keep = F.keepFrozen }, F.frostKeptTypes())
 
 -- Raw meat and fish say how long they keep where they are, on the raw curve (F.rawAgeRate at the place's temperature:
 -- "Keeps here, frozen" at -6 C, not vanilla's 48 hours; user, 2026-12-20). A powered fridge or freezer is vanilla's,
--- as are cooked and burnt pieces and the setting off.
+-- as are burnt pieces and the setting off.
 function F.rawForecast(item, place)
-    if not instanceof(item, "Food") or item:isRotten() or item:isCooked() or item:isBurnt() then return nil end
+    if not instanceof(item, "Food") or item:isRotten() or item:isBurnt() then return nil end
     local offAge, offAgeMax = item:getOffAge(), item:getOffAgeMax()
     if not offAgeMax or offAgeMax >= 1e8 then return nil end
     place = place or FluidAgeing.placeOfItem(item)

@@ -4,7 +4,9 @@
 -- keeps worse than vanilla does, but for the dry ones in a fridge: Salt Dried fish, Charque and stockfish pick up its
 -- damp, so a fridge keeps them as a basement does (user, session 92: "cap lower"). The rest keep at least vanilla's
 -- fridge there (five times the warm room). A day counts as vanilla's days fresh over the place's days fresh, joined by
--- straight lines between the four; colder than 4 C counts as 4 C, warmer than 22 C as 22 C; a powered freezer stops it.
+-- straight lines between the four; colder than 4 C slopes down to nothing at MEAT_FREEZE_C (-2 C: frozen, it keeps as
+-- in a freezer; user, 2026-12-20, smoked pork at -4 C aged at the fridge's rate), warmer than 22 C as 22 C; a powered
+-- freezer stops it.
 -- The stale stretch is the script's, at the place's rate too. No frost damage (dried and salted foods barely suffer
 -- it). A slice keeps on its whole piece's curve, over its own shorter days. Burnt food goes by vanilla's clock.
 -- Stockfish ripening and dry cured meat ageing don't follow the keeping (user, session 93: option 2): they count on a
@@ -48,9 +50,10 @@ function F.keptByPlace()
     return F.optionOn("CuredFoodsByPlace")
 end
 
--- A curve of days of vanilla age a day counts as, from days fresh at F.KEPT_TEMPERATURES. Never faster than vanilla.
+-- A curve of days of vanilla age a day counts as, from days fresh at F.KEPT_TEMPERATURES, down to nothing frozen.
+-- Never faster than vanilla.
 function F.keptCurve(vanilla, days)
-    local curve = {}
+    local curve = { { F.MEAT_FREEZE_C or -2, 0 } }
     for index, celsius in ipairs(F.KEPT_TEMPERATURES) do
         table.insert(curve, { celsius, math.min(vanilla / days[index], 1) })
     end

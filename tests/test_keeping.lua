@@ -67,8 +67,9 @@ for name, kept in pairs(F.KEPT_FOODS) do
     end
 end
 check("no food anywhere ages faster than vanilla", worst <= 1 + 1e-9)
-check("colder than a fridge is a fridge, hotter than a warm room a warm room (no frost, no heat of their own)",
-    F.KEPT_FOODS.dryCured.keeper.ageRate(-20) == F.KEPT_FOODS.dryCured.keeper.ageRate(4)
+check("colder than a fridge slopes to nothing frozen (-2 C and below), hotter than a warm room a warm room",
+    F.KEPT_FOODS.dryCured.keeper.ageRate(-20) == 0 and F.KEPT_FOODS.dryCured.keeper.ageRate(-2) == 0
+    and F.KEPT_FOODS.dryCured.keeper.ageRate(1) > 0 and F.KEPT_FOODS.dryCured.keeper.ageRate(1) < F.KEPT_FOODS.dryCured.keeper.ageRate(4)
     and F.KEPT_FOODS.dryCured.keeper.ageRate(40) == 1)
 check("between the points a day counts by a straight line",
     near(F.KEPT_FOODS.countryHam.keeper.ageRate(11.5), (180 / 365 + 180 / 270) / 2))

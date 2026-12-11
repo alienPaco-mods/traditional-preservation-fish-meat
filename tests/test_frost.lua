@@ -96,8 +96,14 @@ check("at vanilla's pace: Food Spoilage Very Fast gives a day of frost back as 1
 
 local cooked = piece("Base.Steak")
 cooked.cooked = true
-check("cooked meat keeps vanilla's clock: no frost record", F.keepFrozen(cooked, hour, "Open") == nil
-    and cooked.modData[F.FROST_KEY] == nil)
+check("cooked meat keeps on the curve too: a record", F.keepFrozen(cooked, hour, "Open") ~= nil
+    and cooked.modData[F.FROST_KEY] ~= nil)
+local burnt = piece("Base.Steak")
+function burnt:isBurnt() return true end
+check("burnt meat keeps vanilla's clock: no record", F.keepFrozen(burnt, hour, "Open") == nil)
+check("the cooked perishables are on the curve", F.frostKeptTypes()["TraditionalPreservationFishMeat.Cracklings"]
+    and F.frostKeptTypes()["TraditionalPreservationFishMeat.BlackPudding"] and F.frostKeptTypes()[F.BLOOD_SAUSAGE]
+    and F.frostKeptTypes()["TraditionalPreservationFishMeat.PottedMeatPortion"])
 check("anything else is left alone", F.keepFrozen(piece("Base.Cabbage"), hour, "Open") == nil
     and F.keepFrozen(piece(F.CHARQUE), hour, "Open") == nil)
 

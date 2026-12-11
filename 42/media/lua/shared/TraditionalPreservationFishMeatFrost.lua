@@ -31,7 +31,11 @@ F.FROST_KEY = "tpfmFrost"     -- a raw piece's frost record in its modData; neve
 -- which are raw again and must be cooked.
 F.FROST_RAW = { F.GUTTED_FISH, F.FISH_HALF, F.FISH_HEAD, F.FRESH_SAUSAGE, F.RAW_BLOOD_SAUSAGE, F.CASING_ITEM,
     "TraditionalPreservationFishMeat.PorkFat", "TraditionalPreservationFishMeat.MuttonFat",
-    "TraditionalPreservationFishMeat.BeefSuet", F.SOAKED_CHARQUE, F.SOAKED_SALT_FISH, F.SOAKED_COLD_FISH }
+    "TraditionalPreservationFishMeat.BeefSuet", F.SOAKED_CHARQUE, F.SOAKED_SALT_FISH, F.SOAKED_COLD_FISH,
+    -- Cooked perishables keep on the same curve (user, 2026-12-20: Cracklings aged at full speed in the frost).
+    "TraditionalPreservationFishMeat.Cracklings", "TraditionalPreservationFishMeat.BlackPudding",
+    "TraditionalPreservationFishMeat.BlackPuddingSlice", F.BLOOD_SAUSAGE, "TraditionalPreservationFishMeat.BloodSausageSlice",
+    "TraditionalPreservationFishMeat.PottedMeatPortion" }
 
 -- The full types frost keeps: vanilla's raw fish (F.FISH_ICONS) and raw cuts (F.MEAT_CUTS, the Leg of Pork too) and
 -- F.FROST_RAW. Made on first use, as the lists are on the mod's table once TraditionalPreservationFishMeat.lua has run.
@@ -62,9 +66,9 @@ end
 -- Brings a raw piece's frost up to now at the place it was seen in last, and counts from where it is now (place, or
 -- where the item is): the hours frozen since the last look age it nothing, never below the age it had then. The
 -- sandbox off, the record still keeps up, and the item ages by vanilla's clock. Returns its frost record, or nil for
--- anything else and for a cooked or burnt piece (vanilla's clock).
+-- anything else and for a burnt piece (vanilla's clock). Cooked meat keeps on the curve too, as cooked meat does.
 function F.keepFrozen(item, now, place)
-    if not F.frostKeptTypes()[item:getFullType()] or item:isCooked() or item:isBurnt() then return nil end
+    if not F.frostKeptTypes()[item:getFullType()] or item:isBurnt() then return nil end
     now = now or getGameTime():getWorldAgeHours()
     local fire, holder
     if not place then place, fire, holder = FluidAgeing.placeOfItem(item) end

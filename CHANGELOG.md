@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.130
+- **Frozen food keeps** (user, 2026-12-20 in game: Pork (Cold Smoked) aged 0.20x at -4 C, Cracklings at full speed in
+  the frost). The cured, dried and smoked foods' curves (`F.keptCurve`) slope below 4 C down to nothing at -2 C (they
+  counted colder than 4 C as 4 C); the dry ones' damp fridge stays. Cooked perishables join the raw curve
+  (`F.FROST_RAW`: Cracklings, Black Pudding and its slices, boiled Blood Sausage and its slices, Potted Meat portions),
+  and cooked meat and fish keep on it as raw do (only burnt pieces keep vanilla's clock). test_keeping, test_frost.
+
 ## 0.4.129
 - **Raw meat and fish say how long they keep where they are** (user, 2026-12-20 in game: a Brisket at -6 C read "Fresh
   for 48 hours here", vanilla's warm room). Their tooltip goes by the raw curve at the place's temperature
