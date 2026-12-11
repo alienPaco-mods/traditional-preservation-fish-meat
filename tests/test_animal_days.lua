@@ -132,30 +132,34 @@ check("an animal whose days TP kept says so", AnimalDays.reportLine(reported) ==
 AnimalDays.records()["991"] = { kept = 4, keptPregnancy = 1, trimmedPregnancy = 3 }
 check("and the pregnancy days it took back", AnimalDays.reportLine(reported) == "days kept by TP: 4 of age, 1 of pregnancy (3 taken back)")
 AnimalDays.records()["991"] = { kept = 0, keptPregnancy = 0 }
+AnimalDays.records()["991"] = { kept = 4, keptPregnancy = 0, trimmedAge = 2 }
+check("and the age it took back", AnimalDays.reportLine(reported) == "days kept by TP: 4 of age (2 taken back), 0 of pregnancy")
 check("a record that kept nothing: no line", AnimalDays.reportLine(reported) == nil)
 AnimalDays.records()["991"] = nil
 
--- A hutch animal: vanilla's hour count runs ahead (reloads, coming out of the hutch). Ours goes by the calendar alone
--- and holds its hour count to it, never under its age (days gained stay). Told by its kind (needHutch), not its place
--- in a hutch, which isn't saved.
-local rabbit = animal({ age = 340, needHutch = true })   -- a rabbit, out of the hutch after a reload
+-- The calendar decides: a pen's catch-up counted twice (vanilla's hours and age jumped ahead) is set back at the next
+-- look, age and hours; real time away is ours already.
+local rabbit = animal({ age = 340 })
 AnimalDays.keep(rabbit, 5000)
-rabbit.hours = rabbit.hours + 48          -- a day in the world, and the hutch's day on top
+rabbit.data.age, rabbit.hours = 342, 342 * 24 + 5   -- a reload counted the pen's last two days again
 local added = AnimalDays.keep(rabbit, 5024)
-check("a day of a hutch rabbit counted twice by vanilla adds one day, not two", added == 1 and rabbit.data.age == 341
-    and rabbit.hours == 341 * 24)
-rabbit.data.age, rabbit.hours = 345, 345 * 24 + 12   -- vanilla's hutch moved its age on already
-AnimalDays.keep(rabbit, 5030)
-check("days vanilla already gave it stay (the hours held at its age)", rabbit.data.age == 345 and rabbit.hours == 345 * 24)
-local inside = animal({ age = 100, hutch = {} })
-AnimalDays.keep(inside, 6000)
-inside.hours = inside.hours + 20
-AnimalDays.keep(inside, 6010)
-check("an animal in a hutch now counts by the calendar too", inside.hours == 100 * 24 + 10)
+check("a jump ahead of the calendar is set back: a day older in a day", added == 0 and rabbit.data.age == 341
+    and rabbit.hours == 340 * 24 + 24 and AnimalDays.records()[tostring(rabbit:getAnimalID())].trimmedAge == 1)
+local old = animal({ age = 100 })
+AnimalDays.records()[tostring(old:getAnimalID())] = { hours = 90 * 24, at = 6000, kept = 0, keptPregnancy = 0 }
+AnimalDays.keep(old, 6000)
+check("a record from before never takes back the age the animal shows", old.data.age == 100
+    and AnimalDays.records()[tostring(old:getAnimalID())].hours == 100 * 24)
+local away = animal({ age = 200 })
+AnimalDays.keep(away, 7000)
+away.data.age, away.hours = 203, 203 * 24   -- vanilla's honest catch-up after three days away
+AnimalDays.keep(away, 7000 + 3 * 24 + 5)
+check("real time away is ours: three days away, three days older", away.data.age == 203)
 local penned = animal({ age = 600 })
 AnimalDays.keep(penned, 7000)
 penned.data.age, penned.hours = 602, 602 * 24
 AnimalDays.keep(penned, 7010)
-check("a pen animal still takes vanilla's whole-day catch-up", penned.data.age == 602 and penned.hours == 602 * 24)
+check("a pen animal's two days in ten hours (a catch-up counted again) are set back", penned.data.age == 600
+    and penned.hours == 600 * 24 + 10)
 
 H.done()

@@ -10,12 +10,14 @@
 -- animal's own last-update clock, often stale, and moves a pregnancy on at each midnight it passes, so the same
 -- midnight can count twice (user's long save, 2026-11-26: an Angus cow 3 days ahead in 2). Hourly things (milk,
 -- hunger, thirst) are vanilla's catch-up as ever. Wild animals are left alone.
--- A hutch animal (rabbits, chickens: one that has been in a hutch) counts by the calendar alone: vanilla's hourly step,
--- the hutch's for the animals inside (IsoHutch, its lastHourCheck) and each animal's own (AnimalData.lastHourCheck),
--- remembers its last hour unsaved, so a reload of the hutch or the animal, and an animal coming out of the hutch, count
--- an hour more; a pen's catch-up resets its animals to whole days, a hutch has none, so the extra hours pile up (user's
--- long save, 2026-12-17: rabbits 9 days older in 5). Its hour count is held to ours, never under its age, so days
--- already gained stay. The extra steps also run vanilla's hunger and thirst, which this leaves alone.
+-- The calendar decides for every animal (0.4.134): vanilla's count ahead of ours is set back to it, age and hours, at
+-- the next look. A pen's catch-up (DesignationZone.loading / checkStreamed: doMeta, IsoAnimal.updateStatsAway) counts
+-- the hours since the pen last unloaded (hourLastSeen, saved, reset only on unloading), so a pen that stayed loaded
+-- counts all its hours again at every game load, though its animals aged live the whole time; and it catches each baby
+-- up once for every animal in the pen (a nested loop). The long save's rabbits, by the house, never unloaded: 1.7
+-- days a day (2026-12-22; FM 0.4.115-0.4.117 blamed a hutch, but rabbits have none in vanilla). Our count already holds
+-- real time away (its record's hours plus the time since), so vanilla's is never needed. An age already ahead of the
+-- record when it was made stays (no birth date to set it by); a jump after it is taken back within ten minutes.
 -- Sandbox Animals keep their days (on). Called every ten minutes by TraditionalPreservationFishMeatAnimalDays.lua (server).
 -- Fish & Meat's, not TP Core's: it changes vanilla animals, and Core holds no vanilla balance (Salt, Yeast and Vinegar
 -- run alone with it). Its records keep the save key they had in Core, so a save keeps each animal's count.
@@ -39,12 +41,6 @@ function AnimalDays.recordOf(animal)
     return AnimalDays.records()[tostring(animal:getAnimalID())]
 end
 
--- True for an animal of a kind that lives in a hutch (rabbits, chickens: vanilla's needHutch, its definition's hutches),
--- in one now or not. Not its place in a hutch: that isn't saved, so after a reload it read as none (FM 0.4.115).
-function AnimalDays.inHutch(animal)
-    return animal:needHutch() or animal:getHutch() ~= nil
-end
-
 -- Brings one animal's days up to now (world hours). Returns the days of age it added and the days its pregnancy moved
 -- (less than 0 when vanilla's had run ahead).
 function AnimalDays.keep(animal, now, records)
@@ -55,23 +51,30 @@ function AnimalDays.keep(animal, now, records)
     local record = records[id]
     local hours = animal:getHoursSurvived()
     if not record then
-        record = { hours = math.max(hours, data:getAge() * 24), at = now, kept = 0, keptPregnancy = 0 }
+        record = { hours = math.max(hours, data:getAge() * 24), at = now, kept = 0, keptPregnancy = 0, calendar = true }
         records[id] = record
+    elseif not record.calendar then
+        -- A record from before the calendar decided (0.4.134): never under the age the animal shows now.
+        record.hours = math.max(record.hours, data:getAge() * 24)
+        record.calendar = true
     end
-    -- Our count: what it had, plus the time since. Vanilla's ahead of it (a whole-day catch-up) is taken as it is,
-    -- but not a hutch animal's (its hours inside count twice): the calendar alone, its hours held to it.
-    local calendar = record.hours + math.max(0, now - record.at)
-    local hutch = AnimalDays.inHutch(animal)
-    local ours = hutch and calendar or math.max(calendar, hours)
-    if hutch and hours > ours then
-        hours = math.max(ours, data:getAge() * 24)
-        animal:setHoursSurvived(hours)
+    -- Our count: what it had, plus the time since, away or not. Vanilla's ahead of it (a pen's catch-up counted twice)
+    -- is set back to it, its age with it.
+    local ours = record.hours + math.max(0, now - record.at)
+    local target = math.floor(ours / 24)
+    local trimmedAge = 0
+    if data:getAge() > target then
+        trimmedAge = data:getAge() - target
+        data:setAge(target)
+    end
+    if hours > ours then
+        hours = ours
+        animal:setHoursSurvived(ours)
     end
     local addedAge, addedPregnancy = 0, 0
 
     local pregnant = data:isPregnant()
     local pregnancy = pregnant and data:getPregnancyTime() or 0
-    local target = math.floor(ours / 24)
     local age = data:getAge()
     while age < target do
         age = age + 1
@@ -101,6 +104,7 @@ function AnimalDays.keep(animal, now, records)
 
     record.hours, record.at, record.seen = ours, now, now
     record.kept = (record.kept or 0) + addedAge
+    if trimmedAge > 0 then record.trimmedAge = (record.trimmedAge or 0) + trimmedAge end
     if addedPregnancy > 0 then
         record.keptPregnancy = (record.keptPregnancy or 0) + addedPregnancy
     else

@@ -1,5 +1,15 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.134
+- **The calendar decides every animal's days** (user, 2026-12-22: the rabbits still 4 days older in 2 after 0.4.117).
+  The real cause: a pen's catch-up (`DesignationZone.loading` / `checkStreamed`, `doMeta`, `updateStatsAway`) counts the
+  hours since the pen last unloaded (`hourLastSeen`, saved, reset only on unloading), so a pen that stays loaded counts
+  them again at every game load; and it catches each baby up once for every animal in the pen. Rabbits have no hutch
+  in vanilla, so 0.4.115-0.4.117's hutch rule never touched them. `AnimalDays.keep`: our count (the record's hours plus
+  the time since, away or not) decides; vanilla's age and hours ahead of it are set back at the next look
+  (`trimmedAge`, shown in the animal report); a record from before starts at least at the age shown (`calendar`), so
+  no age gained before is taken back. The hutch rule is gone (`AnimalDays.inHutch`). test_animal_days.
+
 ## 0.4.133
 - **A dish takes its meat's mood** (user, 2026-12-22: Veal kept for stews to keep its cheer). Vanilla's
   `EvolvedRecipe.addItem` takes an ingredient's food into a dish by the share used and its unhappiness off it, but
