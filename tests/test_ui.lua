@@ -117,7 +117,8 @@ dofile("42/media/lua/shared/TimedActions/TPFMRinse.lua")
 local function rinsable(fullType, name)
     local modData = {}
     return { class = "InventoryItem", getFullType = function() return fullType end, getModData = function() return modData end,
-        getDisplayName = function() return name or "Walleye (Salt Cured)" end, getTexture = function() return "fish icon" end }
+        getDisplayName = function() return name or "Walleye (Salt Cured)" end, getTexture = function() return "fish icon" end,
+        getActualWeight = function() return 1 end }
 end
 local sink
 local person = {
@@ -147,7 +148,7 @@ sink = {
     hasWater = function() return true end, isTaintedWater = function() return false end,
     getFluidAmount = function() return 10 end, getSquare = function() return "sink square" end,
 }
-check("no option on a fish that isn't Salt Cured", #rinseMenu({ rinsable("TraditionalPreservationFishMeat.SaltDriedFish") }).options == 0)
+check("no Rinse at Sink on a fish that isn't Salt Cured", rinseOption(rinseMenu({ rinsable("TraditionalPreservationFishMeat.SaltDriedFish") }).options[1].subOption) == nil)
 
 -- Vanilla's recipe submenu for the fish already there: the option joins it.
 local withSub = H.menu()
@@ -176,6 +177,28 @@ check("holding the recipe as it was, then Rinse at Sink", moved.name == "Slice" 
 
 sink.isTaintedWater = function() return true end
 check("a sink of tainted water doesn't count", #rinseMenu({ stack }).options == 0)
+
+-- Soak at Sink
+dofile("42/media/lua/shared/TimedActions/TPFMSoak.lua")
+sink.isTaintedWater = function() return false end
+local function soakOption(menu)
+    local parent = menu.options[1]
+    return parent and parent.subOption and parent.subOption:getOptionFromName("ContextMenu_TraditionalPreservationFishMeat_SoakAtSink")
+end
+for _, kind in ipairs({ "SaltDriedFish", "Charque" }) do
+    check("Soak at Sink on " .. kind .. " near a sink", soakOption(rinseMenu({ rinsable("TraditionalPreservationFishMeat." .. kind) })) ~= nil)
+end
+-- Stockfish's menu also opens Tie a Bale, which wants the whole player: its row is the same test.
+check("and stockfish soaks there too", F.canSoak(rinsable("TraditionalPreservationFishMeat.ColdDriedFish")))
+check("no Soak at Sink on a Salt Cured fish", soakOption(rinseMenu({ stack })) == nil)
+local driedOne, driedTwo = rinsable("TraditionalPreservationFishMeat.SaltDriedFish"), rinsable("TraditionalPreservationFishMeat.Charque")
+local soakAt = soakOption(rinseMenu({ driedOne, driedTwo }))
+soakAt.onSelect(soakAt.target, unpack(soakAt.args))
+check("and soaks each piece once, after walking to the sink", #ui.queued == 2 and ui.queued[1].piece == driedOne
+    and ui.queued[2].piece == driedTwo and ui.queued[1].source == sink)
+sink.getFluidAmount = function() return 0.5 end
+check("a sink with less than a litre doesn't count", soakOption(rinseMenu({ driedOne })) == nil)
+sink.getFluidAmount = function() return 10 end
 
 -- Tie a Bale and Untie Bale
 dofile("42/media/lua/shared/TimedActions/TPFMTieBale.lua")

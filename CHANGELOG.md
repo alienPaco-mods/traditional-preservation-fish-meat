@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.135
+- **Soak at Sink**: salt dried fish, stockfish and charque soak with a litre each from a sink, bathtub, barrel or well
+  of clean water close by, as Rinse at Sink does for Salt Cured pieces. It makes what Soak Fish and Soak Charque make
+  (the age carried as the recipe does, then the same per-piece soak: `F.soakPiece`, `F.soakStockfish`, `F.soakFrom`).
+
 ## 0.4.134
 - **The calendar decides every animal's days** (user, 2026-12-22: the rabbits still 4 days older in 2 after 0.4.117).
   The real cause: a pen's catch-up (`DesignationZone.loading` / `checkStreamed`, `doMeta`, `updateStatsAway`) counts the

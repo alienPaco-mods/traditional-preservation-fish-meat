@@ -1394,6 +1394,31 @@ local soakedStale = newFood("TraditionalPreservationFishMeat.SoakedSaltFish", {}
 soakedStale.age, soakedStale.offAge = 2 * 130 / 120, 2
 T.onCreateSoak(newRecipeData(0, { staleSalt }, { soakedStale }))
 check("a stale salt fish soaks into a stale one", soakedStale.age == 2 * 130 / 120)
+
+-- Soak at Sink makes what the recipe makes: the age as InheritFoodAge carries it (Food.copyAgeFrom), then the OnCreate.
+do
+    local realInstance = instanceItem
+    instanceItem = function(fullType)
+        local made = newFood(fullType, {})
+        made.offAge = 2
+        function made:copyAgeFrom(other) self.age = self.offAge * other.age / other.offAge end
+        return made
+    end
+    check("each dried kind soaks into its soaked kind", T.SOAKS[T.SALT_DRIED] == T.SOAKED_SALT_FISH
+        and T.SOAKS[T.COLD_DRIED] == T.SOAKED_COLD_FISH and T.SOAKS[T.CHARQUE] == T.SOAKED_CHARQUE)
+    local freshDried = newFood("TraditionalPreservationFishMeat.SaltDriedFish", {})
+    freshDried.age, freshDried.offAge = 109, 120
+    local atSink = T.soakFrom(freshDried)
+    check("at a sink a salt dried fish soaks into Soaked fish with its whole fresh days", atSink:getFullType() == T.SOAKED_SALT_FISH and atSink.age == 0)
+    local staleDried = newFood("TraditionalPreservationFishMeat.SaltDriedFish", {})
+    staleDried.age, staleDried.offAge = 130, 120
+    check("and a stale one stale, as the recipe", T.soakFrom(staleDried).age == 2 * 130 / 120)
+    local stock = newFood("TraditionalPreservationFishMeat.ColdDriedFish", {})
+    stock.age, stock.offAge = 10, 365
+    local soakedStock = T.soakFrom(stock)
+    check("a stockfish soaks with its ripeness fixed", soakedStock:getFullType() == T.SOAKED_COLD_FISH and soakedStock:getModData().ripeness ~= nil)
+    instanceItem = realInstance
+end
 local ripeFillet = slice(ripe, "ColdDriedFish")
 ripeFillet.age = ripe.age
 check("a slice of stockfish keeps its ripeness", T.ripeness(ripeFillet) == 1)

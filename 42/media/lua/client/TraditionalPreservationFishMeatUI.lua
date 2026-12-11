@@ -122,6 +122,27 @@ end
 
 Events.OnFillInventoryObjectContextMenu.Add(onFillRinseMenu)
 
+-- Soak at Sink, as Rinse at Sink: salt dried fish, stockfish and charque, with the water from the nearest sink,
+-- bathtub, barrel or well instead of a carried container, in the piece's own submenu.
+local function onSoak(playerObj, pieces, source)
+    for _, item in ipairs(pieces) do ISInventoryPaneContextMenu.transferIfNeeded(playerObj, item) end
+    if not luautils.walkAdj(playerObj, source:getSquare(), true) then return end
+    for _, item in ipairs(pieces) do ISTimedActionQueue.add(TPFMSoak:new(playerObj, item, source)) end
+end
+
+local function onFillSoakMenu(playerNum, context, items)
+    local pieces = UI.selectedItems(items, F.canSoak)
+    if #pieces == 0 then return end
+    local playerObj = getSpecificPlayer(playerNum)
+    local source = F.findWaterSource(playerObj, F.SOAK_LITRES)
+    if not source then return end
+    local option = fishSubMenu(context, pieces[1]):addOption(getText("ContextMenu_TraditionalPreservationFishMeat_SoakAtSink"), playerObj, onSoak, pieces, source)
+    option.iconTexture = pieces[1]:getTexture()
+    UI.tooltip(option, getText("Tooltip_TraditionalPreservationFishMeat_SoakAtSink", tostring(#pieces), string.format("%.0f", F.SOAK_LITRES * #pieces)))
+end
+
+Events.OnFillInventoryObjectContextMenu.Add(onFillSoakMenu)
+
 -- Tie a Bale on selected stockfish, in the fish's submenu, and Untie Bale on a bale. The fish, the cord and the
 -- bale come into the main inventory first.
 local function onTieBale(playerObj, fish, cordItem, cord)

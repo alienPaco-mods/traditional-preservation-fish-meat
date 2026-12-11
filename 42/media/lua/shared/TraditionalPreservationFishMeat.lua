@@ -888,28 +888,55 @@ function F.soakAge(source, soaked)
     if source:getAge() < source:getOffAge() then soaked:setAge(0) end
 end
 
+-- One salt dried fish or charque soaked: its own food and weight, and its age.
+function F.soakPiece(source, soaked)
+    F.carry(source, soaked)
+    F.soakAge(source, soaked)
+end
+
+-- One stockfish soaked: soaking fixes how ripe it was, and with it how the fish lifts or lowers the mood.
+function F.soakStockfish(fish, soaked)
+    local ripeness = F.ripeness(fish)
+    soaked:getModData().ripeness = ripeness
+    soaked:setUnhappyChange(F.MATURE_UNHAPPY * (1 - 2 * ripeness))
+    F.carry(fish, soaked)
+    F.soakAge(fish, soaked)
+end
+
 -- Soak Fish (salt dried) and Soak Charque.
 function F.onCreateSoak(craftRecipeData)
     local pieces = craftRecipeData:getAllInputItemsWithFlag("ItemCount")
     local created = craftRecipeData:getAllCreatedItems()
-    F.onCreateCured(craftRecipeData)
     for i = 0, math.min(pieces:size(), created:size()) - 1 do
-        F.soakAge(pieces:get(i), created:get(i))
+        F.soakPiece(pieces:get(i), created:get(i))
     end
 end
 
--- Soaking a stockfish fixes how ripe it was, and with it how the fish lifts or lowers the mood.
+-- Soak Fish (stockfish).
 function F.onCreateSoaked(craftRecipeData)
     local fish = craftRecipeData:getAllInputItemsWithFlag("ItemCount")
     local created = craftRecipeData:getAllCreatedItems()
     for i = 0, math.min(fish:size(), created:size()) - 1 do
-        local soaked = created:get(i)
-        local ripeness = F.ripeness(fish:get(i))
-        soaked:getModData().ripeness = ripeness
-        soaked:setUnhappyChange(F.MATURE_UNHAPPY * (1 - 2 * ripeness))
-        F.carry(fish:get(i), soaked)
-        F.soakAge(fish:get(i), soaked)
+        F.soakStockfish(fish:get(i), created:get(i))
     end
+end
+
+-- Soak at Sink: the Soak recipes take carried water, and this takes SOAK_LITRES a piece from a sink, bathtub, barrel
+-- or well (F.findWaterSource), in the recipes' time. What each dried piece soaks into:
+F.SOAKS = { [F.SALT_DRIED] = F.SOAKED_SALT_FISH, [F.COLD_DRIED] = F.SOAKED_COLD_FISH, [F.CHARQUE] = F.SOAKED_CHARQUE }
+F.SOAK_LITRES = 1
+F.SOAK_TICKS = 100
+
+function F.canSoak(item)
+    return F.SOAKS[item:getFullType()] ~= nil
+end
+
+-- The soaked piece the Soak recipe would make of source: the age as InheritFoodAge carries it, then its OnCreate.
+function F.soakFrom(source)
+    local soaked = instanceItem(F.SOAKS[source:getFullType()])
+    soaked:copyAgeFrom(source)
+    if source:getFullType() == F.COLD_DRIED then F.soakStockfish(source, soaked) else F.soakPiece(source, soaked) end
+    return soaked
 end
 
 -- A part cut from a fish, scaled to it as vanilla's guts are.
