@@ -286,6 +286,22 @@ check("dried with its smoke: Beef (Cold Smoked), not Charque", T.pieceDone(cured
 local airDried = T.hangPiece({}, beef, SHED, ledger, hours)
 airDried.state.dried, airDried.doneHour = airDried.state.cureNeed, hours
 check("short of its smoke it comes off air dried", T.rackOutput(airDried, hours):getModData().airDried == true)
+-- Smoked in the shed, finished in the basement: taken off part dried with its smoke, hung again it keeps it.
+local smoked = T.hangPiece({}, newFood(MEAT, { ActualWeight = 0.5 }, 0), SHED, ledger, hours)
+smoked.state.coldSmokeHours, smoked.state.dried = smoked.state.smokeNeed, smoked.state.cureNeed / 3
+local offSmoked = T.rackOutput(smoked, hours)
+check("taken off part dried, its smoke goes with it", offSmoked:getModData()[T.HUNG_KEY].smoke == smoked.state.smokeNeed)
+local cellar = T.hangPiece({}, offSmoked, "Basement", ledger, hours)
+check("hung in the basement it keeps its smoke", cellar.state.coldSmokeHours == smoked.state.smokeNeed)
+cellar.state.dried, cellar.doneHour = cellar.state.cureNeed, hours
+local finished = T.rackOutput(cellar, hours)
+check("and dried there it comes off Cold Smoked, not air dried", finished.fullType == T.DRY_CURED
+    and finished:getModData().airDried == nil)
+local halfSmoked = T.hangPiece({}, newFood(MEAT, { ActualWeight = 0.5 }, 0), SHED, ledger, hours)
+halfSmoked.state.coldSmokeHours, halfSmoked.state.dried = halfSmoked.state.smokeNeed / 2, halfSmoked.state.cureNeed / 3
+local cellarHalf = T.hangPiece({}, T.rackOutput(halfSmoked, hours), "Basement", ledger, hours)
+cellarHalf.state.dried, cellarHalf.doneHour = cellarHalf.state.cureNeed, hours
+check("short of its smoke there, air dried", T.rackOutput(cellarHalf, hours):getModData().airDried == true)
 check("the Take Done icon's kind: Hot Smoked, Smoked Blood Sausage, Dry Cured; Salt Dried on a frame",
     T.pieceOutputType(hot) == T.HOT_FISH and T.pieceOutputType(sausage) == T.SMOKED_BLOOD_SAUSAGE
     and T.pieceOutputType(cured) == T.DRY_CURED and T.pieceOutputType(T.hangPiece({}, fish(PRESSED, 1), "Open", ledger, hours)) == T.SALT_DRIED)

@@ -233,7 +233,10 @@ function F.rackOutput(piece, now)
         -- Dried in the shed: with its hours of smoke Cold Smoked (meat Dry Cured, smoked); meat short of them air dried.
         item = F.smokedItem(source, state, F.COLD_FISH_OUT, F.DRY_CURED, not F.coldDone(state))
     elseif piece.method == "meat" and not F.inShed(state) and F.dryCuring(state) then
-        item = F.smokedItem(source, state, F.COLD_FISH_OUT, F.DRY_CURED, true)
+        -- Dry cured out of the shed: smoked if it had its hours of smoke there first (taken off and hung again, its
+        -- smoke kept: F.resumeHung), as hams were cold smoked a few days and hung to finish in a cellar (user,
+        -- 2026-12-26); air dried otherwise.
+        item = F.smokedItem(source, state, F.COLD_FISH_OUT, F.DRY_CURED, not F.coldDone(state))
     else
         item = instanceItem(METHODS[piece.method].output)
         F.carry(source, item)

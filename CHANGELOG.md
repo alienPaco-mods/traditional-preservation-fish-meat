@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.141
+- **Smoke carries off the Smokehouse**: Country Cured meat that had its hours of cold smoke in the shed, taken off part
+  dried and hung to finish elsewhere (a Frame or Beam in the basement), comes out Cold Smoked; it came out air dried
+  whatever smoke it had (user, 2026-12-26). Short of its smoke, air dried as before.
+
 ## 0.4.140
 - **Soak at Sink on the sink picks what to soak**: a row for each kind in reach (salt dried fish, stockfish,
   charque), each **One** (the piece nearest to going stale) or **All (n)** (as many as the water allows), TP Core's
