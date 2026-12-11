@@ -21,7 +21,11 @@ function ButcheringUtil.modifyMeat(item, size, meatRatio, hungerBoost)
 end
 local function food(fullType, hunger, calories)
     local item = { fullType = fullType, hunger = hunger, base = hunger, calories = calories, proteins = 10, lipids = 5,
-        carbs = 1, weight = 0.5 }
+        carbs = 1, weight = 0.5, custom = false }
+    function item:getActualWeight() return self.weight end
+    function item:setActualWeight(v) self.weight = v end
+    function item:setWeight(v) self.shownWeight = v end
+    function item:setCustomWeight(v) self.custom = v end
     function item:getFullType() return self.fullType end
     function item:getHungChange() return self.hunger end
     function item:setHungChange(v) self.hunger = v end
@@ -38,7 +42,7 @@ local function food(fullType, hunger, calories)
     return item
 end
 local VALUES = { ["Base.Beef"] = { -0.8, 440 }, ["TraditionalPreservationFishMeat.BeefSuet"] = { -0.1, 900 },
-    ["Base.Venison"] = { -0.8, 440 }, ["Base.PorkChop"] = { -0.3, 150 } }
+    ["Base.Venison"] = { -0.8, 440 }, ["Base.PorkChop"] = { -0.3, 150 }, ["Base.MuttonChop"] = { -0.3, 234 } }
 function ButcheringUtil.addAnimalPart(part, player, carcass, fromGround)
     local item = food(part.item, VALUES[part.item][1], VALUES[part.item][2])
     local text = ButcheringUtil.modifyMeat(item, 1, 1, 1)
@@ -67,36 +71,87 @@ end } }
 dofile("42/media/lua/shared/TraditionalPreservationFishMeatButcher.lua")
 local F = TraditionalPreservationFishMeat
 
-local function carcass(animalType)
-    return { getModData = function() return { AnimalType = animalType } end }
+local function carcass(animalType, breed)
+    return { getModData = function() return { AnimalType = animalType, AnimalBreed = breed } end }
 end
-local function butcher(animalType, item)
+local function butcher(animalType, item, breed)
     given = {}
-    ButcheringUtil.addAnimalPart({ item = item }, nil, carcass(animalType), false)
+    ButcheringUtil.addAnimalPart({ item = item }, nil, carcass(animalType, breed), false)
     return given[1]
 end
 local function near(a, b) return math.abs(a - b) < 1e-6 end
 
-local beef = butcher("bull", "Base.Beef")
-check("a bull's Beef has three times the calories", near(beef.calories, 1320))
-check("and three times the hunger, its base hunger with it", near(beef.hunger, -2.4) and near(beef.base, -2.4))
-check("and the macros", near(beef.proteins, 30) and near(beef.lipids, 15) and near(beef.carbs, 3))
-check("its weight stays vanilla's", beef.weight == 0.5)
-check("a bull's suet isn't meat: vanilla's", near(butcher("bull", "TraditionalPreservationFishMeat.BeefSuet").calories, 900))
-check("a sow's chop x2.2", near(butcher("sow", "Base.PorkChop").calories, 330))
-check("a calf's x1.4 and a lamb's x1.1", F.BUTCHER_FACTORS.cowcalf == 1.4 and F.BUTCHER_FACTORS.lamb == 1.1)
-check("a deer's Venison is vanilla's", near(butcher("doe", "Base.Venison").calories, 440))
-check("an unknown animal is vanilla's", near(butcher("raccoonboar", "Base.Beef").calories, 440))
+local beef = butcher("bull", "Base.Beef", "angus")
+check("an Angus bull's Beef has 5.4 times the calories", near(beef.calories, 440 * 5.4))
+check("and the hunger, its base hunger with it", near(beef.hunger, -0.8 * 5.4) and near(beef.base, -0.8 * 5.4))
+check("and the macros", near(beef.proteins, 54) and near(beef.lipids, 27) and near(beef.carbs, 5.4))
+check("and twice the weight, its own now", near(beef.weight, 1) and near(beef.shownWeight, 1) and beef.custom)
+check("a Holstein's x11.05, a Simmental's x6.33", near(butcher("cow", "Base.Beef", "holstein").calories, 440 * 11.05)
+    and near(butcher("bull", "Base.Beef", "simmental").calories, 440 * 6.33))
+check("a Rambouillet ewe's x5.01, a Friesian lamb's x5.22, a Suffolk's its type's",
+    near(butcher("ewe", "Base.MuttonChop", "rambouillet").calories, 234 * 5.01)
+    and near(butcher("lamb", "Base.PorkChop", "friesian").calories, 150 * 5.22)
+    and near(butcher("ewe", "Base.MuttonChop", "suffolk").calories, 234 * 2.3))
+check("cattle of a breed not listed take the Angus's", near(butcher("cow", "Base.Beef", "highland").calories, 440 * 5.4))
+local suet = butcher("bull", "TraditionalPreservationFishMeat.BeefSuet", "angus")
+check("a bull's suet isn't meat: vanilla's calories and weight", near(suet.calories, 900) and suet.weight == 0.5)
+local chop = butcher("sow", "Base.PorkChop")
+check("a sow's chop x6.4, half as heavy again", near(chop.calories, 150 * 6.4) and near(chop.weight, 0.75))
+check("a calf's x7.5, a sheep's x2.3, a lamb's x2.7", F.BUTCHER_FACTORS.cowcalf == 7.5 and F.BUTCHER_FACTORS.ewe == 2.3
+    and F.BUTCHER_FACTORS.lamb == 2.7)
+local venison = butcher("doe", "Base.Venison")
+check("a deer's Venison x1.4, half as heavy again", near(venison.calories, 440 * 1.4) and near(venison.weight, 0.75))
+check("a fawn's is vanilla's", near(butcher("fawn", "Base.Venison").calories, 440) and butcher("fawn", "Base.Venison").weight == 0.5)
+check("an unknown animal is vanilla's", near(butcher("raccoonboar", "Base.Beef").calories, 440)
+    and butcher("raccoonboar", "Base.Beef").weight == 0.5)
+-- The roof: above the typical animal (size x gene) the factor falls by the square of the excess, below nothing changes.
+local function sized(animalType, breed, size, gene)
+    return { getModData = function() return { AnimalType = animalType, AnimalBreed = breed, meatRatio = gene } end,
+        getAnimalSize = function() return size end }
+end
+check("a typical Angus (0.9 x 0.85) takes the whole factor", near(F.butcherFactor(sized("bull", "angus", 0.9, 0.85)), 5.4))
+check("a smaller one too", near(F.butcherFactor(sized("cow", "angus", 0.8, 0.75)), 5.4))
+check("a big best-gene one (1.1 x 0.95) much less", near(F.butcherFactor(sized("bull", "angus", 1.1, 0.95)),
+    5.4 * (0.765 / 1.045) ^ 2))
+check("a Holstein's roof is its own breed's typical", near(F.butcherFactor(sized("cow", "holstein", 0.9, 0.45)), 11.05)
+    and F.butcherFactor(sized("cow", "holstein", 0.9, 0.55)) < 11.05)
+check("a pig of Jack's gene (0.9 x 0.99)", near(F.butcherFactor(sized("boar", "landrace", 0.9, 0.99)), 6.4 * (0.585 / 0.891) ^ 2))
+check("never under vanilla's", F.butcherFactor(sized("doe", nil, 3, 1)) == 1)
 local loot = food("Base.Beef", -0.8, 440)
 ButcheringUtil.modifyMeat(loot, 1, 1, 1)
 check("modifyMeat outside a butchering row leaves the cut vanilla's", near(loot.calories, 440))
 local ok = pcall(ButcheringUtil.addAnimalPart, { item = "Base.Nothing" }, nil, carcass("bull"), false)
-check("an error in a row is raised and the factor is let go", not ok and near(butcher("doe", "Base.Venison").calories, 440))
+check("an error in a row is raised and the factor is let go", not ok and near(butcher("fawn", "Base.Venison").calories, 440))
 
 check("lambs and piglets go on the hook, placed as a calf; rabbit kittens don't",
     AnimalAvatarDefinition.lamb.hook == true and AnimalAvatarDefinition.piglet.butcherHookZoom == 2
     and AnimalAvatarDefinition.lamb.animalPositionZ == 0.7 and AnimalAvatarDefinition.lamb.zoom == 14
     and AnimalAvatarDefinition.rabkitten.hook == nil)
+
+-- What doesn't fit goes on the floor at the player's feet, the last given first.
+do
+    local list = {}
+    local floor = {}
+    local inv = { getItems = function() return { size = function() return #list end,
+        get = function(_, i) return list[i + 1] end } end }
+    function inv:Remove(item) for i, it in ipairs(list) do if it == item then table.remove(list, i) return end end end
+    local function weight() local w = 0 for _, it in ipairs(list) do w = w + it.w end return w end
+    local square = { AddWorldInventoryItem = function(_, item) table.insert(floor, item) end }
+    local player = { getInventory = function() return inv end, getCurrentSquare = function() return square end,
+        getInventoryWeight = function() return weight() end, getMaxWeight = function() return 10 end }
+    sendRemoveItemFromContainer = function() end
+    ZombRandFloat = ZombRandFloat or function(a) return a end
+    for i = 1, 4 do table.insert(list, { w = 1, name = "old" .. i }) end
+    for i = 1, 8 do table.insert(list, { w = 1, name = "meat" .. i }) end
+    local dropped = F.dropOverflow(player, 4)
+    check("over the limit, the last cuts given go on the floor until it fits", dropped == 2 and weight() == 10
+        and floor[1].name == "meat8" and floor[2].name == "meat7")
+    check("nothing that was carried before is dropped", F.dropOverflow(player, 4) == 0)
+    for i = 1, 8 do table.insert(list, { w = 1, name = "more" .. i }) end
+    list[1].w = 20
+    F.dropOverflow(player, 10)
+    check("only the row's own items go, even if still over", #floor == 10 and list[1].name == "old1")
+end
 
 -- The Hunting Knife: carried, unbroken, a tenth more of every graded meat row.
 AnimalPartsDefinitions.meat["Base.Beef"] = { variants = {} }
@@ -107,6 +162,13 @@ local function carrier(fullType, broken)
     end } end }
 end
 local beefRow = { item = "Base.Beef", minNb = 10, maxNb = 18 }
+local counted = F.knifeRow(beefRow, carrier("Base.KitchenKnife"), carcass("bull", "angus"))
+check("cattle give half as many cuts again", near(counted.minNb, 15) and near(counted.maxNb, 27))
+check("a Holstein 2.4 times, a Rambouillet 2.2", near(F.knifeRow(beefRow, nil, carcass("cow", "holstein")).minNb, 24)
+    and near(F.knifeRow(beefRow, nil, carcass("ram", "rambouillet")).minNb, 22))
+local both = F.knifeRow(beefRow, carrier("Base.HuntingKnife"), carcass("lamb"))
+check("a lamb's a quarter more, a Hunting Knife's tenth on top", near(both.minNb, 10 * 1.25 * 1.1))
+check("a deer's count is vanilla's", F.knifeRow(beefRow, nil, carcass("doe")) == beefRow)
 local knifed = F.knifeRow(beefRow, carrier("Base.HuntingKnife"))
 check("a Hunting Knife carried gives a tenth more Beef", near(knifed.minNb, 11) and near(knifed.maxNb, 19.8)
     and knifed.item == "Base.Beef")
@@ -149,7 +211,7 @@ check("a lamb gives Lamb Chops in place of Mutton Chops", only(A.lambsuffolk.par
 local veal = AnimalPartsDefinitions.meat[F.VEAL].variants
 check("Veal is graded as vanilla's cuts: prime, average, poor", #veal == 3 and veal[1].hungerBoost == 3
     and veal[1].baseChance == 20 and veal[3].baseChance == nil and veal[2].extraName == "IGUI_AnimalMeat_MediumCut")
-check("a calf's Veal is richer by its factor", near(butcher("cowcalf", "Base.Beef").calories, 440 * 1.4))
+check("a calf's Veal is richer by its factor", near(butcher("cowcalf", "Base.Beef").calories, 440 * 7.5))
 local set = table.concat(params, ";")
 check("new Rabbit Meat is lean: 150 kcal, 29 g protein",
     set:find("Calories = 150", 1, true) and set:find("Proteins = 29", 1, true) and set:find("Lipids = 3.5", 1, true) ~= nil)

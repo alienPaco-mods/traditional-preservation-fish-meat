@@ -1,5 +1,23 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.124
+- **Butchering numbers to a 300,000 kcal roof** (user, 2026-12-11: "considering how long a cow's lifecycle is"):
+  per type, more cuts (`F.BUTCHER_COUNT`: cattle and pigs x1.5, calves, sheep, lambs x1.25), heavier (`F.BUTCHER_WEIGHT`:
+  cattle x2, others x1.5) and richer (`F.BUTCHER_FACTORS`): Angus 300,000, Simmental 225,000, Holstein 220,000,
+  calf 70,000, pig 90,000, Suffolk sheep 40,000 and lamb 32,000, Rambouillet 34,000 and 27,000, Friesian 30,000 and
+  24,000, deer 40,000 (Butchering 10, hook, typical animal). Cattle and sheep by breed, count and calories
+  (`F.BUTCHER_BREED_COUNT`, `F.BUTCHER_BREED_FACTORS`): vanilla's low meat gene gave a Holstein half an Angus's cuts
+  and a wool or milk sheep a fifth of a Suffolk's meat, far from the real animals. A soft roof (`F.roofShare`, `F.BUTCHER_TYPICAL`): above the typical size x gene the calorie factor
+  falls by the square of the excess (a big best-gene Angus about 340,000, not 630,000). `tools/butcher_yield.py`
+  shows vanilla and Fish & Meat side by side.
+- **What doesn't fit goes on the floor**: butchering drops what the player can't carry at their feet, the last cuts
+  given first (`F.dropOverflow`), the hook and the ground.
+- **Joints**: a Brisket (cattle), Leg of Mutton (sheep), Leg of Lamb (lamb), Haunch of Venison (deer), made of the
+  animal's cuts as the Leg of Pork is (`F.JOINTS`, generalised from the leg; they take their pieces' food and weight,
+  the leg too now). Corned or country cured (a leg's 21 days), smoked or dry cured in the Smokehouse, in dishes;
+  named for themselves at every stage (`F.JOINT_NAMES`); too thick for charque. Icons (mock
+  `art/joint_icons_mock.png`). The Leg of Pork goes in dishes too. test_pork, test_butcher.
+
 ## 0.4.123
 - **A lamb butchered on the ground still gives its hide** (user, 2026-12-11). Vanilla gives no leather from the ground
   except a young animal it can't hook (`babyLeather`, set at death); lambs go on the hook since 0.4.121, which lost it.

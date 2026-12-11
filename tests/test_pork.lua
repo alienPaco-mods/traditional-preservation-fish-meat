@@ -10,13 +10,14 @@ H.installGetText()
 local function food(fullType, values)
     local item = { fullType = fullType, values = values or {} }
     function item:getFullType() return self.fullType end
-    for _, field in ipairs({ "BaseHunger", "Calories", "Proteins", "Lipids", "Carbohydrates", "Age" }) do
+    for _, field in ipairs({ "BaseHunger", "Calories", "Proteins", "Lipids", "Carbohydrates", "Age", "ActualWeight", "Weight" }) do
         item["get" .. field] = function(self) return self.values[field] or 0 end
         item["set" .. field] = function(self, amount) self.values[field] = amount end
     end
     function item:setHungChange(hungChange) self.values.HungChange = hungChange end
     function item:getDisplayName() return "Leg of Pork" end
     function item:getContainer() return self.container end
+    function item:setCustomWeight(custom) self.values.CustomWeight = custom end
     return item
 end
 
@@ -45,7 +46,8 @@ ButcheringUtil = {
     addAnimalPart = function(part)
         for n = 1, given do
             -- numbered: each piece's calories are its place in the inventory, so a leg says which pieces it took.
-            inventory:AddItem(food(part.item, { BaseHunger = -0.6, Calories = numbered and n or 300, Proteins = 50, Lipids = 12, Age = 0.5 }))
+            inventory:AddItem(food(part.item, { BaseHunger = -0.6, Calories = numbered and n or 300, Proteins = 50, Lipids = 12, Age = 0.5,
+                ActualWeight = 0.75 }))
         end
         return "pork\r\n"
     end,
@@ -71,6 +73,7 @@ check("the log names the legs", text == "pork\r\nLeg of Pork\r\nLeg of Pork\r\n"
 local leg = inventory:getAllType(F.LEG_OF_PORK):get(0)
 check("a leg holds five pieces' food", near(leg.values.Calories, 1500) and near(leg.values.BaseHunger, -3)
     and near(leg.values.HungChange, -3) and near(leg.values.Proteins, 250) and leg.values.Age == 0.5)
+check("and their weight, its own", near(leg.values.ActualWeight, 3.75) and near(leg.values.Weight, 3.75) and leg.values.CustomWeight)
 -- B2 (2026-11-14): the pieces come in the inventory's order, not pairs()' (rule 9), so the same five make each leg.
 numbered = true
 butcher("sowlandrace", 22)
@@ -84,7 +87,25 @@ butcher("pigletlandrace", 22)
 check("a piglet gives none", count(F.LEG_OF_PORK) == 0)
 butcher("sowlandrace", 22, "Base.PorkChop")
 check("nor do Pork Chops", count(F.LEG_OF_PORK) == 0)
+-- The other joints: from their animal's cut, their own share and number.
+butcher("bullangus", 24, "Base.Beef")
+check("cattle: a quarter of the Beef at most, three a Brisket, two at most", count(F.BRISKET) == 2 and count("Base.Beef") == 18)
+butcher("cowholstein", 11, "Base.Beef")
+butcher("cowholstein", 12, "Base.Beef")
+check("twelve make one", count(F.BRISKET) == 1 and count("Base.Beef") == 9)
+butcher("cowcalfangus", 24, "Base.Beef")
+check("a calf gives none", count(F.BRISKET) == 0)
+butcher("ewesuffolk", 20, "Base.MuttonChop")
+check("a sheep: two Legs of Mutton of five chops each", count(F.LEG_OF_MUTTON) == 2 and count("Base.MuttonChop") == 10)
+butcher("lambsuffolk", 8, "TraditionalPreservationFishMeat.LambChop")
+check("a lamb: a Leg of Lamb of four chops", count(F.LEG_OF_LAMB) == 1 and count("TraditionalPreservationFishMeat.LambChop") == 4)
+butcher("buckwhitetailed", 40, "Base.Venison")
+check("a deer: two Haunches of Venison", count(F.HAUNCH) == 2 and count("Base.Venison") == 32)
+butcher("fawnwhitetailed", 40, "Base.Venison")
+check("a fawn none", count(F.HAUNCH) == 0)
 SandboxVars = { TraditionalPreservationFishMeat = { LegsOfPork = false } }
+butcher("bullangus", 24, "Base.Beef")
+check("the legs' sandbox option leaves the other joints", count(F.BRISKET) == 2)
 butcher("boarlargeblack", 22)
 check("off in the sandbox, all Pork as in vanilla", count(F.LEG_OF_PORK) == 0 and count("Base.Pork") == 22)
 SandboxVars = nil

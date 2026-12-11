@@ -400,6 +400,128 @@ module TraditionalPreservationFishMeat
         }
     }
 
+    /* The joints (0.4.124, TraditionalPreservationFishMeatPork.lua's F.JOINTS): whole pieces made of an animal's own
+       cuts on butchering, carrying their food and weight; the values here are the pieces' as vanilla's script has them.
+       A Brisket is three of a beast's Beef: corned beef, smoked brisket. */
+    item Brisket
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 1.5,
+        Icon = Brisket,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        EvolvedRecipe = Soup:15;Stew:20;Pie:15;Stir fry:15;Sandwich:5|Cooked;Salad:10|Cooked;Rice:15;Pasta:15,
+        FoodType = Beef,
+        GoodHot = true,
+        IsCookable = true,
+        MinutesToCook = 150,
+        MinutesToBurn = 210,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        HungerChange = -240.0,
+        Calories = 1320.0,
+        Carbohydrates = 0.0,
+        Lipids = 56.1,
+        Proteins = 187.9,
+        StaticModel = Beef,
+        WorldStaticModel = Beef,
+        EvolvedRecipeName = Beef,
+        CookingSound = FryingFood,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_Brisket,
+    }
+
+    /* A Leg of Mutton: five of a sheep's Mutton Chops, dry cured and smoked as fenalar. */
+    item LegOfMutton
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 1.5,
+        Icon = LegOfMutton,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        EvolvedRecipe = Soup:15;Stew:20;Pie:15;Stir fry:15;Sandwich:5|Cooked;Salad:10|Cooked;Rice:15;Pasta:15,
+        FoodType = Meat,
+        GoodHot = true,
+        IsCookable = true,
+        MinutesToCook = 150,
+        MinutesToBurn = 210,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        HungerChange = -150.0,
+        Calories = 1170.0,
+        Carbohydrates = 0.0,
+        Lipids = 55.0,
+        Proteins = 165.0,
+        StaticModel = LegOfPork,
+        WorldStaticModel = LegOfPork,
+        EvolvedRecipeName = Mutton,
+        CookingSound = FryingFood,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_LegOfMutton,
+    }
+
+    /* A Leg of Lamb: four of a lamb's Lamb Chops. */
+    item LegOfLamb
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 1.2,
+        Icon = LegOfLamb,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        EvolvedRecipe = Soup:15;Stew:20;Pie:15;Stir fry:15;Sandwich:5|Cooked;Salad:10|Cooked;Rice:15;Pasta:15,
+        FoodType = Meat,
+        GoodHot = true,
+        IsCookable = true,
+        MinutesToCook = 150,
+        MinutesToBurn = 210,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        HungerChange = -120.0,
+        Calories = 1120.0,
+        Carbohydrates = 0.0,
+        Lipids = 80.0,
+        Proteins = 120.0,
+        StaticModel = LegOfPork,
+        WorldStaticModel = LegOfPork,
+        EvolvedRecipeName = Lamb,
+        CookingSound = FryingFood,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_LegOfLamb,
+    }
+
+    /* A Haunch of Venison: four of a deer's Venison. */
+    item HaunchOfVenison
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 2.0,
+        Icon = HaunchOfVenison,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        EvolvedRecipe = Soup:15;Stew:20;Pie:15;Stir fry:15;Sandwich:5|Cooked;Salad:10|Cooked;Rice:15;Pasta:15,
+        FoodType = Venison,
+        GoodHot = true,
+        IsCookable = true,
+        MinutesToCook = 150,
+        MinutesToBurn = 210,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        HungerChange = -320.0,
+        Calories = 1760.0,
+        Carbohydrates = 0.0,
+        Lipids = 74.8,
+        Proteins = 250.5,
+        StaticModel = LegOfPork,
+        WorldStaticModel = LegOfPork,
+        EvolvedRecipeName = Venison,
+        CookingSound = FryingFood,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_HaunchOfVenison,
+    }
+
     /* A whole hind leg (6a), for country ham: TraditionalPreservationFishMeatPork.lua makes it from five of the Pork
        an adult pig gives, and it carries their food; the values here are five vanilla Pork. Its icon and ground model
        are vanilla's Ham pulled back to raw pink (tools/build_meat_icons.py). */
@@ -412,6 +534,8 @@ module TraditionalPreservationFishMeat
         BadCold = true,
         BadInMicrowave = true,
         DangerousUncooked = true,
+        EvolvedRecipe = Soup:15;Stew:20;Pie:15;Stir fry:15;Sandwich:5|Cooked;Salad:10|Cooked;Rice:15;Pasta:15,
+        EvolvedRecipeName = Pork,
         FoodType = Meat,
         GoodHot = true,
         IsCookable = true,
@@ -455,7 +579,7 @@ module TraditionalPreservationFishMeat
         ItemType = base:food,
         Weight = 0.27,
         Icon = SaltCured_Beef,
-        IconsForTexture = SaltCured_Beef;SaltCured_Steak;SaltCured_Mutton;SaltCured_Venison;SaltCured_Pork;SaltCured_PorkChop;SaltCured_Leg;SaltCured_ChickenLeg;SaltCured_ChickenWing;SaltCured_ChickenFillet;SaltCured_ChickenWhole;SaltCured_TurkeyLeg;SaltCured_TurkeyWing;SaltCured_TurkeyFillet;SaltCured_TurkeyWhole;SaltCured_Rabbit;SaltCured_Veal;SaltCured_Lamb,
+        IconsForTexture = SaltCured_Beef;SaltCured_Steak;SaltCured_Mutton;SaltCured_Venison;SaltCured_Pork;SaltCured_PorkChop;SaltCured_Leg;SaltCured_ChickenLeg;SaltCured_ChickenWing;SaltCured_ChickenFillet;SaltCured_ChickenWhole;SaltCured_TurkeyLeg;SaltCured_TurkeyWing;SaltCured_TurkeyFillet;SaltCured_TurkeyWhole;SaltCured_Rabbit;SaltCured_Veal;SaltCured_Lamb;SaltCured_Brisket;SaltCured_LegOfMutton;SaltCured_LegOfLamb;SaltCured_Haunch,
         DaysFresh = 7,
         DaysTotallyRotten = 14,
         HungerChange = -40.0,
@@ -474,7 +598,7 @@ module TraditionalPreservationFishMeat
         CookingSound = FryingFood,
         StaticModel = Steak,
         WorldStaticModel = Steak,
-        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop,
+        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop;Beef;Ham;Ham;Ham,
         Tooltip = Tooltip_TraditionalPreservationFishMeat_CuredMeat,
     }
 
@@ -487,7 +611,7 @@ module TraditionalPreservationFishMeat
         ItemType = base:food,
         Weight = 0.15,
         Icon = Charque_Beef,
-        IconsForTexture = Charque_Beef;Charque_Steak;Charque_Mutton;Charque_Venison;Charque_Pork;Charque_PorkChop;Charque_Leg;Charque_ChickenLeg;Charque_ChickenWing;Charque_ChickenFillet;Charque_ChickenWhole;Charque_TurkeyLeg;Charque_TurkeyWing;Charque_TurkeyFillet;Charque_TurkeyWhole;Charque_Rabbit;Charque_Veal;Charque_Lamb,
+        IconsForTexture = Charque_Beef;Charque_Steak;Charque_Mutton;Charque_Venison;Charque_Pork;Charque_PorkChop;Charque_Leg;Charque_ChickenLeg;Charque_ChickenWing;Charque_ChickenFillet;Charque_ChickenWhole;Charque_TurkeyLeg;Charque_TurkeyWing;Charque_TurkeyFillet;Charque_TurkeyWhole;Charque_Rabbit;Charque_Veal;Charque_Lamb;Charque_Brisket;Charque_LegOfMutton;Charque_LegOfLamb;Charque_Haunch,
         CantEat = true,
         DaysFresh = 120,
         DaysTotallyRotten = 180,
@@ -500,7 +624,7 @@ module TraditionalPreservationFishMeat
         FoodType = Beef,
         StaticModel = Steak,
         WorldStaticModel = Steak,
-        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop,
+        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop;Beef;Ham;Ham;Ham,
         Tooltip = Tooltip_TraditionalPreservationFishMeat_Charque,
     }
 
@@ -514,7 +638,7 @@ module TraditionalPreservationFishMeat
         ItemType = base:food,
         Weight = 0.15,
         Icon = DryCuredMeat,
-        IconsForTexture = DryCured_Beef;DryCured_Steak;DryCured_Mutton;DryCured_Venison;DryCured_Pork;DryCured_PorkChop;DryCured_Leg;DryCured_ChickenLeg;DryCured_ChickenWing;DryCured_ChickenFillet;DryCured_ChickenWhole;DryCured_TurkeyLeg;DryCured_TurkeyWing;DryCured_TurkeyFillet;DryCured_TurkeyWhole;DryCured_Rabbit;DryCured_Veal;DryCured_Lamb,
+        IconsForTexture = DryCured_Beef;DryCured_Steak;DryCured_Mutton;DryCured_Venison;DryCured_Pork;DryCured_PorkChop;DryCured_Leg;DryCured_ChickenLeg;DryCured_ChickenWing;DryCured_ChickenFillet;DryCured_ChickenWhole;DryCured_TurkeyLeg;DryCured_TurkeyWing;DryCured_TurkeyFillet;DryCured_TurkeyWhole;DryCured_Rabbit;DryCured_Veal;DryCured_Lamb;DryCured_Brisket;DryCured_LegOfMutton;DryCured_LegOfLamb;DryCured_Haunch,
         DaysFresh = 120,
         DaysTotallyRotten = 180,
         HungerChange = -28.0,
@@ -529,7 +653,7 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Beef,
         StaticModel = Steak,
         WorldStaticModel = Steak,
-        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop,
+        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop;Beef;Ham;Ham;Ham,
         Tooltip = Tooltip_TraditionalPreservationFishMeat_DryCured,
     }
 
@@ -543,7 +667,7 @@ module TraditionalPreservationFishMeat
         ItemType = base:food,
         Weight = 1.25,
         Icon = DryCured_Leg,
-        IconsForTexture = DryCured_Beef;DryCured_Steak;DryCured_Mutton;DryCured_Venison;DryCured_Pork;DryCured_PorkChop;DryCured_Leg;DryCured_ChickenLeg;DryCured_ChickenWing;DryCured_ChickenFillet;DryCured_ChickenWhole;DryCured_TurkeyLeg;DryCured_TurkeyWing;DryCured_TurkeyFillet;DryCured_TurkeyWhole;DryCured_Rabbit;DryCured_Veal;DryCured_Lamb,
+        IconsForTexture = DryCured_Beef;DryCured_Steak;DryCured_Mutton;DryCured_Venison;DryCured_Pork;DryCured_PorkChop;DryCured_Leg;DryCured_ChickenLeg;DryCured_ChickenWing;DryCured_ChickenFillet;DryCured_ChickenWhole;DryCured_TurkeyLeg;DryCured_TurkeyWing;DryCured_TurkeyFillet;DryCured_TurkeyWhole;DryCured_Rabbit;DryCured_Veal;DryCured_Lamb;DryCured_Brisket;DryCured_LegOfMutton;DryCured_LegOfLamb;DryCured_Haunch,
         DaysFresh = 180,
         DaysTotallyRotten = 365,
         HungerChange = -210.0,
@@ -556,7 +680,7 @@ module TraditionalPreservationFishMeat
         FoodType = Pork,
         StaticModel = Ham,
         WorldStaticModel = Ham,
-        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop,
+        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop;Beef;Ham;Ham;Ham,
         Tooltip = Tooltip_TraditionalPreservationFishMeat_CountryHam,
     }
 
@@ -578,7 +702,7 @@ module TraditionalPreservationFishMeat
         ItemType = base:food,
         Weight = 0.2,
         Icon = HotSmokedMeat,
-        IconsForTexture = HotSmoked_Beef;HotSmoked_Steak;HotSmoked_Mutton;HotSmoked_Venison;HotSmoked_Pork;HotSmoked_PorkChop;HotSmoked_Leg;HotSmoked_ChickenLeg;HotSmoked_ChickenWing;HotSmoked_ChickenFillet;HotSmoked_ChickenWhole;HotSmoked_TurkeyLeg;HotSmoked_TurkeyWing;HotSmoked_TurkeyFillet;HotSmoked_TurkeyWhole;HotSmoked_Rabbit;HotSmoked_Veal;HotSmoked_Lamb,
+        IconsForTexture = HotSmoked_Beef;HotSmoked_Steak;HotSmoked_Mutton;HotSmoked_Venison;HotSmoked_Pork;HotSmoked_PorkChop;HotSmoked_Leg;HotSmoked_ChickenLeg;HotSmoked_ChickenWing;HotSmoked_ChickenFillet;HotSmoked_ChickenWhole;HotSmoked_TurkeyLeg;HotSmoked_TurkeyWing;HotSmoked_TurkeyFillet;HotSmoked_TurkeyWhole;HotSmoked_Rabbit;HotSmoked_Veal;HotSmoked_Lamb;HotSmoked_Brisket;HotSmoked_LegOfMutton;HotSmoked_LegOfLamb;HotSmoked_Haunch,
         DaysFresh = 7,
         DaysTotallyRotten = 14,
         HungerChange = -28.0,
@@ -593,7 +717,7 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Beef,
         StaticModel = Steak,
         WorldStaticModel = Steak,
-        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop,
+        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop;Beef;Ham;Ham;Ham,
         Tooltip = Tooltip_TraditionalPreservationFishMeat_HotSmoked,
     }
 
@@ -853,7 +977,7 @@ module TraditionalPreservationFishMeat
         ItemType = base:food,
         Weight = 0.25,
         Icon = SoakedCharque,
-        IconsForTexture = SoakedCharque_Beef;SoakedCharque_Steak;SoakedCharque_Mutton;SoakedCharque_Venison;SoakedCharque_Pork;SoakedCharque_PorkChop;SoakedCharque_Leg;SoakedCharque_ChickenLeg;SoakedCharque_ChickenWing;SoakedCharque_ChickenFillet;SoakedCharque_ChickenWhole;SoakedCharque_TurkeyLeg;SoakedCharque_TurkeyWing;SoakedCharque_TurkeyFillet;SoakedCharque_TurkeyWhole;SoakedCharque_Rabbit;SoakedCharque_Veal;SoakedCharque_Lamb,
+        IconsForTexture = SoakedCharque_Beef;SoakedCharque_Steak;SoakedCharque_Mutton;SoakedCharque_Venison;SoakedCharque_Pork;SoakedCharque_PorkChop;SoakedCharque_Leg;SoakedCharque_ChickenLeg;SoakedCharque_ChickenWing;SoakedCharque_ChickenFillet;SoakedCharque_ChickenWhole;SoakedCharque_TurkeyLeg;SoakedCharque_TurkeyWing;SoakedCharque_TurkeyFillet;SoakedCharque_TurkeyWhole;SoakedCharque_Rabbit;SoakedCharque_Veal;SoakedCharque_Lamb;SoakedCharque_Brisket;SoakedCharque_LegOfMutton;SoakedCharque_LegOfLamb;SoakedCharque_Haunch,
         DaysFresh = 2,
         DaysTotallyRotten = 4,
         HungerChange = -40.0,
@@ -873,7 +997,7 @@ module TraditionalPreservationFishMeat
         EvolvedRecipeName = Beef,
         StaticModel = Steak,
         WorldStaticModel = Steak,
-        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop,
+        WorldStaticModelsByIndex = Beef;Steak;MuttonChop;Venison;Pork;PorkChop;Ham;Chicken;PoultryWing;PoultryFillet;ChickenWhole;Chicken;PoultryWing;PoultryFillet;TurkeyWhole;RabbitMeat;Steak;MuttonChop;Beef;Ham;Ham;Ham,
         Tooltip = Tooltip_TraditionalPreservationFishMeat_SoakedCharque,
     }
 

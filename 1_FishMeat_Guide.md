@@ -114,20 +114,26 @@ A Cooking Pot with **1.5 L of water** and the makings. The first ingredient you 
 
 Meat goes to the salt or the pot as the butcher cuts it, with no knife work: Beef, Venison and Pork (0.5 weight), Steak, Mutton Chop, Pork Chop, Veal and Lamb Chop (0.3).
 
-**What an animal is worth.** The cuts keep the base game's count, but a big animal's are richer, so a bull is worth its size. At Butchering 10 on a hook, a typical animal gives about:
+**What an animal is worth.** A big animal gives more cuts, and bigger, richer ones. At Butchering 10 on a hook, a typical animal gives about:
 
-| Animal | Calories |
-|---|---|
-| Angus cow or bull | 90,000 to 110,000 |
-| Holstein (a milk breed) | 47,000 |
-| Pig | 40,000 |
-| Sheep | 20,000 |
-| Calf | 20,000, as **Veal** |
-| Lamb | 10,000, as **Lamb Chop** |
-| Deer | 29,000 |
-| Rabbit | 5,000 |
+| Animal | Cuts | Calories |
+|---|---|---|
+| Angus cow or bull | 117 | 300,000 |
+| Simmental | 110 | 225,000 |
+| Holstein (a milk breed) | 99 | 220,000 |
+| Calf | 41 | 70,000, as **Veal** |
+| Pig | 65 | 90,000 |
+| Suffolk sheep | 46 | 40,000 |
+| Rambouillet, Friesian sheep | 42 | 34,000, 30,000 |
+| Lamb | 25 | 24,000 to 32,000 by breed, as **Lamb Chop** |
+| Deer | 42 | 40,000 |
+| Rabbit | 18 | 5,000 |
 
-A Poor Beef from a bull is a big meal (about 1,000 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do; a lamb still gives its hide on the ground, a calf or piglet only on the hook. Carry a **Hunting Knife** and you get a tenth more meat cuts.
+These are a typical animal's. A poorer one gives less; a better one more, but not far past these: a cow's life of feed is the roof. A bull's meat weighs about 90, more than anyone carries: what you can't carry goes on the floor at your feet.
+
+**Joints.** Each big animal gives a few whole joints from its cuts: a **Brisket** from cattle, a **Leg of Mutton** from a sheep, a **Leg of Lamb** from a lamb, a **Haunch of Venison** from a deer, beside the pig's Leg of Pork. Corn a brisket for corned beef; country cure any joint (21 days) and dry cure or smoke it in a Smokehouse; or roast it, or put it in a stew. Too thick for charque.
+
+A Poor Beef from a bull is a big meal (about 1,800 kcal); a Prime one more than you can eat at once. Veal and Lamb Chop are tender and cheer you up, cured or smoked too. Lambs and piglets go on the Butchering Hook, as calves do; a lamb still gives its hide on the ground, a calf or piglet only on the hook. Carry a **Hunting Knife** and you get a tenth more meat cuts.
 
 **The Leg of Pork.** A grown pig gives some of its Pork as whole legs, **2.5 weight** each, for country ham. They aren't extra meat: five of the pig's Pork become one leg, with their food. At most half a pig's Pork goes into legs, and never more than three.
 

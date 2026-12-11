@@ -38,10 +38,15 @@ CUTS = {"Beef": "Item_BeefLoin", "Steak": "Item_Steak", "Mutton": "Item_Mutton",
         "ChickenWhole": "Item_ChickenWhole", "TurkeyLeg": "Item_TurkeyLeg", "TurkeyWing": "Item_TurkeyWing",
         "TurkeyFillet": "Item_TurkeyFilet", "TurkeyWhole": "Item_TurkeyWhole", "Rabbit": "Item_Rabbitmeat",
         # Veal and Lamb (calves and lambs): their stages are the Steak's and the Mutton's.
-        "Veal": "Item_Steak", "Lamb": "Item_Mutton"}
+        "Veal": "Item_Steak", "Lamb": "Item_Mutton",
+        # The joints (0.4.124): their stages are the Beef's and the Leg's.
+        "Brisket": "Item_BeefLoin", "LegOfMutton": "Item_Ham", "LegOfLamb": "Item_Ham", "Haunch": "Item_Ham"}
 # The raw young cuts: vanilla's Steak paler and pinker for Veal, its Mutton a lighter pink for Lamb Chop, both mirrored
 # so they don't read as the grown animal's.
-YOUNG = {"Veal": ("Item_Steak", (236, 176, 168), 0.45), "LambChop": ("Item_Mutton", (222, 134, 128), 0.3)}
+YOUNG = {"Veal": ("Item_Steak", (236, 176, 168), 0.45), "LambChop": ("Item_Mutton", (222, 134, 128), 0.3),
+         # The raw joints: vanilla's Beef loin a deeper red for Brisket, its Ham pulled to raw mutton, lamb and venison.
+         "Brisket": ("Item_BeefLoin", (176, 66, 58), 0.5), "LegOfMutton": ("Item_Ham", (178, 72, 66), 0.75),
+         "LegOfLamb": ("Item_Ham", (216, 126, 118), 0.75), "HaunchOfVenison": ("Item_Ham", (132, 44, 40), 0.8)}
 # The raw Leg of Pork (6a): vanilla's Ham icon, and its ground model's texture, pulled back to raw pork pink.
 RAW_LEG = ((226, 150, 140), 0.7)
 SALTED = {"SaltPacked": ((236, 232, 224), 0.35), "SaltCured": ((128, 54, 44), 0.45),

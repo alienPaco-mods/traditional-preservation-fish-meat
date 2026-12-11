@@ -45,23 +45,27 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationFishMeat`, as a real 
 
 ### What butchering gives
 
-Vanilla's cut counts stay; the cuts of a big animal are richer (`shared/TraditionalPreservationFishMeatButcher.lua`, numbers set with `tools/butcher_yield.py`, which reproduces vanilla's sums). Each meat cut from butchering gets its kind's factor on its hunger, calories and macros, not its weight (the meat comes off the hook into the inventory at once, and salt goes by weight): **cattle x3, pigs x2.2, sheep x1.4, calves x1.4, lambs x1.1**; piglets, deer, rabbits and birds as vanilla's. Shop and loot meat stay vanilla's. At Butchering 10 on the hook, a typical animal gives about:
+A big animal gives more cuts, heavier and richer ones (`shared/TraditionalPreservationFishMeatButcher.lua`, numbers set with `tools/butcher_yield.py`, which reproduces vanilla's sums). Each type has three factors on its graded meat: **more cuts** (`F.BUTCHER_COUNT` on the row's numbers: cattle and pigs x1.5, calves, sheep and lambs x1.25; Simmental x1.85, Holstein x2.4, Rambouillet and Friesian x2.2 in `F.BUTCHER_BREED_COUNT`, where vanilla's low meat gene cut a big animal's count), **heavier** (`F.BUTCHER_WEIGHT`: cattle x2, pigs, calves, sheep, lambs and deer x1.5) and **richer** (`F.BUTCHER_FACTORS` on hunger, calories and macros; cattle and sheep by breed in `F.BUTCHER_BREED_FACTORS`: a real Holstein gives about three quarters of an Angus's beef and a Rambouillet or Friesian most of a Suffolk's, where vanilla's gene gave a fifth). A cow's whole life of feed makes 300,000 kcal the roof (user, 2026-12-11): above the typical animal the factors were set for (size x gene, `F.BUTCHER_TYPICAL`) the calorie factor falls by the square of the excess (`F.roofShare`), so a big best-gene Angus gives about 340,000, not 630,000. Piglets, fawns, rabbits and birds have no factors. Shop and loot meat stay vanilla's. At Butchering 10 on the hook, a typical animal (the breed's average gene) gives the numbers below; a poorer one less, a better one a little more under the roof (they are typical yields, not hard caps):
 
 | Animal | Vanilla | Here |
 |---|---|---|
-| Angus bull or cow | 30,000 to 36,000 kcal | 90,000 to 110,000 |
-| Holstein (a milk breed, low meat gene) | 16,000 | 47,000 |
-| Pig | 18,000 | 40,000 |
-| Sheep | 14,000 | 20,000 |
-| Calf, lamb | 14,000, 9,000 | 20,000, 10,000 |
-| Deer | 29,000 | 29,000 |
-| Rabbit | 34,000 | 5,000 |
+| Angus | 77 cuts, 36,000 kcal | 117 cuts, 300,000 kcal |
+| Simmental | 59 cuts, 19,000 | 110 cuts, 225,000 |
+| Holstein (a milk breed) | 40 cuts, 8,000 | 99 cuts, 220,000 |
+| Calf | 33 cuts, 7,500 | 41 cuts, 70,000 |
+| Pig | 43 cuts, 9,600 | 65 cuts, 90,000 (a pig of gene 0.99 about 110,000) |
+| Suffolk sheep, lamb | 36 and 20 cuts, 14,000 and 9,000 | 46 and 25 cuts, 40,000 and 32,000 |
+| Rambouillet sheep, lamb | 19 and 10 cuts, 3,000 and 2,000 | 42 and 24 cuts, 34,000 and 27,000 |
+| Friesian sheep, lamb | 19 and 10 cuts, 3,000 and 2,000 | 42 and 24 cuts, 30,000 and 24,000 |
+| Deer | 42 cuts, 29,000 | 42 cuts, 40,000 |
+| Rabbit | 18 cuts, 34,000 | 18 cuts, 5,000 |
 
-A Poor Beef from a bull is about 1,000 kcal, an Average 2,000, a Prime 3,000, with the hunger to match (vanilla's grades x3/x2/x1).
+A bull's meat weighs about 90; **what the player can't carry goes on the floor** at their feet, the last cuts given first (`F.dropOverflow`).
 
 - **Rabbit Meat** is set to a lean meat's food: 150 kcal and 29 g protein a cut (vanilla's 969 and 185 g, four steaks' worth, a data error), new cuts only; it applies to trapped rabbits too.
 - **Veal** and **Lamb Chop**: a calf gives Veal (10 to 18 base, its Steak and Beef rows together) and a lamb Lamb Chops (4 to 9) in place of vanilla's Steak, Beef and Mutton Chop, graded Prime, Average and Poor as vanilla's cuts. Veal is lean (200 kcal, 34 g protein), lamb fattier than mutton (280, 30 g); both cheer you up (unhappiness -10), and the cured and smoked pieces and dishes take it on. They go through everything a Steak or Mutton Chop does and name their dishes (*Veal Stew*, *Lamb Stew*). New cuts go at the end of `F.MEAT_CUTS` only: a piece at a meat stage keeps its index in a save.
 - **Lambs and piglets go on the Butchering Hook**, as calves and fawns do in vanilla (placed as a calf, `F.applyYoungHook`); rabbits and birds stay on the ground. Vanilla gives no hide from the ground but a young animal it can't hook, so a lamb on the ground is marked for its hide (`F.keepGroundHide`); a piglet's and a calf's come only on the hook.
+- **Joints** (`F.JOINTS` in `TraditionalPreservationFishMeatPork.lua`, with the Leg of Pork): each big animal gives some of its cuts as whole joints, which take their food and weight: a **Brisket** (three Beef, at most a quarter of them, two a beast), a **Leg of Mutton** (five Mutton Chops, two a sheep), a **Leg of Lamb** (four Lamb Chops, two a lamb), a **Haunch of Venison** (four Venison, two a deer). They go through the Salting Tub (corned, or country cured on a leg's 21 days: `piece.joint`), the Smokehouse (hot smoked, cold smoked, dry cured) and dishes (soup, stew, pie, stir fry, rice, pasta), are named for themselves at every stage ("Brisket (Hot Smoked)", `F.JOINT_NAMES`) while a dish names the animal, and are too thick for charque (`jointSmokehouse` on open frames). The Leg of Pork takes its pieces' weight too, and goes in dishes.
 - **A Hunting Knife** (or a forged one) carried, unbroken, gives a tenth more meat cuts from every graded meat row (`F.knifeRow`; vanilla equips the first butchering tool it finds, so carrying is what counts). Not fat, casings or bones.
 - Each breed has its own parts table (`F.ownParts`, a copy of the one vanilla's breeds share), so rows can differ by breed.
 

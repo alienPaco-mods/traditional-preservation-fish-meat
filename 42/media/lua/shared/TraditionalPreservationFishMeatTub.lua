@@ -94,6 +94,7 @@ end
 function F.tubPiece(item, hour)
     local piece = F.keptPiece(item, hour)
     piece.kind, piece.tubWeight, piece.salt = F.tubKindOf(item), F.packedWeight(item), F.saltFor(item)
+    piece.joint = F.isJoint(item) or nil
     piece.leg, piece.pork, piece.hotOnly = F.isLeg(item), F.PORK_INDICES[F.cutIndex(item) or -1] == true, F.isHotOnly(item)
     piece.timing = F.TIMING_WEIGHTS[F.cutIndex(item) or -1] or piece.tubWeight
     return piece
@@ -126,7 +127,7 @@ function F.tubHours(tub, method)
     local heaviest, leg = 0, false
     for _, piece in ipairs(tub.pieces) do
         heaviest = math.max(heaviest, piece.timing)
-        leg = leg or piece.leg
+        leg = leg or piece.leg or piece.joint
     end
     if F.TUB_METHOD[method].countryCure then return F.longCureHours(leg) end
     return tub.kind == "meat" and F.meatPressHours(heaviest) or F.pressHours(heaviest)

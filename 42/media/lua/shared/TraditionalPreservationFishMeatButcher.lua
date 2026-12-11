@@ -13,10 +13,34 @@ require "TraditionalPreservationFishMeat/Common"
 TraditionalPreservationFishMeat = TraditionalPreservationFishMeat or {}
 local F = TraditionalPreservationFishMeat
 
--- By vanilla's animal type (a carcass's AnimalType), at Butchering 10 on the hook, typical size and meat gene: cattle
--- x3 (an Angus bull about 108,000 kcal, a Holstein about 47,000), pigs x2.2 (about 40,000), sheep x1.4 (20,000), a calf
--- x1.4 (20,000), a lamb x1.1 (10,000). Piglets, deer and birds as vanilla's (deer already about 29,000).
-F.BUTCHER_FACTORS = { cow = 3, bull = 3, sow = 2.2, boar = 2.2, ewe = 1.4, ram = 1.4, cowcalf = 1.4, lamb = 1.1 }
+-- Targets at Butchering 10 on the hook, typical size and the breed's average meat gene (user, 2026-12-11; a bull's
+-- whole life fed, 300,000 the roof): Angus 300,000 kcal, Simmental 225,000, Holstein 220,000, a calf 70,000, a pig
+-- 90,000, a Suffolk sheep 40,000 and lamb 32,000 (the wool and milk sheep less, by their gene), a deer 40,000. Each
+-- animal type has three factors on its graded meat: more cuts (COUNT, on the row's numbers), heavier cuts (WEIGHT) and
+-- richer ones (CALORIES on hunger, calories and macros). Cattle by breed: vanilla's meat gene (Angus 0.85, Simmental
+-- 0.65, Holstein 0.45 on average) already cuts their count, size and grade. Piglets, fawns, rabbits and birds have
+-- none (a rabbit about 3,000 to 5,000 with F.RABBIT_MEAT_FOOD). tools/butcher_yield.py solves them.
+F.BUTCHER_COUNT = { cow = 1.5, bull = 1.5, sow = 1.5, boar = 1.5, cowcalf = 1.25, ewe = 1.25, ram = 1.25, lamb = 1.25 }
+F.BUTCHER_WEIGHT = { cow = 2, bull = 2, sow = 1.5, boar = 1.5, cowcalf = 1.5, ewe = 1.5, ram = 1.5, lamb = 1.5,
+    doe = 1.5, buck = 1.5 }
+F.BUTCHER_FACTORS = { cow = 5.4, bull = 5.4, sow = 6.4, boar = 6.4, cowcalf = 7.5, ewe = 2.3, ram = 2.3, lamb = 2.7,
+    doe = 1.4, buck = 1.4 }
+-- By breed, where vanilla's meat gene says more than the real animal (user, 2026-12-11): a Holstein gives about three
+-- quarters of an Angus's beef and a Rambouillet or Friesian sheep most of a Suffolk's, not a half and a fifth. More
+-- cuts for those (vanilla's gene cut their count), then the calories to their targets: Simmental 225,000, Holstein
+-- 220,000, Rambouillet 34,000 (lamb 27,000), Friesian 30,000 (lamb 24,000). A breed not listed takes its type's.
+local CATTLE_COUNT = { simmental = 1.85, holstein = 2.4 }
+local CATTLE = { angus = 5.4, simmental = 6.33, holstein = 11.05 }
+local SHEEP_COUNT = { rambouillet = 2.2, friesian = 2.2 }
+F.BUTCHER_BREED_COUNT = { cow = CATTLE_COUNT, bull = CATTLE_COUNT, ewe = SHEEP_COUNT, ram = SHEEP_COUNT, lamb = SHEEP_COUNT }
+F.BUTCHER_BREED_FACTORS = { cow = CATTLE, bull = CATTLE, ewe = { rambouillet = 5.01, friesian = 4.42 },
+    ram = { rambouillet = 5.01, friesian = 4.42 }, lamb = { rambouillet = 5.87, friesian = 5.22 } }
+
+-- A type's number, or its breed's (tables of BUTCHER_BREED_*).
+local function byBreed(byType, byTypeBreed, modData)
+    local breeds = byTypeBreed[modData["AnimalType"]]
+    return breeds and breeds[modData["AnimalBreed"]] or byType[modData["AnimalType"]]
+end
 -- The cuts a factor reaches: meat, not fat, bones or casings.
 F.BUTCHER_CUTS = {
     ["Base.Steak"] = true, ["Base.Beef"] = true, ["Base.Pork"] = true, ["Base.PorkChop"] = true,
@@ -28,15 +52,49 @@ F.BUTCHER_CUTS = {
 F.RABBIT_MEAT = "Base.Rabbitmeat"
 F.RABBIT_MEAT_FOOD = { Calories = 150, Proteins = 29, Lipids = 3.5, Carbohydrates = 0 }
 
--- The factor for a carcass (an IsoDeadBody on the ground, an IsoAnimal on the hook), 1 for any other.
-function F.butcherFactor(carcass)
-    local modData = carcass and carcass:getModData()
-    return modData and F.BUTCHER_FACTORS[modData["AnimalType"]] or 1
+-- The roof (user: "300k is a good roof"): vanilla's yield climbs with about the square of size x meat gene (more cuts,
+-- bigger, more of them Prime), so a big Angus of the best gene would give about 630,000. Above the typical animal the
+-- factors were set for (size x gene, BUTCHER_TYPICAL) the calorie factor falls by the square of the excess: a big
+-- best-gene Angus about 340,000, a pig of gene 0.99 about 110,000. Below it nothing changes.
+F.BUTCHER_TYPICAL = { cow = 0.765, bull = 0.765, cowcalf = 0.65, sow = 0.585, boar = 0.585, ewe = 0.85, ram = 0.85,
+    lamb = 0.85, doe = 0.81, buck = 0.81 }
+local CATTLE_TYPICAL = { angus = 0.765, simmental = 0.585, holstein = 0.405 }
+local SHEEP_TYPICAL = { suffolk = 0.85, rambouillet = 0.45, friesian = 0.45 }
+F.BUTCHER_BREED_TYPICAL = { cow = CATTLE_TYPICAL, bull = CATTLE_TYPICAL, ewe = SHEEP_TYPICAL, ram = SHEEP_TYPICAL,
+    lamb = SHEEP_TYPICAL }
+function F.roofShare(carcass, modData)
+    local typical = byBreed(F.BUTCHER_TYPICAL, F.BUTCHER_BREED_TYPICAL, modData)
+    local size = carcass.getAnimalSize and carcass:getAnimalSize()
+    local gene = modData["meatRatio"]
+    if not typical or not size or not gene or gene <= 0 then return 1 end
+    return math.min(1, (typical / (size * gene)) ^ 2)
 end
 
--- A cut's food times factor, as vanilla's modifyMeat sets it (hunger kept as its base too).
-function F.richerCut(item, factor)
-    if factor == 1 or not F.BUTCHER_CUTS[item:getFullType()] then return end
+-- A carcass's (an IsoDeadBody on the ground, an IsoAnimal on the hook) calorie factor, under the roof, and its weight
+-- factor; 1 for any other animal.
+function F.butcherFactor(carcass)
+    local modData = carcass and carcass:getModData()
+    if not modData then return 1 end
+    local factor = byBreed(F.BUTCHER_FACTORS, F.BUTCHER_BREED_FACTORS, modData)
+    if not factor then return 1 end
+    return math.max(1, factor * F.roofShare(carcass, modData))
+end
+function F.butcherWeight(carcass)
+    local modData = carcass and carcass:getModData()
+    return modData and F.BUTCHER_WEIGHT[modData["AnimalType"]] or 1
+end
+
+-- A cut's food times factor, as vanilla's modifyMeat sets it (hunger kept as its base too), and its weight times
+-- weight (vanilla's cuts weigh their script weight).
+function F.richerCut(item, factor, weight)
+    if not F.BUTCHER_CUTS[item:getFullType()] then return end
+    weight = weight or 1
+    if weight ~= 1 then
+        item:setActualWeight(item:getActualWeight() * weight)
+        item:setWeight(item:getActualWeight())
+        item:setCustomWeight(true)
+    end
+    if factor == 1 then return end
     item:setHungChange(item:getHungChange() * factor)
     item:setBaseHunger(item:getHungChange())
     item:setCalories(item:getCalories() * factor)
@@ -60,13 +118,19 @@ function F.carriesHuntingKnife(player)
     end
     return false
 end
-function F.knifeRow(part, player)
+-- The row vanilla gets: a graded meat row's numbers times the animal's COUNT and the Hunting Knife's bonus; any other
+-- row, and vanilla's own table, left as they are.
+function F.knifeRow(part, player, carcass)
     local meat = AnimalPartsDefinitions and AnimalPartsDefinitions.meat
-    if not (meat and meat[part.item]) or not part.minNb or not F.carriesHuntingKnife(player) then return part end
+    if not (meat and meat[part.item]) or not part.minNb then return part end
+    local modData = carcass and carcass:getModData()
+    local more = (modData and byBreed(F.BUTCHER_COUNT, F.BUTCHER_BREED_COUNT, modData) or 1)
+        * (F.carriesHuntingKnife(player) and F.HUNTING_KNIFE_BONUS or 1)
+    if more == 1 then return part end
     local row = {}
     for key, value in pairs(part) do row[key] = value end
-    row.minNb = part.minNb * F.HUNTING_KNIFE_BONUS
-    row.maxNb = (part.maxNb or part.minNb) * F.HUNTING_KNIFE_BONUS
+    row.minNb = part.minNb * more
+    row.maxNb = (part.maxNb or part.minNb) * more
     return row
 end
 
@@ -79,19 +143,39 @@ function F.keepGroundHide(carcass, fromGround)
     if modData and F.GROUND_HIDE_YOUNG[modData["AnimalType"]] and modData["leather"] then modData["babyLeather"] = true end
 end
 
-local rowFactor = 1
+-- What butchering gives that the player can't carry (over their weight limit) goes on the floor at their feet, the
+-- last given first: a bull's meat is about 90 weight. A row's items are added at the end of the inventory's list.
+function F.dropOverflow(player, before)
+    local inventory = player and player:getInventory()
+    local square = player and player:getCurrentSquare()
+    if not inventory or not square then return 0 end
+    local items, dropped = inventory:getItems(), 0
+    for i = items:size() - 1, before, -1 do
+        if player:getInventoryWeight() <= player:getMaxWeight() then break end
+        local item = items:get(i)
+        inventory:Remove(item)
+        sendRemoveItemFromContainer(inventory, item)
+        square:AddWorldInventoryItem(item, ZombRandFloat(0.2, 0.8), ZombRandFloat(0.2, 0.8), 0)
+        dropped = dropped + 1
+    end
+    return dropped
+end
+
+local rowFactor, rowWeight = 1, 1
 Wrap.method("ButcheringUtil", "addAnimalPart", function(vanilla, part, player, carcass, fromGround)
     F.keepGroundHide(carcass, fromGround)
-    local row = F.knifeRow(part, player)
-    rowFactor = F.butcherFactor(carcass)
+    local row = F.knifeRow(part, player, carcass)
+    rowFactor, rowWeight = F.butcherFactor(carcass), F.butcherWeight(carcass)
+    local before = player and player:getInventory() and player:getInventory():getItems():size() or 0
     local ok, text = pcall(vanilla, row, player, carcass, fromGround)
-    rowFactor = 1
+    rowFactor, rowWeight = 1, 1
     if not ok then error(text, 0) end
+    F.dropOverflow(player, before)
     return text
 end)
 Wrap.method("ButcheringUtil", "modifyMeat", function(vanilla, item, ...)
     local text = vanilla(item, ...)
-    F.richerCut(item, rowFactor)
+    F.richerCut(item, rowFactor, rowWeight)
     return text
 end)
 

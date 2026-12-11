@@ -86,7 +86,9 @@ F.MEAT_CUTS = { "Base.Beef", "Base.Steak", "Base.MuttonChop", "Base.Venison", "B
     "Base.TurkeyLegs", "Base.TurkeyWings", "Base.TurkeyFillet", "Base.TurkeyWhole", "Base.Rabbitmeat",
     -- Veal and Lamb Chop (TraditionalPreservationFishMeatButcher.lua): a calf's and a lamb's meat. New cuts go at the
     -- end only: a piece at a meat stage keeps its index in a save.
-    "TraditionalPreservationFishMeat.Veal", "TraditionalPreservationFishMeat.LambChop" }
+    "TraditionalPreservationFishMeat.Veal", "TraditionalPreservationFishMeat.LambChop",
+    -- The joints (TraditionalPreservationFishMeatPork.lua's F.JOINTS): whole pieces made of an animal's cuts.
+    F.BRISKET, F.LEG_OF_MUTTON, F.LEG_OF_LAMB, F.HAUNCH }
 -- The pork cuts' and the leg's model indices.
 F.PORK_INDICES = { [4] = true, [5] = true, [6] = true }
 F.LEG_INDEX = 6
@@ -398,7 +400,13 @@ F.STAGES = {
 
 -- The animal each of MEAT_CUTS comes from, by model index, for the finished meat's names.
 F.MEAT_ANIMALS = { "Beef", "Beef", "Mutton", "Venison", "Pork", "Pork", "Pork",
-    "Chicken", "Chicken", "Chicken", "Chicken", "Turkey", "Turkey", "Turkey", "Turkey", "Rabbit", "Veal", "Lamb" }
+    "Chicken", "Chicken", "Chicken", "Chicken", "Turkey", "Turkey", "Turkey", "Turkey", "Rabbit", "Veal", "Lamb",
+    "Beef", "Mutton", "Lamb", "Venison" }
+-- The joints' MEAT_CUTS indices, and the name each goes by at every stage in place of its animal ("Brisket (Hot
+-- Smoked)", "Leg of Mutton (Dry Cured)"); a dish still names the animal. The Leg of Pork is its own (a country ham).
+F.JOINT_NAMES = { [18] = "IGUI_TraditionalPreservationFishMeat_JointBrisket",
+    [19] = "IGUI_TraditionalPreservationFishMeat_JointLegOfMutton", [20] = "IGUI_TraditionalPreservationFishMeat_JointLegOfLamb",
+    [21] = "IGUI_TraditionalPreservationFishMeat_JointHaunch" }
 
 -- Hours in the tub for a batch whose heaviest fish weighs this much.
 function F.pressHours(heaviest)
@@ -412,9 +420,14 @@ function F.meatPressHours(heaviest)
     return math.min(math.max(F.PRESS_HOURS * heaviest / F.MEAT_PRESS_WEIGHT, F.PRESS_MIN_HOURS), F.PRESS_HOURS)
 end
 
--- Hours of the long cure: a leg's if the batch has one.
+-- Hours of the long cure: a leg's if the batch has one (a Leg of Pork or another joint: the salt has as far to go).
 function F.longCureHours(leg)
     return leg and F.LONG_LEG_HOURS or F.LONG_CUT_HOURS
+end
+
+-- A joint other than the Leg of Pork (Brisket, Leg of Mutton or Lamb, Haunch of Venison), raw or at any stage.
+function F.isJoint(item)
+    return F.JOINT_NAMES[F.cutIndex(item) or -1] ~= nil
 end
 
 -- A Leg of Pork, raw or at any stage.
@@ -453,6 +466,7 @@ F.REFUSALS = {
     sausageFried = "IGUI_TraditionalPreservationFishMeat_SausageFried",
     countryCuredSmokehouse = "IGUI_TraditionalPreservationFishMeat_CountryCuredSmokehouse",
     porkSmokehouse = "IGUI_TraditionalPreservationFishMeat_PorkSmokehouse",
+    jointSmokehouse = "IGUI_TraditionalPreservationFishMeat_JointSmokehouse",
     hotOnlySmokehouse = "IGUI_TraditionalPreservationFishMeat_HotOnlySmokehouse",
     frameFull = "IGUI_TraditionalPreservationFishMeat_FrameFull",
     tooHeavy = "IGUI_TraditionalPreservationFishMeat_TooHeavy",
@@ -496,6 +510,7 @@ function F.meatRefusal(hanger, place, item)
         return nil
     end
     if F.isPork(item) then return F.REFUSALS.porkSmokehouse end
+    if F.isJoint(item) then return F.REFUSALS.jointSmokehouse end
     if F.isHotOnly(item) then return F.REFUSALS.hotOnlySmokehouse end
     return nil
 end

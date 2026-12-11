@@ -1,4 +1,9 @@
 {
+  "IGUI_TraditionalPreservationFishMeat_JointBrisket": "Brisket",
+  "IGUI_TraditionalPreservationFishMeat_JointLegOfMutton": "Leg of Mutton",
+  "IGUI_TraditionalPreservationFishMeat_JointLegOfLamb": "Leg of Lamb",
+  "IGUI_TraditionalPreservationFishMeat_JointHaunch": "Haunch of Venison",
+  "IGUI_TraditionalPreservationFishMeat_JointSmokehouse": "Too thick to dry as charque: cure it in the Salting Tub and hang it in a Smokehouse.",
   "IGUI_TraditionalPreservationFishMeat_Pressed": "Salt Cured",
   "IGUI_TraditionalPreservationFishMeat_Dried": "Salt Dried",
   "IGUI_TraditionalPreservationFishMeat_Gutted": "Gutted %1",

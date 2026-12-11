@@ -15,7 +15,7 @@ local function meatStageName(item)
     if stage.slice then index = modData.cut end
     local cut = index and F.MEAT_CUTS[index + 1]
     if not cut then return nil end
-    local animal = getText("IGUI_TraditionalPreservationFishMeat_Animal" .. F.MEAT_ANIMALS[index + 1])
+    local animal = getText(F.JOINT_NAMES[index] or "IGUI_TraditionalPreservationFishMeat_Animal" .. F.MEAT_ANIMALS[index + 1])
     if fullType == F.CURED_MEAT then
         return getText(modData.longCure and "IGUI_TraditionalPreservationFishMeat_CountryCured" or "IGUI_TraditionalPreservationFishMeat_Corned",
             getItemNameFromFullType(cut))
@@ -58,7 +58,7 @@ local function meatOutcomeName(input, way)
             or F.isLeg(input) and F.COUNTRY_HAM or F.DRY_CURED
         return getItemNameFromFullType(fullType)
     end
-    local animal = getText("IGUI_TraditionalPreservationFishMeat_Animal" .. F.MEAT_ANIMALS[index + 1])
+    local animal = getText(F.JOINT_NAMES[index] or "IGUI_TraditionalPreservationFishMeat_Animal" .. F.MEAT_ANIMALS[index + 1])
     if way == "charque" then return getText("IGUI_TraditionalPreservationFishMeat_CharqueOf", animal) end
     if way == "hot" and F.HOT_ONLY_INDICES[index] then
         return getText("IGUI_TraditionalPreservationFishMeat_HotSmokedOf", getItemNameFromFullType(cut))
