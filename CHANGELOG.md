@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.151
+- Glue Jelly on the Drying Cloth says how it keeps there (TP Core 0.1.131's `keepsFor`): dry in about so long, and
+  that it keeps till dry, or when it would go off first.
+
 ## 0.4.150
 - **Glue in the Stone Hearth's cauldron** (user): water only, up to 60 L, with the makings for all of it at the pots'
   ratio (8 boiled Bone Pieces or 4 Fish Heads a litre), steamed 3 or 2 hours into Bone or Fish Glue Liquor (Fresh);

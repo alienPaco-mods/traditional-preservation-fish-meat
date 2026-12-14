@@ -96,6 +96,20 @@ F.GLUE_ON_CLOTH = DryingCloth.register({
         if before >= F.GLUE_KEEP_HOURS then return 0 end
         return (F.GLUE_KEEP_HOURS - before) / (data.kept - before)
     end,
+    -- At today's pace, when the lot would go off on the cloth: its wetness falls in a straight line to dry over
+    -- hoursToDry, so its kept hours grow by the integral of the wetness squared. Nil if it dries first.
+    keepsFor = function(lot, hoursToDry)
+        local data = lot.data
+        if not data or not data.kept then return nil end
+        local left = F.GLUE_KEEP_HOURS - data.kept
+        if left <= 0 then return 0 end
+        local wet = 1 - math.min((lot.dry and lot.dry.age or 0) / F.GLUE_DRY_HOURS, 1)
+        if wet <= 0 then return nil end
+        if not hoursToDry then return left / (wet * wet) end
+        local spent = hoursToDry * wet * wet / 3
+        if spent <= left then return nil end
+        return hoursToDry * (1 - (1 - 3 * left / (wet * wet * hoursToDry)) ^ (1 / 3))
+    end,
     give = function(lot, inventory, state)
         if state == "dry" then
             inventory:AddItem(F.GLUE_CAKE)

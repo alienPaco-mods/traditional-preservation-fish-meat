@@ -95,6 +95,15 @@ local byFire = { data = kind.lay({ item(F.GLUE_JELLY) }, 0), dry = { age = 0 } }
 for hour = 1, 176 do byFire.dry.age = math.min(hour * 120 / 176, 120); kind.goesOff(byFire, hour) end
 check("by a banked fire (7 days) it dries before it goes off", byFire.data.kept < F.GLUE_KEEP_HOURS)
 
+-- How it keeps on the cloth, for the window's hover.
+local fresh = { data = { kept = 0 }, dry = { age = 0 } }
+check("drying at full speed (5 days) it keeps till dry", kind.keepsFor(fresh, 120) == nil)
+check("waiting (a shut room, frost) it goes off in its 96 hours", near(kind.keepsFor(fresh, nil), 96))
+local slow = { data = { kept = 0 }, dry = { age = 0 } }
+local offIn = kind.keepsFor(slow, 600)
+check("drying very slowly (25 days) it goes off first, the hour its kept hours reach 96", offIn and offIn < 600
+    and near(600 / 3 * (1 - (1 - offIn / 600) ^ 3), 96, 1e-6))
+
 local inventory = { added = {} }
 function inventory:AddItem(fullType) local it = item(fullType); table.insert(self.added, it); return it end
 kind.give(lot, inventory, "dry")
