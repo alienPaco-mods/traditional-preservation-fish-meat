@@ -449,6 +449,14 @@ local GIVES = {
     head = function(count) give(F.FISH_HEAD, count) end,
     stock = function(count) give("TraditionalPreservationFishMeat.PotOfFishHeadStock", count) end,
     boneBroth = function(count) give("TraditionalPreservationFishMeat.PotOfBoneBroth", count) end,
+    bonesPot = function(count)
+        for _ = 1, count do
+            local pot = instanceItem("TraditionalPreservationFishMeat.PotOfBones")
+            pot:getModData()[F.BONES_KEY] = { { fullType = "Base.AnimalBone" }, { fullType = "Base.AnimalBone" } }
+            pot:setCooked(true)
+            getPlayer():getInventory():AddItem(pot)
+        end
+    end,
     chickenStock = function(count) give("TraditionalPreservationFishMeat.PotOfChickenStock", count) end,
     soups = function(count)
         for _, stock in ipairs({ "FishHead", "BoneBroth", "Chicken" }) do
@@ -515,7 +523,7 @@ GIVES.smokedSausage = function(count, option)
         if option == "seasoned" then Season.carryOver(item, seasoned()) end
     end
 end
-local GIVE_NAMES = "head, stock, boneBroth, chickenStock, soups (one of each stock's soup and stew), salt, fat (one of each raw fat), fatPot (option \"burnt\" or \"raw\"), crock, blood (a Bucket of 4 L; option \"cured\" or \"spoiled\"), casings, saltedCasings, blackPudding, bloodSausage (boiled; option \"stale\": 0.1 days from stale), smokedBloodSausage, freshSausage (raw; option \"seasoned\" or \"stale\"), smokedSausage (option \"seasoned\")"
+local GIVE_NAMES = "head, stock, boneBroth, bonesPot (a cooked Pot of Bones, 2 Animal Bones in it), chickenStock, soups (one of each stock's soup and stew), salt, fat (one of each raw fat), fatPot (option \"burnt\" or \"raw\"), crock, blood (a Bucket of 4 L; option \"cured\" or \"spoiled\"), casings, saltedCasings, blackPudding, bloodSausage (boiled; option \"stale\": 0.1 days from stale), smokedBloodSausage, freshSausage (raw; option \"seasoned\" or \"stale\"), smokedSausage (option \"seasoned\")"
 
 function TPFM.give(name, count, option)
     if not GIVES[name] then return say("Things: " .. GIVE_NAMES) end
@@ -570,7 +578,7 @@ local KITS = {
         "Base.AnimalBone", "Base.AnimalBone", "Base.LargeAnimalBone", "Base.SmallAnimalBone", "Base.SmallAnimalBone",
         "Base.SmallAnimalBone", "Base.SmallAnimalBone", "Base.SmallAnimalBone", "Base.SmallAnimalBone", "Base.ChickenFoot",
         "Base.ChickenFoot", "Base.Chicken_Hen_Brown_Head", "Base.Turkey_Hen_Head", "Base.Pot", "Base.Pot", "Base.Pot", "Base.Pot", "Base.Pot", "Base.Bowl", "Base.Bowl", "Base.Bowl", "Base.Bowl" },
-    glue = { about = "6 Fish Heads and an empty Crafted Bottle for fish glue, 2 Animal Bones (boil them for broth, then smash them) for bone glue, a Glue Jelly and a Glue Cake, and 2 Pots",
+    glue = { about = "6 Fish Heads and an empty Crafted Bottle for fish glue, 2 Animal Bones (Boil Bones, cook, Take Out the Bones, then smash them) for bone glue, a Glue Jelly and a Glue Cake, and 2 Pots",
         F.FISH_HEAD, F.FISH_HEAD, F.FISH_HEAD, F.FISH_HEAD, F.FISH_HEAD, F.FISH_HEAD, "Base.BottleCrafted",
         "Base.AnimalBone", "Base.AnimalBone", F.GLUE_JELLY, F.GLUE_CAKE, "Base.Pot", "Base.Pot" },
     poultry = { about = "a whole Chicken and Turkey, a Chicken leg, Wing and Fillet, Turkey Legs, Wings and Fillet, Rabbit Meat, a Steak, 2 Salt and a Kitchen Knife, for hot smoked poultry (TPFM.meat(\"ChickenWhole\", 1, \"hotSmoked\") to carve at once)",

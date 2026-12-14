@@ -1314,8 +1314,54 @@ module TraditionalPreservationFishMeat
        Bowls recipes. Design decision: every stock, soup and stew of them starts at UnhappyChange -10
        and BoredomChange -10, at hunger -5 with small calories (F.STOCK_BONES, F.STOCK_FOOT, F.STOCK_HEAD). Balance
        passes leave these alone.
-       Bone Broth: the bones are kept and come back boiled (onCreateBoneBroth); canBoil refuses a boiled one, and a
+       Bone Broth: Boil Bones puts the bones in a pot of water (Pot of Bones); cooked, Take Out the Bones gives them
+       back boiled and leaves the broth (onCreatePotOfBones, onCreateTakeOutBones); canBoil refuses a boiled one, and a
        boiled bone smashed gives boiled pieces (onSmashBone). Two Animal Bones, one Large or six Small make a pot. */
+    /* The bones' pot (user, session 99): Boil Bones puts the bones in a pot of water (Pot of Bones), which cooks as the
+       broth did; cooked, Take Out the Bones gives them back boiled and leaves the Pot of Bone Broth. The bones are kept
+       in the pot's modData (F.BONES_KEY) with their condition. */
+    item PotOfBones
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 4.5,
+        Icon = PotFull,
+        CantEat = true,
+        CookingSound = TPBoiling,
+        IsCookable = true,
+        ReplaceOnUse = Base.Pot,
+        MinutesToCook = 70,
+        MinutesToBurn = 140,
+        DaysFresh = 3,
+        DaysTotallyRotten = 5,
+        StaticModel = CookingPotSoup_Ground,
+        WorldStaticModel = CookingPotSoup_Ground,
+        Tags = base:hasmetal,
+        SoundMap = DumpContents EmptyPot,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_PotOfBones,
+    }
+
+    item PotForgedBones
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 4.5,
+        Icon = PotFull,
+        CantEat = true,
+        CookingSound = TPBoiling,
+        IsCookable = true,
+        ReplaceOnUse = Base.PotForged,
+        MinutesToCook = 70,
+        MinutesToBurn = 140,
+        DaysFresh = 3,
+        DaysTotallyRotten = 5,
+        StaticModel = CookingPotSoup_Ground,
+        WorldStaticModel = CookingPotSoup_Ground,
+        Tags = base:hasmetal,
+        SoundMap = DumpContents EmptyPot,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_PotOfBones,
+    }
+
     item PotOfBoneBroth
     {
         DisplayCategory = Food,
@@ -1468,19 +1514,19 @@ module TraditionalPreservationFishMeat
         Weight = 0.1,
         Icon = ChickenFoot,
     }
-    craftRecipe MakeBoneBroth
+    craftRecipe BoilBones
     {
         timedAction = MixingBowl,
         time = 50,
         Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
         category = Cooking,
         OnTest = TraditionalPreservationFishMeat.canBoil,
-        OnCreate = TraditionalPreservationFishMeat.onCreateBoneBroth,
+        OnCreate = TraditionalPreservationFishMeat.onCreatePotOfBones,
         inputs
         {
             item 1 [Base.Pot;Base.PotForged] mode:destroy flags[InheritCondition] mappers[potType],
             -fluid 1.5 categories[Water] mode:mixture,
-            item 2 [Base.AnimalBone] mode:keep flags[ItemCount],
+            item 2 [Base.AnimalBone] mode:destroy flags[ItemCount],
         }
         outputs
         {
@@ -1488,24 +1534,24 @@ module TraditionalPreservationFishMeat
         }
         itemMapper potType
         {
-            TraditionalPreservationFishMeat.PotOfBoneBroth = Base.Pot,
-            TraditionalPreservationFishMeat.PotForgedBoneBroth = Base.PotForged,
+            TraditionalPreservationFishMeat.PotOfBones = Base.Pot,
+            TraditionalPreservationFishMeat.PotForgedBones = Base.PotForged,
         }
     }
 
-    craftRecipe MakeMarrowBoneBroth
+    craftRecipe BoilLargeBone
     {
         timedAction = MixingBowl,
         time = 50,
         Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
         category = Cooking,
         OnTest = TraditionalPreservationFishMeat.canBoil,
-        OnCreate = TraditionalPreservationFishMeat.onCreateBoneBroth,
+        OnCreate = TraditionalPreservationFishMeat.onCreatePotOfBones,
         inputs
         {
             item 1 [Base.Pot;Base.PotForged] mode:destroy flags[InheritCondition] mappers[potType],
             -fluid 1.5 categories[Water] mode:mixture,
-            item 1 [Base.LargeAnimalBone] mode:keep flags[ItemCount],
+            item 1 [Base.LargeAnimalBone] mode:destroy flags[ItemCount],
         }
         outputs
         {
@@ -1513,24 +1559,24 @@ module TraditionalPreservationFishMeat
         }
         itemMapper potType
         {
-            TraditionalPreservationFishMeat.PotOfBoneBroth = Base.Pot,
-            TraditionalPreservationFishMeat.PotForgedBoneBroth = Base.PotForged,
+            TraditionalPreservationFishMeat.PotOfBones = Base.Pot,
+            TraditionalPreservationFishMeat.PotForgedBones = Base.PotForged,
         }
     }
 
-    craftRecipe MakeSmallBoneBroth
+    craftRecipe BoilSmallBones
     {
         timedAction = MixingBowl,
         time = 50,
         Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
         category = Cooking,
         OnTest = TraditionalPreservationFishMeat.canBoil,
-        OnCreate = TraditionalPreservationFishMeat.onCreateBoneBroth,
+        OnCreate = TraditionalPreservationFishMeat.onCreatePotOfBones,
         inputs
         {
             item 1 [Base.Pot;Base.PotForged] mode:destroy flags[InheritCondition] mappers[potType],
             -fluid 1.5 categories[Water] mode:mixture,
-            item 6 [Base.SmallAnimalBone] mode:keep flags[ItemCount],
+            item 6 [Base.SmallAnimalBone] mode:destroy flags[ItemCount],
         }
         outputs
         {
@@ -1538,8 +1584,32 @@ module TraditionalPreservationFishMeat
         }
         itemMapper potType
         {
-            TraditionalPreservationFishMeat.PotOfBoneBroth = Base.Pot,
-            TraditionalPreservationFishMeat.PotForgedBoneBroth = Base.PotForged,
+            TraditionalPreservationFishMeat.PotOfBones = Base.Pot,
+            TraditionalPreservationFishMeat.PotForgedBones = Base.PotForged,
+        }
+    }
+
+    /* Take Out the Bones (user, session 99): once the Pot of Bones has cooked, the bones come out boiled (clean for
+       carving, Smash Bone gives boiled pieces for bone glue) and the broth stays in the pot. */
+    craftRecipe TakeOutBones
+    {
+        timedAction = MixingBowl,
+        time = 40,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        OnCreate = TraditionalPreservationFishMeat.onCreateTakeOutBones,
+        inputs
+        {
+            item 1 [TraditionalPreservationFishMeat.PotOfBones;TraditionalPreservationFishMeat.PotForgedBones] mode:destroy flags[InheritCondition;IsCookedFoodItem] mappers[potType],
+        }
+        outputs
+        {
+            item 1 mapper:potType,
+        }
+        itemMapper potType
+        {
+            TraditionalPreservationFishMeat.PotOfBoneBroth = TraditionalPreservationFishMeat.PotOfBones,
+            TraditionalPreservationFishMeat.PotForgedBoneBroth = TraditionalPreservationFishMeat.PotForgedBones,
         }
     }
 

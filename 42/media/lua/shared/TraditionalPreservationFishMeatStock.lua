@@ -68,25 +68,51 @@ local function markBoiled(bone)
     F.nameAs(bone, getText("IGUI_TraditionalPreservationFishMeat_BoiledBone", getItemNameFromFullType(bone:getFullType())))
 end
 
--- The bones are kept: they come back boiled, clean for carving, and can't make stock again.
-function F.onCreateBoneBroth(craftRecipeData)
-    local stock = craftRecipeData:getAllCreatedItems():get(0)
+-- The bones in a Pot of Bones (its modData): { { fullType, condition } ... }. Never rename it.
+F.BONES_KEY = "tpfmBones"
+
+-- Boil Bones: the bones go into the pot of water, noted on it with their condition, until Take Out the Bones.
+function F.onCreatePotOfBones(craftRecipeData)
+    local pot = craftRecipeData:getAllCreatedItems():get(0)
+    if not pot then return end
+    local kept = {}
     local bones = craftRecipeData:getAllInputItemsWithFlag("ItemCount")
-    local calories, proteins, lipids = 0, 0, 0
     for i = 0, bones:size() - 1 do
         local bone = bones:get(i)
-        local gives = F.STOCK_BONES[bone:getFullType()]
-        if gives then
-            calories = calories + gives.calories
-            proteins = proteins + gives.proteins
-            lipids = lipids + gives.lipids
-            markBoiled(bone)
+        if F.STOCK_BONES[bone:getFullType()] then
+            table.insert(kept, { fullType = bone:getFullType(), condition = bone:getCondition() })
         end
     end
-    if stock then
-        setStockFood(stock, calories, proteins, lipids)
-        stock:addExtraItem(F.STOCK_ICONS.bone)
+    pot:getModData()[F.BONES_KEY] = kept
+end
+
+-- Take Out the Bones: the cooked pot's bones come back boiled (clean for carving, no more stock), and the broth stays
+-- in the pot, cooked, as hot and as old as the pot was, with what the bones gave it.
+function F.onCreateTakeOutBones(craftRecipeData, character)
+    local broth = craftRecipeData:getAllCreatedItems():get(0)
+    local pot
+    local inputs = craftRecipeData:getAllInputItems()
+    for i = 0, inputs:size() - 1 do
+        if inputs:get(i):getModData()[F.BONES_KEY] then pot = inputs:get(i) end
     end
+    if not pot then return end
+    local inventory = (character or craftRecipeData:getCharacter()):getInventory()
+    local calories, proteins, lipids = 0, 0, 0
+    for _, kept in ipairs(pot:getModData()[F.BONES_KEY]) do
+        local gives = F.STOCK_BONES[kept.fullType]
+        calories, proteins, lipids = calories + gives.calories, proteins + gives.proteins, lipids + gives.lipids
+        local bone = instanceItem(kept.fullType)
+        if kept.condition then bone:setCondition(kept.condition) end
+        markBoiled(bone)
+        inventory:AddItem(bone)
+    end
+    if not broth then return end
+    setStockFood(broth, calories, proteins, lipids)
+    broth:addExtraItem(F.STOCK_ICONS.bone)
+    broth:setCooked(true)
+    if pot:isBurnt() then broth:setBurnt(true) end
+    broth:setAge(pot:getAge())
+    broth:setHeat(pot:getHeat())
 end
 
 -- Smashing a boiled bone gives boiled pieces, or the same bone would make stock twice. Vanilla's Smash Bone has no

@@ -100,7 +100,7 @@ A Cooking Pot with **1.5 L of water** and the makings. The first ingredient you 
 | Recipe | Takes | Becomes |
 |---|---|---|
 | **Make Fish Head Stock** | 1 Fish Head | Fish Head Soup or Fish Head Stew |
-| **Make Bone Broth** | 2 Animal Bones, 1 Large Animal Bone, or 6 Bone Pieces. About 80 kcal, 150 from the large bone's marrow | Bone Broth Soup or Bone Broth Stew |
+| **Boil Bones**, cook about an hour, then **Take Out the Bones** | 2 Animal Bones, 1 Large Animal Bone, or 6 Bone Pieces; they come back boiled. About 80 kcal, 150 from the large bone's marrow | Bone Broth Soup or Bone Broth Stew |
 | **Make Chicken Stock** | 2 parts: Chicken Feet (35 kcal each), chicken or turkey heads (15), in any mix | Chicken Soup or Chicken Stew |
 
 - Every stock, soup and stew starts at hunger -5, **-10 unhappiness and -10 boredom**, before its ingredients count.

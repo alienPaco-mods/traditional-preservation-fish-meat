@@ -808,12 +808,20 @@ for stockName, stock in pairs(STOCKS) do
         end
     end
 end
-for recipeName, bones in pairs({ MakeBoneBroth = "item 2 [Base.AnimalBone] mode:keep", MakeMarrowBoneBroth = "item 1 [Base.LargeAnimalBone] mode:keep",
-        MakeSmallBoneBroth = "item 6 [Base.SmallAnimalBone] mode:keep" }) do
+for recipeName, bones in pairs({ BoilBones = "item 2 [Base.AnimalBone] mode:destroy", BoilLargeBone = "item 1 [Base.LargeAnimalBone] mode:destroy",
+        BoilSmallBones = "item 6 [Base.SmallAnimalBone] mode:destroy" }) do
     local recipe = both:match("craftRecipe " .. recipeName .. "\n    {(.-)\n    }\n")
-    check(recipeName .. " keeps its bones and refuses boiled ones", recipe and recipe:find(bones, 1, true)
-        and recipe:find("OnTest = TraditionalPreservationFishMeat.canBoil,", 1, true) and recipe:find("-fluid 1.5 categories[Water]", 1, true))
+    check(recipeName .. " puts its bones in a Pot of Bones and refuses boiled ones", recipe and recipe:find(bones, 1, true)
+        and recipe:find("OnTest = TraditionalPreservationFishMeat.canBoil,", 1, true) and recipe:find("-fluid 1.5 categories[Water]", 1, true)
+        and recipe:find("TraditionalPreservationFishMeat.PotOfBones = Base.Pot,", 1, true))
 end
+local takeOut = both:match("craftRecipe TakeOutBones\n    {(.-)\n    }\n")
+check("Take Out the Bones takes a cooked Pot of Bones and leaves the Pot of Bone Broth", takeOut
+    and takeOut:find("flags[InheritCondition;IsCookedFoodItem]", 1, true)
+    and takeOut:find("TraditionalPreservationFishMeat.PotOfBoneBroth = TraditionalPreservationFishMeat.PotOfBones,", 1, true))
+local bonesPot = both:match("item PotOfBones\n    {(.-)\n    }")
+check("the Pot of Bones cooks 70 minutes, isn't eaten and empties to a pot", bonesPot and bonesPot:find("MinutesToCook = 70,", 1, true)
+    and bonesPot:find("CantEat = true,", 1, true) and bonesPot:find("ReplaceOnUse = Base.Pot,", 1, true))
 end
 
 for _, name in ipairs({ "SaltPressedFish", "GuttedFish", "FishHalf", "FishHead" }) do
@@ -925,29 +933,62 @@ check("but not its hunger: every stock reads -5", near(stock.values.BaseHunger, 
 check("and lists the head as an ingredient", stock.extras and #stock.extras == 1 and stock.extras[1] == "TraditionalPreservationFishMeat.FishHead")
 
 do
--- Bone Broth: two Animal Bones, one Large or six Small, about 80 kcal; the bones come back boiled
-local function newBone(fullType) local bone = newFood(fullType, {}); function bone:getHungChange() return 0 end; return bone end
-local boneBroth = newFood("TraditionalPreservationFishMeat.PotOfBoneBroth", { Calories = 80, BaseHunger = -0.05, HungChange = -0.05 })
-function boneBroth:addExtraItem(fullType) self.extras = self.extras or {}; table.insert(self.extras, fullType) end
+-- Bone Broth: Boil Bones puts two Animal Bones, one Large or six Small in a Pot of Bones; cooked, Take Out the Bones
+-- gives them back boiled and leaves the broth, about 80 kcal
+local function newBone(fullType)
+    local bone = newFood(fullType, {})
+    function bone:getHungChange() return 0 end
+    function bone:getCondition() return self.condition or 5 end
+    function bone:setCondition(condition) self.condition = condition end
+    return bone
+end
+local given = {}
+local cook = { getInventory = function() return { AddItem = function(_, item) table.insert(given, item) end } end }
+local realInstance = instanceItem
+instanceItem = function(fullType) return newBone(fullType) end
+local function boil(bones)
+    local pot = newFood("TraditionalPreservationFishMeat.PotOfBones", {})
+    T.onCreatePotOfBones(newRecipeData(0, bones, { pot }))
+    pot.age, pot.heat = 0.2, 0.9
+    function pot:getHeat() return self.heat end
+    return pot
+end
+local function takeOut(pot)
+    local broth = newFood("TraditionalPreservationFishMeat.PotOfBoneBroth", { Calories = 80, BaseHunger = -0.05, HungChange = -0.05 })
+    function broth:addExtraItem(fullType) self.extras = self.extras or {}; table.insert(self.extras, fullType) end
+    function broth:setCooked(cooked) self.cooked = cooked end
+    function broth:setBurnt(burnt) self.burnt = burnt end
+    function broth:setHeat(heat) self.heat = heat end
+    local data = newRecipeData(0, {}, { broth })
+    function data:getAllInputItems() return list({ pot }) end
+    given = {}
+    T.onCreateTakeOutBones(data, cook)
+    return broth
+end
 local bones = { newBone("Base.AnimalBone"), newBone("Base.AnimalBone") }
+bones[2].condition = 3
 check("a fresh bone can make stock", T.canBoil(bones[1]) and T.canBoil(newFood("Base.Pot", {})))
-T.onCreateBoneBroth(newRecipeData(0, bones, { boneBroth }))
+local pot = boil(bones)
+check("Boil Bones notes the bones in the pot, with their condition", #pot:getModData()[T.BONES_KEY] == 2
+    and pot:getModData()[T.BONES_KEY][2].condition == 3)
+local boneBroth = takeOut(pot)
 check("two bones give about 80 kcal, mostly protein", near(boneBroth.values.Calories, 80) and near(boneBroth.values.Proteins, 10) and near(boneBroth.values.Lipids, 3))
 check("and no more hunger than the broth's", near(boneBroth.values.HungChange, -0.05))
 check("it lists one bone icon, as Fish Head Stock lists its head", boneBroth.extras and #boneBroth.extras == 1 and boneBroth.extras[1] == "TraditionalPreservationFishMeat.BoneBrothIngredient")
-check("the bones come back boiled", bones[1]:getModData().boiled and bones[2].name == "Boiled AnimalBone" and bones[2].customName)
-check("a boiled bone makes no more stock", not T.canBoil(bones[1]))
+check("the broth is cooked, as hot and old as the pot", boneBroth.cooked and boneBroth.heat == 0.9 and boneBroth.age == 0.2 and not boneBroth.burnt)
+check("Take Out the Bones gives the bones back boiled, their condition kept", #given == 2 and given[1]:getModData().boiled
+    and given[2].name == "Boiled AnimalBone" and given[2].customName and given[2].condition == 3)
+check("a boiled bone makes no more stock", not T.canBoil(given[1]))
+local boiledBone = given[1]
 
-local marrow = newFood("TraditionalPreservationFishMeat.PotOfBoneBroth", { BaseHunger = -0.05, HungChange = -0.05 })
-function marrow:addExtraItem() end
-T.onCreateBoneBroth(newRecipeData(0, { newBone("Base.LargeAnimalBone") }, { marrow }))
-check("a Large bone's marrow gives more", near(marrow.values.Calories, 150) and near(marrow.values.Lipids, 12))
-local small = newFood("TraditionalPreservationFishMeat.PotOfBoneBroth", { BaseHunger = -0.05, HungChange = -0.05 })
-function small:addExtraItem() end
+local marrow = takeOut(boil({ newBone("Base.LargeAnimalBone") }))
+check("a Large bone's marrow gives more", near(marrow.values.Calories, 150) and near(marrow.values.Lipids, 12) and #given == 1)
 local smalls = {}
 for i = 1, 6 do smalls[i] = newBone("Base.SmallAnimalBone") end
-T.onCreateBoneBroth(newRecipeData(0, smalls, { small }))
-check("six Small bones give what two Animal Bones do", near(small.values.Calories, 80) and near(small.values.Proteins, 10) and near(small.values.Lipids, 3))
+local small = takeOut(boil(smalls))
+check("six Small bones give what two Animal Bones do", near(small.values.Calories, 80) and near(small.values.Proteins, 10) and near(small.values.Lipids, 3)
+    and #given == 6)
+instanceItem = realInstance
 
 -- Smashing a boiled bone gives boiled pieces
 check("Smash Bone's script is left as vanilla's", loaded["SmashBone"] == nil)
@@ -958,13 +999,13 @@ local function smashData(input, pieces, recipeName)
     return craftRecipeData
 end
 local pieces = { newBone("Base.SmallAnimalBone"), newBone("Base.SmallAnimalBone") }
-T.onSmashBone({}, smashData(bones[1], pieces))
+T.onSmashBone({}, smashData(boiledBone, pieces))
 check("a boiled bone smashes into boiled pieces", pieces[1]:getModData().boiled and pieces[2]:getModData().boiled and not T.canBoil(pieces[1]))
 local freshPieces = { newBone("Base.SmallAnimalBone"), newBone("Base.SmallAnimalBone") }
 T.onSmashBone({}, smashData(newBone("Base.AnimalBone"), freshPieces))
 check("a fresh bone smashes into fresh pieces", T.canBoil(freshPieces[1]) and not freshPieces[1]:getModData().boiled)
 local otherPieces = { newBone("Base.SmallAnimalBone") }
-T.onSmashBone({}, smashData(bones[2], otherPieces, "SomeOtherRecipe"))
+T.onSmashBone({}, smashData(boiledBone, otherPieces, "SomeOtherRecipe"))
 check("another hand craft with a boiled bone marks nothing", not otherPieces[1]:getModData().boiled)
 
 -- Chicken Stock: a foot gives its gelatin, a head a little, no hunger, and all are listed

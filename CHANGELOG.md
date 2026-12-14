@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.152
+- **Boil Bones, then Take Out the Bones** (user, 2026-12-14): Make Bone Broth is now **Boil Bones** (the same three
+  recipes: 2 Animal Bones, a Large one or 6 Bone Pieces, a pot and 1.5 L of water), which puts the bones in a new
+  **Pot of Bones** (bones noted with their condition, `F.BONES_KEY`). It cooks 70 minutes on a stove or the Stone
+  Hearth; cooked, **Take Out the Bones** gives them back boiled and leaves the Pot of Bone Broth, cooked, as hot and
+  as old as the pot, with the bones' food as before. The glue chain is as it was. Console `TPFM.give("bonesPot")`.
+
 ## 0.4.151
 - Glue Jelly on the Drying Cloth says how it keeps there (TP Core 0.1.131's `keepsFor`): dry in about so long, and
   that it keeps till dry, or when it would go off first.
