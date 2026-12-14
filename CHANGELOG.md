@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.153
+- **Spoilage strictness now scales meat dry curing too warm** (`F.HANG_WARM_ROT_HOURS`; user, 2026-12-14): Off, it
+  never spoils from warmth; Forgiving half as fast; Harsh twice. It was the one curing or drying rule the option
+  missed, though the README said it scaled them all.
+
 ## 0.4.152
 - **Boil Bones, then Take Out the Bones** (user, 2026-12-14): Make Bone Broth is now **Boil Bones** (the same three
   recipes: 2 Animal Bones, a Large one or 6 Bone Pieces, a pot and 1.5 L of water), which puts the bones in a new

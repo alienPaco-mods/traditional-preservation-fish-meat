@@ -379,6 +379,7 @@ check("the slowest days set the lowest rate", near(T.MIN_DRY_RATE, 0.5))
 check("harsh spoilage halves the limits", T.RAW_SPOIL_HOURS == 24 and T.SALT_SPOIL_HOURS == 240)
 check("the under-salted and the long cure's too", T.UNDER_CURE_HOURS == 336 and T.LONG_CURE_ROT_HOURS == 252
     and near(T.underCureRate(10) * 336, 1))
+check("and meat dry curing too warm: harsh, twice as fast", T.HANG_WARM_ROT_HOURS == 84 and near(T.hangWarmRate(30) * 84, 1))
 SandboxVars.TraditionalPreservationFishMeat = { ColdDryDays = 90, MatureDays = 30, PressDays = 4 }
 T.applySandbox()
 check("stockfish drying has its own days", T.COLD_DRY_HOURS == 2160)
@@ -388,7 +389,8 @@ check("press days set the big fish's time, small fish half of it", T.PRESS_HOURS
 SandboxVars.TraditionalPreservationFishMeat = { DryDays = 30, MaxDryDays = 10, Spoilage = 1 }
 T.applySandbox()
 check("the slowest can't beat the fastest", T.MIN_DRY_RATE == 1)
-check("spoilage can be turned off", T.RAW_SPOIL_HOURS == math.huge and T.SALT_SPOIL_HOURS == math.huge and T.FREEZE_DAMAGE_HOURS == math.huge and T.WET_DAMAGE_HOURS == math.huge)
+check("spoilage can be turned off", T.RAW_SPOIL_HOURS == math.huge and T.SALT_SPOIL_HOURS == math.huge and T.FREEZE_DAMAGE_HOURS == math.huge and T.WET_DAMAGE_HOURS == math.huge
+    and T.hangWarmRate(30) == 0)
 do
     local off = T.newLedger(0)
     off.seasonTemperature = 25
@@ -403,7 +405,7 @@ SandboxVars.TraditionalPreservationFishMeat = { DryDays = 12, MaxDryDays = 27, C
 T.applySandbox()
 check("the defaults put it all back", T.DRY_HOURS == 288 and T.COLD_DRY_HOURS == 768 and T.MATURE_DAYS == 60
     and T.PRESS_HOURS == 48 and T.PRESS_MIN_HOURS == 24 and T.RAW_SPOIL_HOURS == 48 and T.SALT_SPOIL_HOURS == 480
-    and T.UNDER_CURE_HOURS == 672 and T.LONG_CURE_ROT_HOURS == 504)
+    and T.UNDER_CURE_HOURS == 672 and T.LONG_CURE_ROT_HOURS == 504 and T.HANG_WARM_ROT_HOURS == 168)
 SandboxVars = nil
 
 -- What a stack's popup reports

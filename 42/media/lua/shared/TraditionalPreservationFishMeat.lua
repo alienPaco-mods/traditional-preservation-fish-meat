@@ -1128,6 +1128,7 @@ local SPOILAGE_SCALES = { math.huge, 2, 1, 0.5 }
 local RAW_SPOIL_HOURS, SALT_SPOIL_HOURS = F.RAW_SPOIL_HOURS, F.SALT_SPOIL_HOURS
 local FREEZE_DAMAGE_HOURS, WET_DAMAGE_HOURS, HEAT_DAMAGE_HOURS = F.FREEZE_DAMAGE_HOURS, F.WET_DAMAGE_HOURS, F.HEAT_DAMAGE_HOURS
 local UNDER_CURE_HOURS, LONG_CURE_ROT_HOURS = F.UNDER_CURE_HOURS, F.LONG_CURE_ROT_HOURS
+local HANG_WARM_ROT_HOURS = F.HANG_WARM_ROT_HOURS
 local UNDER_CURE_MAX_DAYS, HOT_ONLY_MAX_DAYS = F.UNDER_CURE_MAX_DAYS, F.HOT_ONLY_MAX_DAYS
 -- Small fish press for the same share of the biggest fish's time, whatever the sandbox sets it to.
 local PRESS_MIN_SHARE = F.PRESS_MIN_HOURS / F.PRESS_HOURS
@@ -1159,6 +1160,8 @@ function F.applySandbox()
     -- Under-salted Corned meat and the long cure's cold rule (0.4.14) go by the setting too: off, they never spoil.
     F.UNDER_CURE_HOURS = UNDER_CURE_HOURS * scale
     F.LONG_CURE_ROT_HOURS = LONG_CURE_ROT_HOURS * scale
+    -- Dry curing meat hung too warm, the same way.
+    F.HANG_WARM_ROT_HOURS = HANG_WARM_ROT_HOURS * scale
     -- The thawed-hours limits (realism pass) with them.
     F.UNDER_CURE_MAX_DAYS = UNDER_CURE_MAX_DAYS * scale
     F.HOT_ONLY_MAX_DAYS = HOT_ONLY_MAX_DAYS * scale
