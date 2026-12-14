@@ -124,7 +124,7 @@ Days are fresh, then rotten.
 The salt route is the lower Volga's: around Astrakhan, fish is salted in vats under a weighted lid, soaked, and dried in the shade, small fish whole and big ones split or hung from hooks. Stockfish is unsalted fish hung on open racks through the cold northern Norwegian spring and traded across Europe since the Viking age. In the charqueadas of southern Brazil, beef was salted in piles, washed and dried in the sun as charque. Turkish kavurma, French confit and the Balkan meso u masti are all meat cooked in fat and sealed in clay pots for the winter. The Smokehouse is the Kentucky farm smokehouse and the Bosnian pušnica, fed from a low firebox outside the wall; its winter smoke makes the Balkans' dry cured suho meso.
 
 [h2]Works well with[/h2]
-[b]Traditional Preservation (Salt)[/b] gives you a sustainable source of salt: one batch (5 Evaporated Salt, 25 uses) packs six half-weight panfish, or most of a 4 weight walleye. Traditional Preservation (Fish & Meat) needs no other mods besides Traditional Preservation (Core).
+[b]Traditional Preservation (Salt & Lime)[/b] gives you a sustainable source of salt: one batch (5 Evaporated Salt, 25 uses) packs six half-weight panfish, or most of a 4 weight walleye. Traditional Preservation (Fish & Meat) needs no other mods besides Traditional Preservation (Core).
 
 [h2]Sandbox options[/h2]
 Set salt drying time, the slowest it can take, stockfish drying and maturing times, the ageing times of dry cured meat and Country Ham, the salt cure time and spoilage strictness. Turn butchering fat, charque and Potted Meat's keeping by place on or off, and set charque drying time.
