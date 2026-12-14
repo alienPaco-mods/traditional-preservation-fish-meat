@@ -937,6 +937,7 @@ check("and no more hunger than the broth's", near(boneBroth.values.HungChange, -
 check("it lists one bone icon, as Fish Head Stock lists its head", boneBroth.extras and #boneBroth.extras == 1 and boneBroth.extras[1] == "TraditionalPreservationFishMeat.BoneBrothIngredient")
 check("the bones come back boiled", bones[1]:getModData().boiled and bones[2].name == "Boiled AnimalBone" and bones[2].customName)
 check("a boiled bone makes no more stock", not T.canBoil(bones[1]))
+
 local marrow = newFood("TraditionalPreservationFishMeat.PotOfBoneBroth", { BaseHunger = -0.05, HungChange = -0.05 })
 function marrow:addExtraItem() end
 T.onCreateBoneBroth(newRecipeData(0, { newBone("Base.LargeAnimalBone") }, { marrow }))

@@ -18,6 +18,9 @@ local function stockfish(age, weight)
     function fish:getModData() return modData end
     function fish:getAge() return age end
     function fish:getActualWeight() return self.weight end
+    function fish:setActualWeight(weight) self.weight = weight end
+    function fish:isCustomWeight() return self.custom == true end
+    function fish:setCustomWeight(custom) self.custom = custom end
     function fish:getModelIndex() return 0 end
     function fish:getDisplayName() return self.name or "" end
     function fish:setName(name) self.name = name end
@@ -93,6 +96,7 @@ local function inventory(items)
     end
     for _, item in ipairs(items) do owned(item) end
     function inv:getItems() return H.list(self.items) end
+    function inv:getContainingItem() return nil end
     function inv:contains(item)
         for _, held in ipairs(self.items) do if held == item then return true end end
         return false
@@ -114,6 +118,7 @@ local function inventory(items)
             made.setCurrentUses = function(_, n) uses = n end
             if item == F.BALE_TYPE then
                 local inside = inventory({})
+                inside.getContainingItem = function() return made end
                 made.getInventory = function() return inside end
             end
             item = made
@@ -149,7 +154,27 @@ check("and uses the twine's last use up", not inv:contains(string1))
 check("the bale records its cord and weighs it", tied:getModData().cord == "twine" and near(tied:getActualWeight(), 0.1))
 check("with no twine left the rope is the cord", F.findCord(inv) == rope)
 check("a twine with no use left is no cord", F.findCord(inventory({ twine(0) })) == nil)
+check("in it the fish weigh 70% of their weight", near(a:getActualWeight(), 0.14) and a.custom == true
+    and a:getModData().baleWeight == 0.2)
+check("a fish dragged in is lightened, one dragged out given its weight back", (function()
+    local c = stockfish(0, 0.5)
+    tied:getInventory():AddItem(c)
+    F.weighForBale(c)
+    local lighter = near(c:getActualWeight(), 0.35)
+    tied:getInventory():Remove(c)
+    inv:AddItem(c)
+    F.weighForBale(c)
+    return lighter and near(c:getActualWeight(), 0.5) and not c.custom and c:getModData().baleWeight == nil
+end)())
+check("a fish is lightened once, however often it is weighed", (function()
+    F.weighForBale(a)
+    return near(a:getActualWeight(), 0.14)
+end)())
+check("the bale takes stockfish up to 10 of their own weight, not of the lighter",
+    F.acceptBale(tied:getInventory(), stockfish(0, 9.6)) and not F.acceptBale(tied:getInventory(), stockfish(0, 9.7)))
 F.untieBale(inv, tied)
+check("untying gives the fish their weight back", near(a:getActualWeight(), 0.2) and not a.custom
+    and a:getModData().baleWeight == nil)
 local given
 for _, item in ipairs(inv.items) do if item:getFullType() == "Base.Twine" then given = item end end
 check("untying gives the fish back", inv:contains(a) and inv:contains(b) and not inv:contains(tied))

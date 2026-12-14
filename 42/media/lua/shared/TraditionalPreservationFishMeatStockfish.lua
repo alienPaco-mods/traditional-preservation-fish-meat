@@ -60,9 +60,52 @@ function F.ripenOnPallet(container, extraDays)
     end)
 end
 
--- The bale's AcceptItemFunction: only stockfish goes in.
+-- The bale's AcceptItemFunction: only stockfish goes in, up to BALE_CAPACITY of its weight out of a bale (the
+-- script's Capacity counts the lighter weight in it).
 function F.acceptBale(container, item)
-    return F.isStockfish(item)
+    if not F.isStockfish(item) then return false end
+    if not container then return true end
+    local weight = F.weightOutOfBale(item)
+    local items = container:getItems()
+    for i = 0, items:size() - 1 do weight = weight + F.weightOutOfBale(items:get(i)) end
+    return weight <= F.BALE_CAPACITY + 0.0001
+end
+
+-- What a stockfish weighs out of a bale.
+function F.weightOutOfBale(fish)
+    return fish:getModData().baleWeight or fish:getActualWeight()
+end
+
+-- Whether an item lies in a Stockfish Bale.
+function F.inBale(item)
+    local container = item:getContainer()
+    local bale = container and container:getContainingItem()
+    return bale ~= nil and bale:getFullType() == F.BALE_TYPE
+end
+
+-- A stockfish in a bale weighs BALE_LIGHTER of its own weight wherever the bale is (vanilla's WeightReduction counts
+-- only in a hand). Its own weight and whether it was its own are kept in modData, and given back as it leaves.
+function F.lightenInBale(fish)
+    local modData = fish:getModData()
+    if modData.baleWeight then return end
+    modData.baleWeight = fish:getActualWeight()
+    modData.baleCustomWeight = fish:isCustomWeight()
+    fish:setCustomWeight(true)
+    fish:setActualWeight(modData.baleWeight * F.BALE_LIGHTER)
+end
+
+function F.restoreFromBale(fish)
+    local modData = fish:getModData()
+    if not modData.baleWeight then return end
+    fish:setActualWeight(modData.baleWeight)
+    fish:setCustomWeight(modData.baleCustomWeight == true)
+    modData.baleWeight, modData.baleCustomWeight = nil, nil
+end
+
+-- Lightens a stockfish in a bale, or gives one out of a bale its weight back (moved, untied, or by any other way out).
+function F.weighForBale(fish)
+    if not F.isStockfish(fish) then return end
+    if F.inBale(fish) then F.lightenInBale(fish) else F.restoreFromBale(fish) end
 end
 
 -- The cord a bale is tied with: Twine with a use left first, as it is the lighter, then a Rope.
@@ -84,13 +127,13 @@ function F.cordByKey(key)
     return nil
 end
 
--- The stockfish that fit in one bale, in the order given, up to BALE_CAPACITY weight; the rest stay out.
+-- The stockfish that fit in one bale, in the order given, up to BALE_CAPACITY of their weight; the rest stay out.
 function F.baleLoad(fish)
     local load, weight = {}, 0
     for _, item in ipairs(fish) do
-        if F.isStockfish(item) and weight + item:getActualWeight() <= F.BALE_CAPACITY + 0.0001 then
+        if F.isStockfish(item) and weight + F.weightOutOfBale(item) <= F.BALE_CAPACITY + 0.0001 then
             table.insert(load, item)
-            weight = weight + item:getActualWeight()
+            weight = weight + F.weightOutOfBale(item)
         end
     end
     return load
@@ -106,6 +149,7 @@ function F.tieBale(inventory, fish, cordItem, cord)
     for _, item in ipairs(fish) do
         Action.removeItem(item)
         inside:AddItem(item)
+        F.lightenInBale(item)
     end
     if cord.uses then
         for _ = 1, cord.uses do cordItem:UseAndSync() end
@@ -123,6 +167,7 @@ function F.untieBale(inventory, bale)
         local item = items:get(i)
         Action.removeItem(item)
         inventory:AddItem(item)
+        F.restoreFromBale(item)
     end
     local cord = F.cordByKey(bale:getModData().cord) or F.BALE_CORDS[1]
     local given = inventory:AddItem(cord.type)

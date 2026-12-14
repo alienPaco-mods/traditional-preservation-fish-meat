@@ -1,0 +1,286 @@
+module TraditionalPreservationFishMeat
+{
+    imports
+    {
+        Base,
+    }
+
+    /* Fish glue (user, 2026-12-14): fish heads simmered long in a pot of water give a glue liquor; cooked down on a
+       stove or the Stone Hearth it is strained into an empty bottle (Vinegar's bottles) as vanilla's Glue, which
+       every repair and recipe that takes Glue uses; used up in a hand craft it gives its bottle back (TP Core's
+       Container). Fish glue stays liquid at room warmth, so it needs no drying
+       (bone glue does). The liquor isn't food, and keeps as a stock does: 2 / 4 days. */
+    item PotOfFishGlueLiquor
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 2.5,
+        Icon = PotFull,
+        CantEat = true,
+        CookingSound = TPBoiling,
+        IsCookable = true,
+        ReplaceOnUse = Base.Pot,
+        MinutesToCook = 120,
+        MinutesToBurn = 240,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        StaticModel = CookingPotSoup_Ground,
+        WorldStaticModel = CookingPotSoup_Ground,
+        Tags = base:hasmetal,
+        SoundMap = DumpContents EmptyPot,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_FishGlueLiquor,
+    }
+
+    item PotForgedFishGlueLiquor
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 2.5,
+        Icon = PotFull,
+        CantEat = true,
+        CookingSound = TPBoiling,
+        IsCookable = true,
+        ReplaceOnUse = Base.PotForged,
+        MinutesToCook = 120,
+        MinutesToBurn = 240,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        StaticModel = CookingPotSoup_Ground,
+        WorldStaticModel = CookingPotSoup_Ground,
+        Tags = base:hasmetal,
+        SoundMap = DumpContents EmptyPot,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_FishGlueLiquor,
+    }
+
+    craftRecipe MakeFishGlueLiquor
+    {
+        timedAction = MixingBowl,
+        time = 60,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        inputs
+        {
+            item 1 [Base.Pot;Base.PotForged] mode:destroy flags[InheritCondition] mappers[potType],
+            -fluid 1.5 categories[Water] mode:mixture,
+            item 6 [TraditionalPreservationFishMeat.FishHead] flags[ItemCount],
+        }
+        outputs
+        {
+            item 1 mapper:potType,
+        }
+        itemMapper potType
+        {
+            TraditionalPreservationFishMeat.PotOfFishGlueLiquor = Base.Pot,
+            TraditionalPreservationFishMeat.PotForgedFishGlueLiquor = Base.PotForged,
+        }
+    }
+
+    craftRecipe StrainFishGlue
+    {
+        timedAction = MixingBowl,
+        time = 60,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        OnTest = TraditionalPreservationFishMeat.glueLiquorReady,
+        OnCreate = TraditionalPreservationFishMeat.onCreateFishGlue,
+        inputs
+        {
+            item 1 [TraditionalPreservationFishMeat.PotOfFishGlueLiquor;TraditionalPreservationFishMeat.PotForgedFishGlueLiquor] mode:destroy flags[InheritCondition;IsCookedFoodItem] mappers[potType],
+            item 1 [Base.BeerImported;Base.Brandy;Base.Champagne;Base.Cider;Base.CoffeeLiquer;Base.Curacao;Base.Gin;Base.Grenadine;Base.Port;Base.Rum;Base.Scotch;Base.Sherry;Base.Tequila;Base.Vermouth;Base.Vodka;Base.Whiskey;Base.Wine;Base.Wine2;Base.WineOpen;Base.Wine2Open;Base.WineAged;Base.WineScrewtop;Base.BottleCrafted;Base.WaterBottle;Base.PopBottle;Base.PopBottleRare;Base.MilkBottle] flags[ItemCount] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.Glue flags[DontInheritCondition],
+            item 1 mapper:potType,
+        }
+        itemMapper potType
+        {
+            Base.Pot = TraditionalPreservationFishMeat.PotOfFishGlueLiquor,
+            Base.PotForged = TraditionalPreservationFishMeat.PotForgedFishGlueLiquor,
+        }
+    }
+
+    /* Bone glue (user, 2026-12-14; mock WIP/TPCore/art/bone_glue_mock.png): 12 Bone Pieces, degreased first (boiled
+       for broth: boneForGlue), simmered three hours in 1.5 L of water (a pot's fill); the cooked liquor poured out as Glue Jelly, which
+       dries on TP Core's Drying Cloth into a Glue Cake (TraditionalPreservationFishMeatGlue.lua). A cake softened in
+       0.2 L of water is Softened Glue: 5 uses, taken by every recipe that takes vanilla's Glue, gone off in 3 days. */
+    item PotOfBoneGlueLiquor
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 3.0,
+        Icon = PotFull,
+        CantEat = true,
+        CookingSound = TPBoiling,
+        IsCookable = true,
+        ReplaceOnUse = Base.Pot,
+        MinutesToCook = 180,
+        MinutesToBurn = 360,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        StaticModel = CookingPotSoup_Ground,
+        WorldStaticModel = CookingPotSoup_Ground,
+        Tags = base:hasmetal,
+        SoundMap = DumpContents EmptyPot,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_BoneGlueLiquor,
+    }
+
+    item PotForgedBoneGlueLiquor
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 3.0,
+        Icon = PotFull,
+        CantEat = true,
+        CookingSound = TPBoiling,
+        IsCookable = true,
+        ReplaceOnUse = Base.PotForged,
+        MinutesToCook = 180,
+        MinutesToBurn = 360,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        StaticModel = CookingPotSoup_Ground,
+        WorldStaticModel = CookingPotSoup_Ground,
+        Tags = base:hasmetal,
+        SoundMap = DumpContents EmptyPot,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_BoneGlueLiquor,
+    }
+
+    item GlueJelly
+    {
+        DisplayCategory = Material,
+        ItemType = base:food,
+        Weight = 0.3,
+        Icon = GlueJelly,
+        CantEat = true,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_GlueJelly,
+    }
+
+    item GlueCake
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = GlueCake,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_GlueCake,
+    }
+
+    item SoftenedGlue
+    {
+        DisplayCategory = Material,
+        ItemType = base:drainable,
+        Weight = 0.2,
+        Icon = SoftenedGlue,
+        UseDelta = 0.2,
+        UseWhileEquipped = false,
+        Tags = base:glue,
+        Tooltip = Tooltip_TraditionalPreservationFishMeat_SoftenedGlue,
+    }
+
+    craftRecipe MakeBoneGlueLiquor
+    {
+        timedAction = MixingBowl,
+        time = 60,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        OnTest = TraditionalPreservationFishMeat.boneForGlue,
+        inputs
+        {
+            item 1 [Base.Pot;Base.PotForged] mode:destroy flags[InheritCondition] mappers[potType],
+            -fluid 1.5 categories[Water] mode:mixture,
+            item 12 [Base.SmallAnimalBone] flags[ItemCount],
+        }
+        outputs
+        {
+            item 1 mapper:potType,
+        }
+        itemMapper potType
+        {
+            TraditionalPreservationFishMeat.PotOfBoneGlueLiquor = Base.Pot,
+            TraditionalPreservationFishMeat.PotForgedBoneGlueLiquor = Base.PotForged,
+        }
+    }
+
+    craftRecipe PourOutGlueJelly
+    {
+        timedAction = MixingBowl,
+        time = 40,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        OnTest = TraditionalPreservationFishMeat.glueLiquorReady,
+        inputs
+        {
+            item 1 [TraditionalPreservationFishMeat.PotOfBoneGlueLiquor;TraditionalPreservationFishMeat.PotForgedBoneGlueLiquor] mode:destroy flags[InheritCondition;IsCookedFoodItem] mappers[potType],
+        }
+        outputs
+        {
+            item 1 TraditionalPreservationFishMeat.GlueJelly flags[DontInheritCondition],
+            item 1 mapper:potType,
+        }
+        itemMapper potType
+        {
+            Base.Pot = TraditionalPreservationFishMeat.PotOfBoneGlueLiquor,
+            Base.PotForged = TraditionalPreservationFishMeat.PotForgedBoneGlueLiquor,
+        }
+    }
+
+    craftRecipe SoftenGlueCake
+    {
+        timedAction = Making,
+        time = 40,
+        Tags = InHandCraft;CanBeDoneFromFloor,
+        category = Cooking,
+        OnCreate = TraditionalPreservationFishMeat.onCreateSoftenedGlue,
+        inputs
+        {
+            item 1 [TraditionalPreservationFishMeat.GlueCake],
+            item 1 [*],
+            -fluid 0.2 [Water],
+        }
+        outputs
+        {
+            item 1 TraditionalPreservationFishMeat.SoftenedGlue,
+        }
+    }
+
+    /* The cauldron's liquor (TraditionalPreservationFishMeatGlue.lua): filled into any container, 1.5 L of it (a pot's
+       worth) makes what a pot does. The container is kept. */
+    craftRecipe BottleFishGlue
+    {
+        timedAction = Making,
+        time = 40,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        OnTest = TraditionalPreservationFishMeat.glueLiquorReady,
+        OnCreate = TraditionalPreservationFishMeat.onCreateFishGlue,
+        inputs
+        {
+            item 1 [*],
+            -fluid 1.5 [FishGlueLiquor],
+            item 1 [Base.BeerImported;Base.Brandy;Base.Champagne;Base.Cider;Base.CoffeeLiquer;Base.Curacao;Base.Gin;Base.Grenadine;Base.Port;Base.Rum;Base.Scotch;Base.Sherry;Base.Tequila;Base.Vermouth;Base.Vodka;Base.Whiskey;Base.Wine;Base.Wine2;Base.WineOpen;Base.Wine2Open;Base.WineAged;Base.WineScrewtop;Base.BottleCrafted;Base.WaterBottle;Base.PopBottle;Base.PopBottleRare;Base.MilkBottle] flags[ItemCount] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.Glue,
+        }
+    }
+
+    craftRecipe PourOutGlueJellyFromLiquor
+    {
+        timedAction = Making,
+        time = 40,
+        Tags = InHandCraft;CanBeDoneFromFloor;Cooking,
+        category = Cooking,
+        inputs
+        {
+            item 1 [*],
+            -fluid 1.5 [BoneGlueLiquor],
+        }
+        outputs
+        {
+            item 1 TraditionalPreservationFishMeat.GlueJelly,
+        }
+    }
+}

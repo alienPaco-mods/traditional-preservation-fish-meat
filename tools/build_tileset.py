@@ -30,6 +30,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 CORE = Path(os.environ.get("TPCORE", Path(__file__).resolve().parents[2] / "TraditionalPreservationCore"))
 sys.path.insert(0, str(CORE / "tools"))
 import pzart  # noqa: E402
+import cloth_art  # noqa: E402  TP Core's Drying Cloth: where its lots lie
 import salting_tub_tiles as salting_tub  # noqa: E402  TP Core's: the tub and its bed of salt
 from rack_tiles import (  # noqa: E402  TP Core's: the racks, their geometry and painters (Fish & Meat's until 0.1.85)
     FRAME_HALF_LENGTH, HOOK_SHIFT, LARGE_BEAM_Z, LARGE_FISH_SCALE, LARGE_HALF_LENGTH, LARGE_HOOK_SIZE, LARGE_HOOKS,
@@ -46,7 +47,7 @@ NAME = "traditionalpreservationfishmeat"
 # (the stacks' rotten looks) is gone. Station tiles keep their numbers.
 TILESETS = [NAME + "_01", NAME + "_02"]
 COLUMNS = 8
-SHEET_ROWS = [51, 59]
+SHEET_ROWS = [51, 61]
 FIRST_SHEET_SIZE = COLUMNS * SHEET_ROWS[0]
 SHEET_STARTS = [COLUMNS * sum(SHEET_ROWS[:n]) for n in range(len(SHEET_ROWS))]
 NAME_TITLE = "TraditionalPreservationFishMeat"
@@ -70,6 +71,15 @@ FACES = ["S", "E"]
 PALLET, PALLET_STACK = 712, 713
 # Tiles 856-869 held the Smokehouse chamber, its flue entries and the ham until it moved to TP Core (2026-11-13):
 # left empty, so no later tile number moves.
+# Bone glue on TP Core's Drying Cloth (0.4.148; mock WIP/TPCore/art/bone_glue_mock.png): a lot is a pot's two thin
+# sheets at one of the cloth's five spots, wet (Glue Jelly), dry (Glue Cakes) or gone off; numbered as glue_index.
+FIRST_GLUE = 880
+GLUE_STATES = ["wet", "dry", "dead"]
+GLUE_SHEETS = {
+    "wet": dict(top=(236, 206, 132), side=(206, 170, 96), edge=(222, 190, 116), shine=(252, 238, 196)),
+    "dry": dict(top=(176, 112, 40), side=(128, 74, 22), edge=(150, 92, 30), shine=(222, 160, 84)),
+    "dead": dict(top=(132, 128, 96), side=(92, 90, 66), edge=(110, 106, 80), shine=(196, 200, 176)),
+}
 # The filled tub holding meat (step 82): one overlay per meat and face, as TUB_FILLED is for fish (tub_meat_index).
 TUB_MEAT = 870
 HAM_BONE = (232, 222, 196)  # a leg's bone end in the tub, as the Smokehouse's ham had it
@@ -888,6 +898,71 @@ def paint_pallet_stack(icons, layers):
     return pzart.hard_edges(shrink(tile))
 
 
+def glue_index(lot, state):
+    return FIRST_GLUE + GLUE_STATES.index(state) * len(cloth_art.LOTS) + lot
+
+
+def glue_slab(draw, corners, z, thick, colours, curl):
+    """A thin flat sheet: its four corners in tiles, lifted z px, thick px; curl lifts the front corner (a dry one)."""
+    top = [tuple(v * SS for v in pzart.project(x, y, z + (curl if i == 2 else 0))) for i, (x, y) in enumerate(corners)]
+    side = [top[1], top[2], (top[2][0], top[2][1] + thick * SS), (top[1][0], top[1][1] + thick * SS)]
+    front = [top[2], top[3], (top[3][0], top[3][1] + thick * SS), (top[2][0], top[2][1] + thick * SS)]
+    draw.polygon(side, fill=colours["side"] + (255,))
+    draw.polygon(front, fill=colours["edge"] + (255,))
+    draw.polygon(top, fill=colours["top"] + (255,))
+
+
+def draw_glue(lot, state):
+    """A pot's glue on a lot of the cloth: two thin square sheets, the second half over the first. Wet ones gleam,
+    dry ones are dark amber with a crack and a curled corner, gone off ones grey-green."""
+    layer = pzart.new_layer(SS)
+    d = ImageDraw.Draw(layer)
+    colours = GLUE_SHEETS[state]
+    lx, ly = cloth_art.lot_spot(lot)
+    half = 0.065
+    for ox, oy, z in [(-0.03, -0.03, 1.0), (0.03, 0.03, 1.8)]:
+        x, y = lx + ox, ly + oy
+        glue_slab(d, [(x - half, y - half), (x + half, y - half), (x + half, y + half), (x - half, y + half)], z, 0.9,
+                  colours, 1.4 if state == "dry" else 0.0)
+        cx, cy = (v * SS for v in pzart.project(x, y, z))
+        if state == "wet":
+            d.line([cx - 3 * SS, cy - 0.6 * SS, cx + 0.5 * SS, cy - 1.6 * SS], fill=colours["shine"] + (220,), width=SS)
+        elif state == "dry":
+            d.line([cx - 2 * SS, cy + 0.4 * SS, cx + 2.4 * SS, cy - 0.8 * SS], fill=colours["side"] + (255,), width=SS // 2)
+        else:
+            d.point([cx - SS, cy - SS], fill=colours["shine"] + (255,))
+    return pzart.shrink(layer)
+
+
+def glue_icon(kind):
+    """A 32 px item icon, drawn at 4x: Glue Jelly, Glue Cake or Softened Glue (a cake soaking in a small tin)."""
+    s = 4
+    img = Image.new("RGBA", (ICON_SIZE * s, ICON_SIZE * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if kind == "GlueJelly":
+        c = GLUE_SHEETS["wet"]
+        d.rounded_rectangle([5 * s, 12 * s, 27 * s, 24 * s], radius=4 * s, fill=c["side"] + (255,))
+        d.rounded_rectangle([5 * s, 9 * s, 27 * s, 21 * s], radius=4 * s, fill=c["top"] + (235,))
+        d.line([9 * s, 12 * s, 18 * s, 11 * s], fill=c["shine"] + (255,), width=2 * s)
+    elif kind == "GlueCake":
+        c = GLUE_SHEETS["dry"]
+        for dy, dx in [(6, 2), (0, 0)]:
+            d.polygon([((6 + dx) * s, (14 + dy) * s), ((24 + dx) * s, (10 + dy) * s), ((27 + dx) * s, (13 + dy) * s),
+                       ((9 + dx) * s, (17 + dy) * s)], fill=c["top"] + (255,))
+            d.polygon([((9 + dx) * s, (17 + dy) * s), ((27 + dx) * s, (13 + dy) * s), ((27 + dx) * s, (15 + dy) * s),
+                       ((9 + dx) * s, (19 + dy) * s)], fill=c["side"] + (255,))
+        d.line([12 * s, 14 * s, 20 * s, 13 * s], fill=c["shine"] + (255,), width=s)
+        d.line([15 * s, 12 * s, 17 * s, 15 * s], fill=c["side"] + (255,), width=s)
+    else:
+        d.ellipse([5 * s, 20 * s, 27 * s, 28 * s], fill=(120, 120, 124, 255))
+        d.rectangle([5 * s, 14 * s, 27 * s, 24 * s], fill=(150, 150, 156, 255))
+        d.ellipse([5 * s, 10 * s, 27 * s, 18 * s], fill=(176, 176, 182, 255))
+        d.ellipse([7 * s, 11 * s, 25 * s, 17 * s], fill=(214, 172, 96, 255))
+        d.polygon([(11 * s, 13 * s), (20 * s, 12 * s), (21 * s, 14 * s), (12 * s, 15 * s)], fill=GLUE_SHEETS["dry"]["top"] + (255,))
+        d.line([9 * s, 13 * s, 13 * s, 12 * s], fill=(244, 222, 160, 255), width=s)
+    return img.resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
+
+
 def build_tiles(game=GAME):
     icons = read_icons(game)
     tiles = {}
@@ -909,6 +984,9 @@ def build_tiles(game=GAME):
     tiles[PALLET] = pzart.extract_sprites(game / "media/texturepacks/Tiles2x.pack", {PALLET_SPRITE})[PALLET_SPRITE]
     for level, layers in enumerate(PALLET_LEVELS):
         tiles[PALLET_STACK + level] = paint_pallet_stack(icons, layers)
+    for state in GLUE_STATES:
+        for lot in range(len(cloth_art.LOTS)):
+            tiles[glue_index(lot, state)] = draw_glue(lot, state)
     return tiles
 
 
@@ -940,6 +1018,9 @@ def lua_tiles():
         # A piece's style (kept in its record), each drawn as one of the LOOKS.
         "STYLES": dict({name: style for style, name in enumerate(STYLE_NAMES)}, MEAT=MEAT_STYLE),
         "ROTTEN_LOOKS": {name: look for look, name in enumerate(ROTTEN_LOOKS)},
+        # Bone glue's lots on TP Core's Drying Cloth: FIRST_GLUE + state x 5 + the cloth's spot.
+        "FIRST_GLUE": FIRST_GLUE,
+        "GLUE_STATES": {name: index for index, name in enumerate(GLUE_STATES)},
     }
 
 
@@ -955,6 +1036,12 @@ def main():
     pzart.write_tiles(media / f"{NAME}.tiles", [(tileset, COLUMNS, rows) for tileset, rows in zip(TILESETS, SHEET_ROWS)], TILE_PROPS)
     write_textures(media / "textures", game)
     write_fish_models(media, game)
+    for kind in ("GlueJelly", "GlueCake", "SoftenedGlue"):
+        glue_icon(kind).save(media / "textures" / f"Item_{kind}.png")
+    # The glue lies on TP Core's Drying Cloth: its rug depth, so a character standing there is drawn over it too.
+    pzart.write_depth_assignments(media.parent.parent / "common" / "media" / "tileDepthTextureAssignments.txt",
+                                  {tile_name(glue_index(lot, state)): pzart.RUG_DEPTH
+                                   for state in GLUE_STATES for lot in range(len(cloth_art.LOTS))})
 
     # The racks' build icons, TP Core's: each rack (its tile, painted by Core's rack_tiles) with dry salt fish on it.
     core_textures = CORE / "42" / "media" / "textures"

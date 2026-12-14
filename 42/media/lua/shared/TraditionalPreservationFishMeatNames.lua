@@ -73,7 +73,7 @@ end
 
 -- What a hanging piece would come down as if it were done now, by F.rackOutput's rules: a stoked run counting in
 -- the Smokehouse makes it Hot Smoked, its hours of smoke Cold Smoked, else it is air dried there; on a frame meat
--- is charque unless it dry cures. The names of its pieces' products, each once ("Rotten" for a lost piece). The
+-- is charque unless it dry cures, and salt fish with its hours of smoke from the shed is Cold Smoked. The names of its pieces' products, each once ("Rotten" for a lost piece). The
 -- likeliest result, not a promise: the next stoking, banking or move can change it. For the piece's popup.
 function F.stackOutcome(modData, items, method)
     if (modData.spoiled or 0) >= 1 then return getText("IGUI_TraditionalPreservationFishMeat_OutcomeRotten") end
@@ -83,6 +83,8 @@ function F.stackOutcome(modData, items, method)
             or F.coldDone(modData) and "smoked" or "airDried"
     elseif method == "meat" then
         way = F.dryCuring(modData) and "airDried" or "charque"
+    elseif method == "salt" and F.coldDone(modData) then
+        way = "smoked"
     end
     if method ~= "meat" then
         local fullType = method == "cold" and F.COLD_DRIED or way == "hot" and F.HOT_FISH

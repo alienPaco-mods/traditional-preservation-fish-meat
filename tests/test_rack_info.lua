@@ -276,6 +276,26 @@ check("a run cooking it comes first", shown.pieces[2].note:find("^2%.0 of %d+ h 
 check("a link's smoke and its days to stale", shown.pieces[3].note:find("^0%.0 of %d+ h of smoke, stale in [%w ]+[hd]") ~= nil
     and shown.pieces[3].tab == "Sausages")
 check("a rack's piece has no line under its bar", RackUI.pieceRow(salt, ledger, 1000).note == nil)
+-- Out of the Smokehouse, dry curing meat says the smoke it brought and what it comes off as by it.
+local beam = {}
+local cellarMeat = newFood(F.CURED_MEAT, { ActualWeight = 0.8 }, 0)
+cellarMeat.name = "Beef (Country Cured)"
+cellarMeat:getModData().longCure = true
+local cellar = F.hangPiece(beam, cellarMeat, "Basement", ledger, 1000)
+check("meat hung with no smoke: no line", RackUI.pieceRow(cellar, ledger, 1000).note == nil)
+cellar.state.coldSmokeHours = cellar.state.smokeNeed + 5
+check("with its hours of smoke it comes off smoked", RackUI.pieceRow(cellar, ledger, 1000).note
+    == string.format("%.1f of %.0f h of smoke: comes off smoked", cellar.state.smokeNeed + 5, cellar.state.smokeNeed))
+cellar.state.coldSmokeHours = 1
+check("short of them, air dried", RackUI.pieceRow(cellar, ledger, 1000).note
+    == string.format("1.0 of %.0f h of smoke: comes off air dried", cellar.state.smokeNeed))
+salt.state.coldSmokeHours = salt.state.smokeNeed
+check("salt fish out of the shed with its smoke comes off smoked", RackUI.pieceRow(salt, ledger, 1000).note
+    == string.format("%.1f of %.0f h of smoke: comes off smoked", salt.state.smokeNeed, salt.state.smokeNeed))
+salt.state.coldSmokeHours = 1
+check("short of it, Salt Dried", RackUI.pieceRow(salt, ledger, 1000).note
+    == string.format("1.0 of %.0f h of smoke: comes off Salt Dried", salt.state.smokeNeed))
+salt.state.coldSmokeHours = 0
 lines = {}
 shown.pieces[3].popup(tooltip)
 check("a link's popup: its smoking, what it comes down as, the fire, when it goes stale", lines[1].value == "Cold smoking (blood sausage)"

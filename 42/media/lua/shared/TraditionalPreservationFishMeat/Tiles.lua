@@ -8,7 +8,7 @@ return {
         },
         {
             prefix = "traditionalpreservationfishmeat_02_",
-            tiles = 472,
+            tiles = 488,
         },
     },
     FIRST_SHEET_SIZE = 408,
@@ -57,5 +57,11 @@ return {
         SALT = 0,
         COLD = 1,
         MEAT = 2,
+    },
+    FIRST_GLUE = 880,
+    GLUE_STATES = {
+        wet = 0,
+        dry = 1,
+        dead = 2,
     },
 }

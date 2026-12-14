@@ -294,9 +294,11 @@ F.PALLET_ROOM = 1.5
 F.PALLET_CAPACITY = 20
 F.PALLET_LEVELS = 3
 -- A Stockfish Bale: stockfish tied up for carrying and storing, as it was shipped from the Lofoten. It holds
--- BALE_CAPACITY weight of stockfish (the script's Capacity) and nothing else; the fish keep their own clocks.
--- It is tied with one use of Twine or a Rope, and untying gives the cord back; the bale weighs what tied it.
+-- BALE_CAPACITY weight of stockfish and nothing else; the fish keep their own clocks. In it they weigh BALE_LIGHTER of
+-- their weight wherever it is (F.lightenInBale). It is tied with one use of Twine or a Rope, and untying gives the
+-- cord back; the bale weighs what tied it.
 F.BALE_CAPACITY = 10
+F.BALE_LIGHTER = 0.7
 F.BALE_CORDS = {
     { type = "Base.Twine", key = "twine", uses = 1, weight = 0.1 },
     { type = "Base.Rope", key = "rope", weight = 0.8 },

@@ -45,5 +45,7 @@
   "ContextMenu_TraditionalPreservationFishMeat_TubStart_long": "Country Cure (%1 salt)",
   "ContextMenu_TraditionalPreservationFishMeat_TubUnpack": "Unpack",
   "ContextMenu_TraditionalPreservationFishMeat_TubTake": "Take Out (%1)",
-  "ContextMenu_TraditionalPreservationFishMeat_TubUnseal": "Unseal"
+  "ContextMenu_TraditionalPreservationFishMeat_TubUnseal": "Unseal",
+  "ContextMenu_TraditionalPreservationFishMeat_GlueInCauldron_Bone": "Put Bone Pieces in for Glue (%1)",
+  "ContextMenu_TraditionalPreservationFishMeat_GlueInCauldron_Fish": "Put Fish Heads in for Glue (%1)"
 }

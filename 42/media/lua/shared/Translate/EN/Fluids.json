@@ -4,6 +4,11 @@
   "Fluid_Name_MeltedLard": "Lard (Melted)",
   "Fluid_Name_MeltedTallow": "Tallow (Melted)",
   "Fluid_Name_RancidFat": "Fat (Rancid)",
+  "Fluid_Name_RawBoneGlueLiquor": "Bone Glue Liquor (Raw)",
+  "Fluid_Name_BoneGlueLiquor": "Bone Glue Liquor (Fresh)",
+  "Fluid_Name_RawFishGlueLiquor": "Fish Glue Liquor (Raw)",
+  "Fluid_Name_FishGlueLiquor": "Fish Glue Liquor (Fresh)",
+  "Fluid_Name_SpoiledGlueLiquor": "Glue Liquor (Spoiled)",
   "Fluid_Name_CuredBlood": "Animal Blood (Cured, Fresh)",
   "Fluid_Name_SpoiledBlood": "Animal Blood (Spoiled)",
   "Fluid_Name_AnimalBlood": "Animal Blood (Fresh)"

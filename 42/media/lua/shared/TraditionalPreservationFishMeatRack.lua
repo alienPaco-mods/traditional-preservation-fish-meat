@@ -241,6 +241,10 @@ function F.rackOutput(piece, now)
         -- smoke kept: F.resumeHung), as hams were cold smoked a few days and hung to finish in a cellar (user,
         -- 2026-12-26); air dried otherwise.
         item = F.smokedItem(source, state, F.COLD_FISH_OUT, F.DRY_CURED, not F.coldDone(state))
+    elseif piece.method == "salt" and F.coldDone(state) then
+        -- Salt fish dried out of the shed with all its hours of smoke had there first (kept as meat's): Cold Smoked
+        -- (user, 2026-12-14); short of them, Salt Dried.
+        item = F.smokedItem(source, state, F.COLD_FISH_OUT, F.DRY_CURED)
     else
         item = instanceItem(METHODS[piece.method].output)
         F.carry(source, item)
@@ -268,6 +272,7 @@ function F.pieceOutputType(piece)
     if state.cooked then return method.isMeat and F.HOT_MEAT or F.HOT_FISH end
     if F.inShed(state) then return method.isMeat and F.DRY_CURED or F.COLD_FISH_OUT end
     if method.isMeat and F.dryCuring(state) then return F.DRY_CURED end
+    if piece.method == "salt" and F.coldDone(state) then return F.COLD_FISH_OUT end
     return method.output
 end
 

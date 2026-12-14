@@ -1,0 +1,19 @@
+tileDepthTextureAssignments
+{
+    VERSION = 1,
+    traditionalpreservationfishmeat_02_472 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_473 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_474 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_475 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_476 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_477 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_478 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_479 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_480 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_481 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_482 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_483 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_484 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_485 = floors_rugs_01_0,
+    traditionalpreservationfishmeat_02_486 = floors_rugs_01_0,
+}

@@ -147,6 +147,22 @@ function RackUI.smokeNote(piece, now, ledger)
     return #parts > 0 and table.concat(parts, ", ") or nil
 end
 
+-- Out of the Smokehouse, the smoke a dry curing piece or a salt fish brought with it (hung there first, taken off and
+-- hung again: F.resumeHung), with what it comes off as by it (F.rackOutput: smoked once it has its hours; short of
+-- them meat air dried, fish Salt Dried). Nil for a piece with no smoke, or one whose smoke changes nothing there
+-- (charque).
+function RackUI.carriedSmokeNote(piece)
+    local state = piece.state
+    local meat = piece.method == "meat" and F.dryCuring(state)
+    if not (meat or piece.method == "salt") or F.inShed(state) or not state.smokeNeed
+        or (state.coldSmokeHours or 0) <= 0 then
+        return nil
+    end
+    local smoke = UI.say(KEY .. "ColdSmokeNeed", string.format("%.1f", state.coldSmokeHours), string.format("%.0f", state.smokeNeed))
+    local short = meat and "RackComesAirDried" or "RackComesSaltDried"
+    return UI.say(KEY .. "RackSmokeCarried", smoke, getText(KEY .. (F.coldDone(state) and "RackComesSmoked" or short)))
+end
+
 -- What holds a piece back, for its row's warning (amber, right) and the band: spoiling (the season, hot sun or too
 -- little salt for the warmth) before stopped (its status's reason: rain, a shut room, too warm ...). Returns the
 -- warning text, whether it is spoiling, and the reason it stopped, or nil. A done piece and a link have none.
@@ -205,7 +221,7 @@ end
 -- One list row for a piece (TP Core's PieceList row). A done piece reads Done (or Rotten) and sorts first, named as it
 -- comes off. Its tab
 -- is its Hang group's (Salt Fish, Gutted Fish, Corned Meat, Country Cured Meat, Sausages), in the menu's order. In
--- the Smokehouse each row has its smoke under the bar. What holds it back is its warning (spoiling, or stopped: then
+-- the Smokehouse each row has its smoke under the bar; elsewhere a dry curing piece the smoke it brought. What holds it back is its warning (spoiling, or stopped: then
 -- the bar reads its share alone, the warning says why).
 function RackUI.pieceRow(piece, ledger, now)
     local batch = Info.batch(piece.method == "freshSausage" and "sausage" or piece.method, piece.state, ledger, now)
@@ -214,7 +230,7 @@ function RackUI.pieceRow(piece, ledger, now)
     local row = { name = piece.name, tab = getText(KEY .. "RackTab_" .. group), tabOrder = RackUI.GROUP_ORDER[group],
         share = progress, text = batch.progressText,
         colour = batch.slow and Info.SLOW_COLOUR or Info.GOOD_COLOUR, weather = batch.weather,
-        note = F.inShed(piece.state) and RackUI.smokeNote(piece, now, ledger) or nil,
+        note = F.inShed(piece.state) and RackUI.smokeNote(piece, now, ledger) or RackUI.carriedSmokeNote(piece),
         popup = function(tooltip) drawPopup(tooltip, piece, ledger, now) end,
         keepLines = function(item) return RackUI.hangingLines(piece, ledger, item) end }
     row.warning, row.spoiling, row.stopped = holdBack(piece, ledger)

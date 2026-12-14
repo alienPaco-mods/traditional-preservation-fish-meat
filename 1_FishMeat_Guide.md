@@ -108,6 +108,8 @@ A Cooking Pot with **1.5 L of water** and the makings. The first ingredient you 
 - **Divide Food into 4 Bowls** or **2 Bowls** at a table or counter: Soup Bowls for a stock or soup, Stew Bowls for a stew.
 - The bones come back as *Boiled* bones: still good for tools, but they give no second broth.
 
+**Glue.** Fish glue: **Make Fish Glue Liquor** (a pot, 1.5 L of water, 6 Fish Heads), cook it 2 hours, then **Strain Fish Glue** into an empty bottle for a bottle of Glue; the bottle comes back when the glue is used up. Bone glue: smash your *Boiled* bones into pieces, **Make Bone Glue Liquor** (a pot, 1.5 L of water, 12 boiled Bone Pieces), cook it 3 hours, **Pour Out Glue Jelly** and lay it on a Drying Cloth: about 5 days, best between 10 and 20°C, ruined above 30°C, gone off if not dry in 4. The **Glue Cake** keeps; **Soften Glue Cake** in a little water when you need glue: Softened Glue works wherever Glue does, for 3 days. For a big batch, fill the Stone Hearth's cauldron with water and **Put Bone Pieces / Fish Heads in for Glue** (8 bone pieces or 4 heads a litre, for all the water at once), keep it steaming 3 or 2 hours, then fill containers: 1.5 L of liquor makes one Glue Jelly or one bottle of Glue.
+
 > *Margin note:* a stock is not a meal. A litre of bone broth is 50 to 150 kcal, nearly all of it gelatin; only a split marrow bone adds real fat. What it gives is body and taste, which is why every farm kitchen kept a pot going. On the Volga the fish heads go into *ukha*, the fisherman's soup.
 
 ### Meat, legs and fat
@@ -320,7 +322,7 @@ Unsalted fish dried by frost and wind. No salt, no tub; it keeps the longest and
 |---|---|---|
 | Made | Build menu (chapter 3) | **Tie a Bale** on selected stockfish: one use of Twine, or a Rope |
 | Holds | 20 weight | 10 weight of stockfish and nothing else |
-| Does | Matures it twice as fast (30 days) in a room with a window open; in a shut room 40 days. Outdoors, under a roof or in a basement, no faster than a shelf | The fish carry 30% lighter and go on maturing, on a pallet too. **Untie Bale** gives the fish and the cord back |
+| Does | Matures it twice as fast (30 days) in a room with a window open; in a shut room 40 days. Outdoors, under a roof or in a basement, no faster than a shelf | The fish weigh 30% less in it, wherever it is, and go on maturing, on a pallet too. **Untie Bale** gives the fish and the cord back |
 
 > *Margin note:* stockfish comes from the Lofoten islands of northern Norway, hung on wooden racks called *hjell* through the cold spring. It was never eaten off the rack: it was stacked on pallets in dry, airy warehouses for two or three more months to mature, and it still travels in bales wrapped in jute.
 
@@ -380,7 +382,7 @@ A plank shed on four tiles, two by two, its pair of doors under the gable. On it
 
 The hearth may stand by either long side or the back of the shed, never at the door end or with its own door towards the shed. One hearth to a shed, and the fire out to connect or disconnect. Joined, neither moves. You can still cook on the hearth, and the Forged Cauldron still fits.
 
-**The Smokehouse Info** window shows the fire as its band: Stoked, Banked, Out, or No Fire when no hearth is joined, with the hearth's buttons beside it. Under each piece's bar is its own smoke.
+**The Smokehouse Info** window shows the fire as its band: Stoked, Banked, Out, or No Fire when no hearth is joined, with the hearth's buttons beside it. Under each piece's bar is its own smoke. Meat or salt fish smoked there and hung to finish elsewhere (a cellar beam) keeps its smoke, and its line there says whether it comes off smoked or not.
 
 ### Hot smoking
 

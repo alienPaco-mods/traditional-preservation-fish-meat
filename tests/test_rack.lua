@@ -126,6 +126,17 @@ check("but not what the tub had already taken", near(T.rackOutput(saltPiece, hou
 saltPiece.state.spoiled, saltPiece.data.cureSpoiled = 1.2, nil
 check("all its keeping gone, it comes off rotten", T.rackOutput(saltPiece, hours + 24):getAge() == 180)
 saltPiece.state.spoiled = 0
+-- Salt fish done out of the shed: Salt Dried, or Cold Smoked with all its hours of smoke from the shed (user, 2026-12-14).
+saltPiece.doneHour = hours + 24
+check("done in the open, salt fish comes off Salt Dried", T.rackOutput(saltPiece, hours + 24).fullType == T.SALT_DRIED
+    and T.pieceOutputType(saltPiece) == T.SALT_DRIED)
+saltPiece.state.coldSmokeHours = saltPiece.state.smokeNeed - 1
+check("short of its smoke, still Salt Dried", T.rackOutput(saltPiece, hours + 24).fullType == T.SALT_DRIED)
+saltPiece.state.coldSmokeHours = saltPiece.state.smokeNeed
+check("with all its smoke from the shed, Cold Smoked", T.rackOutput(saltPiece, hours + 24).fullType == T.COLD_FISH_OUT
+    and T.pieceOutputType(saltPiece) == T.COLD_FISH_OUT
+    and T.stackOutcome(saltPiece.state, nil, "salt") == getItemNameFromFullType(T.COLD_FISH_OUT))
+saltPiece.doneHour, saltPiece.state.coldSmokeHours = nil, 0
 -- Stalled hours age a piece taken off at vanilla's pace when its place was above freezing, as on a shelf there; frozen
 -- hours don't (user, 2026-12-11; session 53 aged every stalled hour).
 local shutRack = {}

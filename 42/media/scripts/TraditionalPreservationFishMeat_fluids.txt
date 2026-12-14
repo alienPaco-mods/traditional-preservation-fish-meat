@@ -153,4 +153,61 @@ module Base
             }
         }
     }
+
+    /* Glue liquor in the Stone Hearth's cauldron (TraditionalPreservationFishMeatGlue.lua): water with bone pieces or fish
+       heads in it is raw liquor, which stays in; kept steaming it is the liquor, which fills containers for Pour Out Glue
+       Jelly or Bottle Fish Glue; either goes off as a pot of it does. */
+    fluid RawBoneGlueLiquor
+    {
+        ColorReference = Wheat,
+        DisplayName = Fluid_Name_RawBoneGlueLiquor,
+        Categories
+        {
+            Hazardous,
+        }
+    }
+
+    fluid BoneGlueLiquor
+    {
+        ColorReference = Goldenrod,
+        DisplayName = Fluid_Name_BoneGlueLiquor,
+        Categories
+        {
+            Hazardous,
+        }
+    }
+
+    fluid RawFishGlueLiquor
+    {
+        ColorReference = Silver,
+        DisplayName = Fluid_Name_RawFishGlueLiquor,
+        Categories
+        {
+            Hazardous,
+        }
+    }
+
+    fluid FishGlueLiquor
+    {
+        ColorReference = DarkKhaki,
+        DisplayName = Fluid_Name_FishGlueLiquor,
+        Categories
+        {
+            Hazardous,
+        }
+    }
+
+    fluid SpoiledGlueLiquor
+    {
+        ColorReference = Tan,
+        DisplayName = Fluid_Name_SpoiledGlueLiquor,
+        Categories
+        {
+            Hazardous,
+        }
+        Properties
+        {
+            UnhappyChange = 60.0,
+        }
+    }
 }

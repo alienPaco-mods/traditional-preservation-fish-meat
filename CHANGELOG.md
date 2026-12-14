@@ -1,5 +1,43 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.150
+- **Glue in the Stone Hearth's cauldron** (user): water only, up to 60 L, with the makings for all of it at the pots'
+  ratio (8 boiled Bone Pieces or 4 Fish Heads a litre), steamed 3 or 2 hours into Bone or Fish Glue Liquor (Fresh);
+  1.5 L of it, filled into any container, makes a Glue Jelly (Pour Out Glue Jelly) or a bottle of Glue (Bottle Fish
+  Glue). New fluids: the raw and fresh liquors and Glue Liquor (Spoiled).
+- **Glue Jelly could never dry** (user): it needed 5 days at full speed and went off at 4. Its hours on the cloth now
+  count by how wet it still is, squared, as Yeast's cakes do: 5 days at full speed spend about 40 of its 96, 7 days by a
+  banked fire about 60.
+
+## 0.4.149
+- **Make Bone Glue Liquor takes 1.5 L of water** (user): a Pot or Forged Pot holds no more, so the 2 L recipe could
+  never be made.
+
+## 0.4.148
+- **Fish glue and bone glue** (user; mock `art/bone_glue_mock.png`, go given). Fish glue: 6 Fish Heads simmered in a
+  pot of water 2 hours, strained into an empty bottle as vanilla's Glue, which gives the bottle back used up (TP Core
+  0.1.130). Bone glue: 12 boiled Bone Pieces (degreased by Make Bone Broth first) simmered 3 hours in 2 L, poured out
+  as Glue Jelly, dried 5 days on TP Core's Drying Cloth into a Glue Cake that keeps; softened in 0.2 L of water it is
+  Softened Glue, 5 uses, taken by every recipe that takes Glue, gone off in 3 days. New tiles 880-894 (the second
+  sheet grows two rows), icons Glue Jelly, Glue Cake and Softened Glue. `TPFM.kit("glue")`.
+
+## 0.4.147
+- **A rack out of the Smokehouse shows the smoke a piece brought** (user; mock `art/rack_smoke_carried_mock.png`, go
+  given): meat cold smoked in the Smokehouse and hung to finish dry curing elsewhere (a basement beam) kept its smoke
+  and came off smoked, but only the Smokehouse showed a smoke line. Now its row says *100.0 of 95 h of smoke: comes
+  off smoked*, or *comes off air dried* short of its hours (`RackUI.carriedSmokeNote`). No line for a piece hung
+  with no smoke, nor for charque, whose smoke changes nothing out of the shed.
+- **Salt fish keeps its smoke out of the Smokehouse too** (user): taken off with all its hours of smoke and dried on
+  another rack, it comes off Cold Smoked Fish, as meat comes off smoked; short of them, Salt Dried as before. Its row
+  says so (*comes off Salt Dried* when short), and the piece's popup and menu icon show the Cold Smoked fish.
+
+## 0.4.146
+- **A Stockfish Bale makes its fish 30% lighter wherever it is** (user; the tooltip says so): in the inventory, a bag, a crate or on the
+  floor, not only held in a hand as vanilla's WeightReduction did (gone from the script). Each fish in a bale weighs
+  70% of its weight (`F.BALE_LIGHTER`, `F.lightenInBale`) and gets it back when untied or dragged out; the hourly and
+  inventory-window look puts right one that left by any other way, and lightens the fish in bales tied before.
+  The 10 weight a bale holds still counts the fish's own weight.
+
 ## 0.4.145
 - Rack rows and the sausages' Info say time to stale as TP Core's keeping times (`UI.keepTime`): "stale in 30
   hours", "about 5 days", not "1.3 d".

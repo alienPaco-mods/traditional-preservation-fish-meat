@@ -5,6 +5,7 @@
 local UI = require "TraditionalPreservationCore/UI"
 local PiecesUI = require "TraditionalPreservationCore/PiecesUI"
 local Transfer = require "TraditionalPreservationCore/Transfer"
+local Action = require "TraditionalPreservationCore/Action"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
 local Frost = require "TraditionalPreservationCore/Frost"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
@@ -21,12 +22,13 @@ UI.keepDoorsFree(Tiles.PALLET_STACKS)
 -- Fish names and the stockfish's ripeness follow the days: the player's own things every hour, and any
 -- container as soon as the inventory windows show it.
 -- Crocks of Potted Meat catch up on their keeping the same way (F.keepCrock), and the foods kept by place
--- (F.keepFood) before their names, as a stockfish's ripeness or a ham's ageing reads the age.
+-- (F.keepFood) before their names, as a stockfish's ripeness or a ham's ageing reads the age. A stockfish's weight
+-- is brought in line with whether it lies in a bale (F.weighForBale), for one that left it by any other way.
 -- One look through the container (and the bags in it) finds all three; a kept food with no stages (the smoked
 -- sausages and their slices) is looked at without a rename.
 local function looked(item)
     local fullType = item:getFullType()
-    return F.STAGES[fullType] ~= nil or F.KEPT_TYPES[fullType] ~= nil or fullType == F.CROCK
+    return F.STAGES[fullType] ~= nil or F.KEPT_TYPES[fullType] ~= nil or fullType == F.CROCK or fullType == F.SOFTENED_GLUE
 end
 
 local function renameIn(container)
@@ -36,9 +38,15 @@ local function renameIn(container)
         local item = items:get(i)
         if item:getFullType() == F.CROCK then
             F.keepCrock(item)
+        elseif item:getFullType() == F.SOFTENED_GLUE then
+            -- Softened Glue gone off is thrown out, as wet glue was (F.SOFTENED_GLUE_HOURS).
+            if F.softenedGlueOff(item) then Action.removeItem(item) end
         else
             F.keepFood(item)
-            if F.STAGES[item:getFullType()] then F.rename(item) end
+            if F.STAGES[item:getFullType()] then
+                F.rename(item)
+                F.weighForBale(item)
+            end
         end
     end
 end
@@ -60,6 +68,9 @@ end)
 Transfer.before(function(_, item)
     if item:getFullType() == F.CROCK then F.keepCrock(item) else F.keepFood(item) end
 end)
+
+-- A stockfish dragged into a bale weighs less there, and one dragged out its own weight again.
+Transfer.after(function(_, item) F.weighForBale(item) end)
 
 -- A crock's tooltip says how long it keeps where it is (TP Core's KeepingTooltip), and a food kept by place's; with
 -- keeping by place off (or burnt) the food reads vanilla's clock.

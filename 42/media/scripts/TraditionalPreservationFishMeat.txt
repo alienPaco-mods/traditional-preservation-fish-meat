@@ -204,7 +204,8 @@ module TraditionalPreservationFishMeat
     }
 
     /* Stockfish tied up for carrying and storing. Tied and untied from the right-click menu; the bale weighs
-       what tied it (TraditionalPreservationFishMeat.tieBale), and only stockfish goes in. */
+       what tied it (TraditionalPreservationFishMeat.tieBale), and only stockfish goes in. No WeightReduction: the
+       fish in it weigh less wherever it is (TraditionalPreservationFishMeat.lightenInBale), not only in a hand. */
     item StockfishBale
     {
         DisplayCategory = Container,
@@ -212,7 +213,6 @@ module TraditionalPreservationFishMeat
         Weight = 0.1,
         Icon = StockfishBale,
         Capacity = 10,
-        WeightReduction = 30,
         AcceptItemFunction = TraditionalPreservationFishMeat.acceptBale,
         WorldStaticModel = TraditionalPreservationFishMeat.StockfishBaleGround,
         Tooltip = Tooltip_TraditionalPreservationFishMeat_StockfishBale,
