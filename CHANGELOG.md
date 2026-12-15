@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.158
+- **Lambs and piglets are butchered on the ground only again** (user, 2026-12-15): vanilla has no hanging pose for their
+  skeletons, so on the Butchering Hook (0.4.104 on) they stood and walked in the air. A piglet on the ground now keeps
+  its hide too (`F.GROUND_HIDE_YOUNG`, as the lamb's). One already hanging reloads and comes off the hook as before.
+  (The adult-sheep stand-in, art/lamb_hook_mock.png, was dropped: the engine swaps a model only with the animal's type.)
+
 ## 0.4.157
 - **The Pot of Bone Broth from Take Out the Bones starts a stew or soup again** (user, 2026-12-15): since 0.4.152 it came
   out marked cooked, and vanilla offers a dish only on an uncooked base (`RecipeManager.getEvolvedRecipe`, unless the

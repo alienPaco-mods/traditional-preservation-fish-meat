@@ -135,10 +135,11 @@ function F.knifeRow(part, player, carcass)
     return row
 end
 
--- A lamb butchered on the ground still gives its hide, as vanilla gives the young it can't hook (lambs go on the hook
--- now, which would have cost it: ground butchering gives no leather but a baby's). butcherAnimalFromGround gives the
--- parts rows before it looks at babyLeather, so the first row marks it. Calves stay vanilla's (no hide on the ground).
-F.GROUND_HIDE_YOUNG = { lamb = true }
+-- A lamb or piglet butchered on the ground still gives its hide, as vanilla gives the young it can't hook (ground
+-- butchering gives no leather but a baby's; neither goes on the hook: user, 2026-12-15, vanilla has no hanging pose for
+-- them). butcherAnimalFromGround gives the parts rows before it looks at babyLeather, so the first row marks it. Calves
+-- stay vanilla's (on the hook for their hide).
+F.GROUND_HIDE_YOUNG = { lamb = true, piglet = true }
 function F.keepGroundHide(carcass, fromGround)
     local modData = fromGround and carcass and carcass:getModData()
     if modData and F.GROUND_HIDE_YOUNG[modData["AnimalType"]] and modData["leather"] then modData["babyLeather"] = true end
@@ -259,19 +260,20 @@ function F.applyYoungMeat()
     end
 end
 
--- Lambs and piglets go on the Butchering Hook as calves and fawns do in vanilla (its x2.8 and leather), placed as a
--- calf is. Rabbits and birds stay on the ground: their grown ones don't go on it either.
+-- Lambs and piglets are butchered on the ground only (user, 2026-12-15): vanilla has no hanging pose for their
+-- skeletons, so on the Butchering Hook (allowed from 0.4.104 to 0.4.157) they stood and walked in the air. The hook
+-- refuses them again (vanilla's: no hook flag on their avatar). One already hanging in a save keeps the calf's placing
+-- fields, so it reloads and comes off the hook as before.
 F.HOOK_YOUNG = { "lamb", "piglet" }
 function F.applyYoungHook()
     if not AnimalAvatarDefinition or not AnimalAvatarDefinition.cowcalf then return end
     local calf = AnimalAvatarDefinition.cowcalf
     for _, name in ipairs(F.HOOK_YOUNG) do
         local avatar = AnimalAvatarDefinition[name]
-        if avatar and not avatar.hook then
-            avatar.hook = true
+        if avatar then
             for _, field in ipairs({ "butcherHookZoom", "butcherHookXoffset", "butcherHookYoffset", "animalPositionSize",
                 "animalPositionX", "animalPositionY", "animalPositionZ" }) do
-                avatar[field] = calf[field]
+                avatar[field] = avatar[field] or calf[field]
             end
         end
     end

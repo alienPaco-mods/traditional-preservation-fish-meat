@@ -125,8 +125,9 @@ check("modifyMeat outside a butchering row leaves the cut vanilla's", near(loot.
 local ok = pcall(ButcheringUtil.addAnimalPart, { item = "Base.Nothing" }, nil, carcass("bull"), false)
 check("an error in a row is raised and the factor is let go", not ok and near(butcher("fawn", "Base.Venison").calories, 440))
 
-check("lambs and piglets go on the hook, placed as a calf; rabbit kittens don't",
-    AnimalAvatarDefinition.lamb.hook == true and AnimalAvatarDefinition.piglet.butcherHookZoom == 2
+check("lambs and piglets don't go on the hook (no hanging pose); one already hanging keeps a calf's placing",
+    AnimalAvatarDefinition.lamb.hook == nil and AnimalAvatarDefinition.piglet.hook == nil
+    and AnimalAvatarDefinition.piglet.butcherHookZoom == 2
     and AnimalAvatarDefinition.lamb.animalPositionZ == 0.7 and AnimalAvatarDefinition.lamb.zoom == 14
     and AnimalAvatarDefinition.rabkitten.hook == nil)
 
@@ -232,7 +233,10 @@ local calfBody, calfData = body("cowcalf", true)
 F.keepGroundHide(calfBody, true)
 local hookedLamb, hookedData = body("lamb", true)
 F.keepGroundHide(hookedLamb, false)
-check("a lamb butchered on the ground still gives its hide", lambData.babyLeather == true)
+local pigletBody, pigletData = body("piglet", true)
+F.keepGroundHide(pigletBody, true)
+check("a lamb or piglet butchered on the ground still gives its hide", lambData.babyLeather == true
+    and pigletData.babyLeather == true)
 check("a calf on the ground doesn't (vanilla's), nor a lamb on the hook (it gets it there)",
     calfData.babyLeather == nil and hookedData.babyLeather == nil)
 
