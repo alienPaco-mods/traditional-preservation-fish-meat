@@ -1362,6 +1362,8 @@ module TraditionalPreservationFishMeat
         Tooltip = Tooltip_TraditionalPreservationFishMeat_PotOfBones,
     }
 
+    /* Only Take Out the Bones makes it, boiled already: not marked cooked, so ingredients go in (vanilla offers
+       a dish only on an uncooked base) and the stew cooks again, and safe as it is. */
     item PotOfBoneBroth
     {
         DisplayCategory = Food,
@@ -1374,7 +1376,6 @@ module TraditionalPreservationFishMeat
         EatType = Pot,
         PourType = Pot,
         IsCookable = true,
-        DangerousUncooked = true,
         ReplaceOnUse = Base.Pot,
         MinutesToCook = 70,
         MinutesToBurn = 140,
@@ -1407,7 +1408,6 @@ module TraditionalPreservationFishMeat
         EatType = Pot,
         PourType = Pot,
         IsCookable = true,
-        DangerousUncooked = true,
         ReplaceOnUse = Base.PotForged,
         MinutesToCook = 70,
         MinutesToBurn = 140,

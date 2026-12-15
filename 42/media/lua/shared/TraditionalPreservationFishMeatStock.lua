@@ -109,7 +109,8 @@ function F.onCreateTakeOutBones(craftRecipeData, character)
     if not broth then return end
     setStockFood(broth, calories, proteins, lipids)
     broth:addExtraItem(F.STOCK_ICONS.bone)
-    broth:setCooked(true)
+    -- Boiled already, but not marked cooked: vanilla offers a stew or soup only on an uncooked base, and the dish made
+    -- from it then cooks as any other (its script is not DangerousUncooked, so the broth is safe as it is).
     if pot:isBurnt() then broth:setBurnt(true) end
     broth:setAge(pot:getAge())
     broth:setHeat(pot:getHeat())

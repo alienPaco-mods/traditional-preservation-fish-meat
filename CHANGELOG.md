@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.157
+- **The Pot of Bone Broth from Take Out the Bones starts a stew or soup again** (user, 2026-12-15): since 0.4.152 it came
+  out marked cooked, and vanilla offers a dish only on an uncooked base (`RecipeManager.getEvolvedRecipe`, unless the
+  recipe has `AddIngredientIfCooked`, which would also let raw meat into a cooked stew). The broth now comes out not
+  marked cooked, and safe as it is (its script no longer DangerousUncooked: it was boiled in the Pot of Bones); the
+  dish made from it cooks as any other, and once cooked takes no more. test_curing checks both.
+
 ## 0.4.156
 - **Spoiling on the racks shows its rate and its cap** (user, 2026-12-15: fresh stockfish in hard frost read as not
   spoiling): `F.spoilNow` gives a hanging piece's spoiling now, a share an hour weighted by how wet it still is (as each

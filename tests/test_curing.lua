@@ -807,6 +807,10 @@ for stockName, stock in pairs(STOCKS) do
                 and evolved:find("BaseItem = TraditionalPreservationFishMeat." .. stock[index] .. ",", 1, true)
                 and evolved:find("ResultItem = TraditionalPreservationFishMeat." .. potName .. ",", 1, true)
                 and evolved:find("Template = " .. dish .. ",", 1, true) and evolved:find("MaxItems = " .. stock[3] .. ",", 1, true))
+            -- Vanilla offers a dish only on an uncooked base unless AddIngredientIfCooked: no stock has it, so a cooked
+            -- stew takes nothing more (raw meat would stay "cooked"); the broth comes out of Take Out the Bones uncooked.
+            check(stockName .. dish .. forged .. " never takes ingredients once cooked", evolved
+                and evolved:find("AddIngredientIfCooked", 1, true) == nil)
         end
     end
 end
@@ -977,7 +981,15 @@ local boneBroth = takeOut(pot)
 check("two bones give about 80 kcal, mostly protein", near(boneBroth.values.Calories, 80) and near(boneBroth.values.Proteins, 10) and near(boneBroth.values.Lipids, 3))
 check("and no more hunger than the broth's", near(boneBroth.values.HungChange, -0.05))
 check("it lists one bone icon, as Fish Head Stock lists its head", boneBroth.extras and #boneBroth.extras == 1 and boneBroth.extras[1] == "TraditionalPreservationFishMeat.BoneBrothIngredient")
-check("the broth is cooked, as hot and old as the pot", boneBroth.cooked and boneBroth.heat == 0.9 and boneBroth.age == 0.2 and not boneBroth.burnt)
+check("the broth is not marked cooked (it takes ingredients), as hot and old as the pot", not boneBroth.cooked
+    and boneBroth.heat == 0.9 and boneBroth.age == 0.2 and not boneBroth.burnt)
+check("the broth is safe as it is: its script is not DangerousUncooked (boiled in the Pot of Bones)", (function()
+    for _, pot in ipairs({ "PotOfBoneBroth", "PotForgedBoneBroth" }) do
+        local body = io.open("42/media/scripts/TraditionalPreservationFishMeat_Meat.txt"):read("*a"):match("item " .. pot .. "\n    {(.-)\n    }")
+        if not body or body:find("DangerousUncooked", 1, true) then return false end
+    end
+    return true
+end)())
 check("Take Out the Bones gives the bones back boiled, their condition kept", #given == 2 and given[1]:getModData().boiled
     and given[2].name == "Boiled AnimalBone" and given[2].customName and given[2].condition == 3)
 check("a boiled bone makes no more stock", not T.canBoil(given[1]))
