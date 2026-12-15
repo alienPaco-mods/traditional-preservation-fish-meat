@@ -1,4 +1,4 @@
-# Traditional Preservation (Fish & Meat) — Build 42 prototype (v0.4.154)
+# Traditional Preservation (Fish & Meat) — Build 42 prototype (v0.4.155)
 
 **Status: experimental.** The stations build, open and hang fish and meat in the game, but a full year hasn't been played. Back up your save before enabling.
 
@@ -193,7 +193,8 @@ back. Lay the jelly on TP Core's **Drying Cloth** (a fifth of its room, as a bat
 at full speed**, full from 10 to 20 C, half at 5 C, nothing frozen, slower above 20 C, and melts past 30 C (gone off);
 wet past its 4 days it goes off, its hours counted by how wet it still is, squared, as Yeast's cakes (a sheet that has
 skinned over keeps: 5 days at full speed spend about 40 of the 96, 7 by a banked fire about 60); in a shut room it
-waits, as everything on the cloth does. Dry, it comes off as a **Glue
+waits, as everything on the cloth does. While you are away it is replayed hour by hour (TP Core's weather history, the
+last 10 days), so dried or gone off comes out in the order it happened. Dry, it comes off as a **Glue
 Cake**, which keeps. **Soften Glue Cake** in 0.2 L of water (any container, kept): **Softened Glue**, 5 uses, which
 every recipe that takes vanilla's Glue takes too (repairs, timers and the rest; widened at load, `F.applySoftenedGlue`).
 It goes off 3 days after it was softened, and is thrown out when next seen. Tiles 880-894 (wet, dry and gone off sheets

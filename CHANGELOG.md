@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.155
+- **Glue Jelly on the cloth replays time away hour by hour** (TP Core's weather history, `history = true`): dried or gone
+  off in the order it happened.
+
 ## 0.4.154
 - **Softened Glue gone off is refused by vanilla's glue recipes** (audit, user 2026-12-15): the widened Base recipes
   get an OnTest (`F.softenedGlueTest`), so a stale one in a container nobody looked at can't be used. Another mod's

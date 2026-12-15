@@ -76,6 +76,7 @@ F.GLUE_ON_CLOTH = DryingCloth.register({
         return F.spriteName(Tiles.FIRST_GLUE + Tiles.GLUE_STATES[state] * DryingCloth.SPOTS + spot)
     end,
     layable = function(item) return item:isRotten() and "IGUI_TraditionalPreservationFishMeat_GlueJellyRotten" or nil end,
+    history = true,   -- a long stretch away replays hour by hour: dried or gone off, whichever came first
     lay = function(items, now) return { kept = items[1]:getAge() * 24, seen = now } end,
     -- Its kept hours (lot.data.kept) grow by the stretch since the last look times the mean of its wetness squared over
     -- the stretch (from the wetness at its start to its end), so one long catch-up counts as many short looks. Past
