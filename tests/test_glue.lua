@@ -155,11 +155,25 @@ F.onCreateSoftenedGlue({ getAllCreatedItems = function() return H.list({ softene
 check("softening notes when", softened.modData.softenedAt == 124)
 check("good for 3 days", not F.softenedGlueOff(softened, 124 + 71) and F.softenedGlueOff(softened, 124 + 72))
 check("a looted one never goes off", not F.softenedGlueOff(item(F.SOFTENED_GLUE), 9999))
+local loaded = {}
 ScriptManager = { instance = { getAllCraftRecipes = function()
-    local function named(name) return { getScriptObjectFullType = function() return name end } end
+    local function named(name) return { getScriptObjectFullType = function() return name end, getName = function() return name end,
+        Load = function(_, _, text) loaded[name] = text end } end
     return H.list({ named("Base.FixWithGlue"), named("Base.MakeTimer") })
 end } }
 check("every recipe that takes Glue takes Softened Glue too", F.applySoftenedGlue() == 1
     and widened["Base.FixWithGlue"]["Base.Glue"][1] == F.SOFTENED_GLUE and widened["Base.MakeTimer"] ~= nil)
+check("a widened vanilla recipe refuses Softened Glue gone off, wherever it lies; others untouched",
+    loaded["Base.FixWithGlue"] == "{ OnTest = TraditionalPreservationFishMeat.softenedGlueTest, }" and loaded["Base.MakeTimer"] == nil)
+local stale = item(F.SOFTENED_GLUE)
+stale.modData.softenedAt = 0
+check("the test: good glue and anything else pass, Softened Glue past 3 days fails", F.softenedGlueTest(softened)
+    and F.softenedGlueTest(item("Base.Glue")) and (function()
+        local now = getGameTime
+        getGameTime = function() return { getWorldAgeHours = function() return 100 end } end
+        local result = not F.softenedGlueTest(stale)
+        getGameTime = now
+        return result
+    end)())
 
 H.done()

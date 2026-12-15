@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.154
+- **Softened Glue gone off is refused by vanilla's glue recipes** (audit, user 2026-12-15): the widened Base recipes
+  get an OnTest (`F.softenedGlueTest`), so a stale one in a container nobody looked at can't be used. Another mod's
+  recipe keeps its own OnTest (it can't be chained).
+
 ## 0.4.153
 - **Spoilage strictness now scales meat dry curing too warm** (`F.HANG_WARM_ROT_HOURS`; user, 2026-12-14): Off, it
   never spoils from warmth; Forgiving half as fast; Harsh twice. It was the one curing or drying rule the option

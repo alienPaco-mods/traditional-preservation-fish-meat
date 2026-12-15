@@ -172,13 +172,26 @@ function F.glueMakingHoursLeft(item)
     return math.max(item:getOffAgeMax() - item:getAge(), 0) * 24
 end
 
--- Every recipe that takes vanilla's Glue takes Softened Glue too (TP Core's Recipes: once, from OnInitWorld).
+-- A widened recipe's OnTest: Softened Glue gone off is no glue, wherever the recipe takes it from (the looks that
+-- throw it out reach only what the player carries or sees).
+function F.softenedGlueTest(item)
+    return not (item:getFullType() == F.SOFTENED_GLUE and F.softenedGlueOff(item))
+end
+
+-- Every recipe that takes vanilla's Glue takes Softened Glue too (TP Core's Recipes: once, from OnInitWorld). Vanilla's
+-- (module Base, none with an OnTest of its own in 42.22) also refuse it gone off; another mod's recipe may have an
+-- OnTest, which can't be read and chained, so it is left as it is.
 function F.applySoftenedGlue()
     local recipes = ScriptManager.instance:getAllCraftRecipes()
     local widened = 0
     for i = 0, recipes:size() - 1 do
         local recipe = recipes:get(i)
-        widened = widened + Recipes.addItems(recipe:getScriptObjectFullType(), { ["Base.Glue"] = { F.SOFTENED_GLUE } }, "TPFM")
+        local fullType = recipe:getScriptObjectFullType()
+        local added = Recipes.addItems(fullType, { ["Base.Glue"] = { F.SOFTENED_GLUE } }, "TPFM")
+        if added > 0 and fullType:sub(1, 5) == "Base." then
+            recipe:Load(recipe:getName(), "{ OnTest = TraditionalPreservationFishMeat.softenedGlueTest, }")
+        end
+        widened = widened + added
     end
     return widened
 end
