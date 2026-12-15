@@ -166,12 +166,23 @@ end
 -- What holds a piece back, for its row's warning (amber, right) and the band: spoiling (the season, hot sun or too
 -- little salt for the warmth) before stopped (its status's reason: rain, a shut room, too warm ...). Returns the
 -- warning text, whether it is spoiling, and the reason it stopped, or nil. A done piece and a link have none.
+-- A spoiling rate a day, from a share an hour: a decimal under 10%.
+function RackUI.perDay(perHour)
+    local percent = perHour * 2400
+    return string.format(percent < 10 and "%.1f%%" or "%.0f%%", percent)
+end
+
+-- Why a piece is held back: its warning, whether it is spoiling, why it stopped; spoiling, its rate a share an hour
+-- and the cap its harm stops at (F.spoilNow, through its status).
 local function holdBack(piece, ledger)
     if F.pieceDone(piece) or F.RACK_METHODS[piece.method].sausage then return nil end
     local status = piece.method == "meat" and F.charqueStatus(piece.state, ledger)
         or F.stackStatus(piece.method == "cold", piece.state, ledger)
     if status.spoiling or status.scorching then
-        return UI.say(KEY .. "RackWarnSpoiling", UI.percent(status.spoiled)), true
+        local perHour = status.spoilPerHour or 0
+        if perHour <= 0 then return UI.say(KEY .. "RackWarnSpoiling", UI.percent(status.spoiled)), true end
+        return UI.say(KEY .. "RackWarnSpoilingRate", RackUI.perDay(perHour), UI.percent(status.spoiled)), true, nil,
+            perHour, status.spoilCap
     end
     if status.underSalted then return getText(KEY .. "RackWarnUnderSalted"), true end
     if status.reason then return getText(KEY .. "RackWarn_" .. status.reason), false, status.reason end
@@ -182,8 +193,10 @@ end
 -- art/item_tooltip_wrap_mock.png panel C): the item it would come off as keeps its own clock only once off, so in
 -- place of its "fresh for ... here" the piece's state as it hangs (spoiling, and why; under-salted; or not
 -- spoiling), then how the item keeps if taken off now. A done piece and a link keep the item's own lines (nil).
-local SPOIL_WHY = { [F.WORDS.spoilingWarm] = "HangWhyWarm", [F.WORDS.spoilingMuggy] = "HangWhyMuggy",
-    [F.WORDS.spoilingSun] = "HangWhySun" }
+local SPOIL_WHY = { Warm = "HangWhyWarm", TooWarm = "HangWhyWarm", Muggy = "HangWhyMuggy", Sun = "HangWhySun",
+    Frost = "HangWhyFrost", Wet = "HangWhyWet" }
+-- The temperature a reason names: unsalted fish's, meat's, hard frost's.
+local SPOIL_AT = { Warm = F.RAW_SPOIL_ABOVE, TooWarm = F.HANG_WARM_ABOVE, Frost = F.HARD_FROST, Sun = F.HEAT_ABOVE }
 
 function RackUI.hangingLines(piece, ledger, item)
     if F.pieceDone(piece) or F.RACK_METHODS[piece.method].sausage then return nil end
@@ -194,8 +207,10 @@ function RackUI.hangingLines(piece, ledger, item)
     if status.underSalted then
         table.insert(lines, UI.say(KEY .. "HangUnderSalted", spoiled))
     elseif status.spoiling or status.scorching then
-        table.insert(lines, UI.say(KEY .. "HangSpoiling", spoiled,
-            UI.say(KEY .. (SPOIL_WHY[F.spoilWarning(status, isCold)] or "HangWhyWarm"), tostring(F.RAW_SPOIL_ABOVE))))
+        local why = status.spoilWhy or "Warm"
+        table.insert(lines, UI.say(KEY .. "HangSpoilingRate", spoiled, RackUI.perDay(status.spoilPerHour or 0),
+            UI.say(KEY .. SPOIL_WHY[why], tostring(SPOIL_AT[why] or F.RAW_SPOIL_ABOVE))))
+        if status.spoilCap then table.insert(lines, UI.say(KEY .. "HangSpoilCap", UI.percent(status.spoilCap))) end
         if isCold then table.insert(lines, getText(KEY .. "HangLessAsItDries")) end
     elseif (status.spoiled or 0) > 0 then
         table.insert(lines, UI.say(KEY .. "HangSpoiledSoFar", spoiled))
@@ -233,7 +248,7 @@ function RackUI.pieceRow(piece, ledger, now)
         note = F.inShed(piece.state) and RackUI.smokeNote(piece, now, ledger) or RackUI.carriedSmokeNote(piece),
         popup = function(tooltip) drawPopup(tooltip, piece, ledger, now) end,
         keepLines = function(item) return RackUI.hangingLines(piece, ledger, item) end }
-    row.warning, row.spoiling, row.stopped = holdBack(piece, ledger)
+    row.warning, row.spoiling, row.stopped, row.spoilPerHour, row.spoilCap = holdBack(piece, ledger)
     if row.stopped then row.text = UI.percent(progress) end
     if rotten then
         row.text, row.colour, row.spoiling = getText(KEY .. "OutcomeRotten"), ROTTEN_COLOUR, true
@@ -287,19 +302,27 @@ function RackUI.stationRows(hanger, place, ledger)
     return rows
 end
 
--- The band (all_info_mock), the worst first: empty; a piece spoiling or rotted; all done; a piece stopped (the first
--- one's reason); else drying, with the wind where it reaches. pieces are the view's rows. Returns the word's key,
--- the finished text and the colours.
+-- The band (all_info_mock), the worst first: empty; a piece spoiling or rotted (with the fastest rate a day, and the
+-- cap a capped harm stops at); all done; a piece stopped (the first one's reason); else drying, with the wind where it
+-- reaches. pieces are the view's rows. Returns the word's key, the finished text and the colours.
 function RackUI.band(pieces, place, ledger)
     local count, done, spoiling, stopped, reason = #pieces, 0, 0, 0, nil
+    local fastest, cap = 0, nil
     for _, row in ipairs(pieces) do
         if row.spoiling then spoiling = spoiling + 1 end
+        if row.spoiling and (row.spoilPerHour or 0) > fastest then fastest = row.spoilPerHour end
+        if row.spoiling and row.spoilCap then cap = row.spoilCap end
         if row.stopped then stopped, reason = stopped + 1, reason or row.stopped end
         if row.colour == DONE_COLOUR then done = done + 1 end
     end
     if count == 0 then return KEY .. "RackBandEmpty", getText(KEY .. "RackBandEmptyText"), InfoWindow.BAND_IDLE end
     if spoiling > 0 then
-        return KEY .. "TubBandSpoiling", UI.say(KEY .. "RackBandSpoilingText", tostring(spoiling), tostring(count)), InfoWindow.BAND_AT_RISK
+        local text = UI.say(KEY .. "RackBandSpoilingText", tostring(spoiling), tostring(count))
+        if fastest > 0 then
+            text = cap and UI.say(KEY .. "RackBandSpoilingCapText", tostring(spoiling), tostring(count), RackUI.perDay(fastest), UI.percent(cap))
+                or UI.say(KEY .. "RackBandSpoilingRateText", tostring(spoiling), tostring(count), RackUI.perDay(fastest))
+        end
+        return KEY .. "TubBandSpoiling", text, InfoWindow.BAND_AT_RISK
     end
     if done == count then return KEY .. "RackDone", UI.say(KEY .. "RackBandDoneText", tostring(done)), InfoWindow.BAND_WORKING end
     if stopped > 0 then

@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.156
+- **Spoiling on the racks shows its rate and its cap** (user, 2026-12-15: fresh stockfish in hard frost read as not
+  spoiling): `F.spoilNow` gives a hanging piece's spoiling now, a share an hour weighted by how wet it still is (as each
+  step counts it), the cap a capped harm stops at and why. Fresh unsalted fish below -5 C and in wet weather, and salt
+  fish in hot sun, now count as spoiling until 25%. A row reads *Spoiling 3.3% a day, 5% so far*; the band *2 of 6
+  pieces spoiling, up to 3.3% a day, 25% at most*; the hover names the harm (hard frost, wet weather) and meat's own
+  20 C (it said unsalted fish's 10). Meat too warm counts as spoiling only while its wetness lets it.
+
 ## 0.4.155
 - **Glue Jelly on the cloth replays time away hour by hour** (TP Core's weather history, `history = true`): dried or gone
   off in the order it happened.

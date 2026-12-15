@@ -353,6 +353,7 @@ end
 local function addRawSpoil(ledger, key, celsius, hours)
     local warmth = celsius - F.RAW_SPOIL_ABOVE
     ledger[key .. "On"] = warmth > 0
+    ledger[key .. "Rate"] = warmth > 0 and 1 + warmth / 10 or 0
     if warmth > 0 then ledger[key] = (ledger[key] or 0) + (1 + warmth / 10) * hours end
 end
 
@@ -572,17 +573,68 @@ function F.stackStatus(isCold, modData, ledger)
         if rate <= 0 and place == "Open" then reason = "Rain" end
     end
     local dried = modData.dried or 0
+    local spoil = F.spoilNow(modData, ledger, isCold and "cold" or "salt")
     return {
         progress = math.min(dried / hours, 1),
         rate = rate,
         reason = reason,
         hoursLeft = rate > 0 and math.max(hours - dried, 0) / rate or nil,
         spoiled = math.min(modData.spoiled or 0, 1),
-        -- Unsalted fish by the totals its step reads, each by its place's temperature.
-        spoiling = (isCold and ledger[F.totalKey(F.byFire(modData) and "rawSpoil" .. modData.fireMode or "rawSpoil", place) .. "On"]
-            or not isCold and not F.byFire(modData) and F.muggy(ledger, place)) == true,
-        scorching = not isCold and F.scorching(modData, temperature),
+        -- Spoiling now (F.spoilNow): unsalted fish warm, or fresh in hard frost or wet; salt fish in a muggy season.
+        spoiling = spoil.perHour > 0 and spoil.why ~= "Sun",
+        scorching = spoil.why == "Sun" or (not isCold and F.scorching(modData, temperature)),
+        spoilPerHour = spoil.perHour, spoilCap = spoil.cap, spoilWhy = spoil.why,
     }
+end
+
+-- What spoils a hanging stack now, as its step counts it: { perHour = share of its keeping an hour (0 for none),
+-- cap = the share a capped harm stops at (fresh fish's frost and wet, salt fish's sun: DAMAGE_CAP) or nil, why =
+-- "Warm" (unsalted fish over RAW_SPOIL_ABOVE), "TooWarm" (meat dry curing over HANG_WARM_ABOVE), "Muggy", "Sun",
+-- "Frost", "Wet" or nil }. Each weighs by how wet the piece still is, as its step does. kind: "cold", "salt", "meat".
+function F.spoilNow(modData, ledger, kind)
+    local place = F.ledgerPlace(modData)
+    local near, mode = F.byFire(modData)
+    local dried, spoiled = modData.dried or 0, modData.spoiled or 0
+    local perHour, capped, cap, why = 0, 0, nil, nil
+    if kind == "cold" then
+        local wet = 1 - math.min(dried / F.COLD_DRY_HOURS, 1)
+        local key = F.totalKey(near and "rawSpoil" .. mode or "rawSpoil", place)
+        local warm = key and (ledger[key .. "Rate"] or (ledger[key .. "On"] and 1 or 0)) or 0
+        perHour = warm / F.RAW_SPOIL_HOURS * wet * wet
+        if perHour > 0 then why = "Warm" end
+        if wet > 1 - F.FRESH_UNTIL then
+            cap = F.DAMAGE_CAP
+            local frostKey = F.totalKey("hardFrost", place)
+            local celsius = frostKey == "hardFrostCovered" and Weather.placeTemperature(ledger, PLACE_WORDS.Covered)
+                or frostKey == "hardFrostAired" and Weather.placeTemperature(ledger, PLACE_WORDS.Aired) or ledger.temperature or 0
+            if not near and celsius < F.HARD_FROST then capped, why = capped + F.FREEZE_DAMAGE / F.FREEZE_DAMAGE_HOURS * wet, why or "Frost" end
+            if place == "Open" and (ledger.coldWetness or 0) > 0 and (ledger.temperature or 0) > 0 then
+                capped, why = capped + F.WET_DAMAGE / F.WET_DAMAGE_HOURS * wet, why or "Wet"
+            end
+        end
+    elseif kind == "salt" then
+        if not near and F.muggy(ledger, place) then perHour, why = 1 / F.SALT_SPOIL_HOURS, "Muggy" end
+        local wet = 1 - math.min(dried / F.DRY_HOURS, 1)
+        if place == "Open" and wet > 1 - F.SALT_FRESH_UNTIL then
+            cap = F.DAMAGE_CAP
+            if (ledger.temperature or 0) > F.HEAT_ABOVE then capped, why = F.HEAT_DAMAGE / F.HEAT_DAMAGE_HOURS * wet, why or "Sun" end
+        end
+    elseif kind == "meat" then
+        if F.dryCuring(modData) then
+            if place ~= "Shed" then
+                local wet = 1 - math.min(dried / (modData.cureNeed or 1), 1)
+                perHour = rateAt(ledger, "hangWarm", place, modData) * wet * wet
+                if perHour > 0 then why = "TooWarm" end
+            end
+        elseif F.muggy(ledger, place) then
+            perHour, why = 1 / F.SALT_SPOIL_HOURS, "Muggy"
+        end
+    end
+    -- A capped harm adds only below its cap, and the cap is shown only while one is at work.
+    if capped > 0 and spoiled < cap then perHour = perHour + capped end
+    if capped == 0 then cap = nil end
+    if perHour == 0 then why = nil end
+    return { perHour = perHour, cap = cap, why = why }
 end
 
 -- The popup's words for a hanging stack's spoilage, temperature and wind, as translation keys (F.spoilWarning,
@@ -592,6 +644,8 @@ F.WORDS = {
     spoilingTooWarm = "IGUI_TraditionalPreservationFishMeat_SpoilingTooWarm",
     spoilingMuggy = "IGUI_TraditionalPreservationFishMeat_SpoilingMuggy",
     spoilingSun = "IGUI_TraditionalPreservationFishMeat_SpoilingSun",
+    spoilingFrost = "IGUI_TraditionalPreservationFishMeat_SpoilingFrost",
+    spoilingWet = "IGUI_TraditionalPreservationFishMeat_SpoilingWet",
     spoiled = "IGUI_TraditionalPreservationFishMeat_Spoiled",
     tempTooWarm = "IGUI_TraditionalPreservationFishMeat_TempTooWarm",
     tempMild = "IGUI_TraditionalPreservationFishMeat_TempMild",
@@ -615,6 +669,8 @@ F.WORDS = {
 function F.spoilWarning(status, isCold)
     if status.spoiling then
         if status.spoilingWarm then return F.WORDS.spoilingTooWarm end
+        if status.spoilWhy == "Frost" then return F.WORDS.spoilingFrost end
+        if status.spoilWhy == "Wet" then return F.WORDS.spoilingWet end
         return isCold and F.WORDS.spoilingWarm or F.WORDS.spoilingMuggy
     end
     if status.scorching then return F.WORDS.spoilingSun end
@@ -682,16 +738,18 @@ function F.charqueStatus(modData, ledger)
     local dried, hours = modData.dried or 0, F.meatHours(modData)
     local near, mode = F.byFire(modData)
     local fireC = near and curing and place ~= "Shed" and ledger[F.totalKey("cure" .. mode, place) .. "C"] or nil
-    -- Too warm for dry curing on a rack (F.HANG_WARM_ABOVE): spoiling now.
-    local warmSpoiling = curing and place ~= "Shed" and rateAt(ledger, "hangWarm", place, modData) > 0
+    -- Too warm for dry curing on a rack (F.HANG_WARM_ABOVE), by how wet it still is: spoiling now (F.spoilNow).
+    local spoil = F.spoilNow(modData, ledger, "meat")
+    local warmSpoiling = spoil.why == "TooWarm"
     return {
         progress = math.min(dried / hours, 1),
         rate = rate,
         reason = reason,
         hoursLeft = rate > 0 and math.max(hours - dried, 0) / rate or nil,
         spoiled = math.min((modData.spoiled or 0) + (modData.underSpoiled or 0), 1),
-        spoiling = not curing and F.muggy(ledger, place) or warmSpoiling,
+        spoiling = spoil.perHour > 0,
         spoilingWarm = warmSpoiling,
+        spoilPerHour = spoil.perHour, spoilCap = spoil.cap, spoilWhy = spoil.why,
         scorching = false,
         dryCuring = curing,
         -- Corned meat in the shed, and the shed's temperature it spoils by: the place's own (Core's; the

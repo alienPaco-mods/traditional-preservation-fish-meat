@@ -1,4 +1,4 @@
-# Traditional Preservation (Fish & Meat) — Build 42 prototype (v0.4.155)
+# Traditional Preservation (Fish & Meat) — Build 42 prototype (v0.4.156)
 
 **Status: experimental.** The stations build, open and hang fish and meat in the game, but a full year hasn't been played. Back up your save before enabling.
 
@@ -100,7 +100,10 @@ on from there, `F.resumeHung`; hours it stood without drying age it at vanilla's
 movement, one piece an action. A rack with anything on it can't be picked up.
 
 The rack's window lists the place, the air, wind and wetness, what it holds, and a row a piece (its bar with the share
-dried and time left, or why it stands still, or *Done* / *Rotten*; a done piece named as it comes off, *Beef (Dry
+dried and time left, or why it stands still, or *Done* / *Rotten*; a piece spoiling says how fast now and how much so
+far, *Spoiling 3.3% a day, 5% so far*, and the band the fastest and, for a harm that stops, where: *2 of 6 pieces
+spoiling, up to 3.3% a day, 25% at most* (fresh stockfish in hard frost or wet, salt fish in hot sun; `F.spoilNow`,
+each by how wet the piece still is); a done piece named as it comes off, *Beef (Dry
 Cured)* for the *Beef (Country Cured)* hung), sorted furthest along or least along; with more than
 one Hang group on it, a tab for each over the list (*All*, *Salt Fish (4)*, ...);
 hover a row for the tooltip of what it would come off as now, the same as in the loot window (its bar gives the progress

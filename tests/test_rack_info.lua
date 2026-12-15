@@ -330,9 +330,42 @@ kept = RackUI.hangingLines(quiet, ledger, nil)
 check("spoiled earlier, not now: the share so far", kept[1] == "Not spoiling now; 11% spoiled while hanging.", kept[1])
 ledger[F.totalKey("rawSpoil", "Open") .. "On"] = true
 kept = RackUI.hangingLines(quiet, ledger, nil)
-check("spoiling in a warm spell: the share and why, then less as it dries", kept[1] == "Spoiling while it hangs: 11% (over 10°C)."
+check("spoiling in a warm spell: the share so far, the rate now and why, then less as it dries",
+    kept[1] == "Spoiling while it hangs: 11% so far, 50% a day now (over 10°C)."
     and kept[2]:find("Less as it dries", 1, true) ~= nil, kept[1])
 ledger[F.totalKey("rawSpoil", "Open") .. "On"] = nil
 check("a done piece keeps the item's own lines", RackUI.pieceRow(done, ledger, 1000).keepLines(standIn) == nil)
+
+-- Spoiling now, its rate and cap (F.spoilNow; user, 2026-12-15: stockfish in hard frost read as not spoiling)
+local near = H.near
+local frosty = { temperature = -9, coldWetness = 0 }
+local fresh = { place = "Open", dried = 0, spoiled = 0 }
+local now = F.spoilNow(fresh, frosty, "cold")
+check("fresh stockfish in hard frost spoils: 0.1 per 72 h, capped at 25%", now.why == "Frost"
+    and near(now.perHour, 0.1 / 72) and now.cap == 0.25 and RackUI.perDay(now.perHour) == "3.3%")
+check("at the cap, frost harms it no more", F.spoilNow({ place = "Open", dried = 0, spoiled = 0.25 }, frosty, "cold").perHour == 0)
+check("past a fifth dried (30%), frost no longer harms it", F.spoilNow({ place = "Open", dried = F.COLD_DRY_HOURS * 0.31,
+    spoiled = 0 }, frosty, "cold").perHour == 0)
+check("in a light frost (-3 C), none", F.spoilNow(fresh, { temperature = -3, coldWetness = 0 }, "cold").perHour == 0)
+local warmKey = F.totalKey("hangWarm", "Basement")
+local warmCellar = { [warmKey .. "Rate"] = 1 / 168 }
+local function meatNow(dried)
+    return F.spoilNow({ place = "Basement", dried = dried, cureNeed = 100, longStack = true }, warmCellar, "meat")
+end
+check("meat too warm spoils by how wet it still is, squared: fresh in full, half dry a quarter, dry none",
+    meatNow(0).why == "TooWarm" and near(meatNow(0).perHour, 1 / 168) and near(meatNow(50).perHour, 1 / 168 / 4)
+    and meatNow(100).perHour == 0 and meatNow(0).cap == nil)
+check("the hover names meat's own 20 C, not unsalted fish's 10", (function()
+    local key = F.totalKey("hangWarm", "Basement") .. "Rate"
+    local was = ledger[key]
+    ledger[key] = 1 / 168
+    local lines = RackUI.hangingLines(cellar, ledger, nil)
+    ledger[key] = was
+    return lines[1]:find("(over 20°C)", 1, true) ~= nil
+end)())
+local band = { RackUI.band({ { spoiling = true, spoilPerHour = 0.1 / 72, spoilCap = 0.25, colour = {} }, { colour = {} } }, "Open", { wind = 0 }) }
+check("the band gives the fastest rate and the cap", band[2] == "1 of 2 pieces spoiling, up to 3.3% a day, 25% at most", band[2])
+band = { RackUI.band({ { spoiling = true, spoilPerHour = 1 / 48, colour = {} } }, "Basement", {}) }
+check("no cap: the rate alone", band[2] == "1 of 1 pieces spoiling, up to 50% a day", band[2])
 
 H.done()
