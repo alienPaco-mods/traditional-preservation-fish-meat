@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Fish & Meat)
 
+## 0.4.159
+- **A piece all but dry no longer reads as spoiling** (user, 2026-12-16: the band said *Spoiling, up to 0.0% a day*):
+  under `F.SPOIL_SHOWN_PER_DAY` (0.05% a day) `F.spoilNow` counts none. test_rack_info checks it.
+
 ## 0.4.158
 - **Lambs and piglets are butchered on the ground only again** (user, 2026-12-15): vanilla has no hanging pose for their
   skeletons, so on the Butchering Hook (0.4.104 on) they stood and walked in the air. A piglet on the ground now keeps

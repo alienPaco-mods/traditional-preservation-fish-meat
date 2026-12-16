@@ -364,6 +364,11 @@ check("the hover names meat's own 20 C, not unsalted fish's 10", (function()
     return lines[1]:find("(over 20°C)", 1, true) ~= nil
 end)())
 local band = { RackUI.band({ { spoiling = true, spoilPerHour = 0.1 / 72, spoilCap = 0.25, colour = {} }, { colour = {} } }, "Open", { wind = 0 }) }
+check("a piece all but dry, spoiling under 0.05% a day, doesn't count as spoiling", (function()
+    local dry = F.spoilNow({ place = "Basement", dried = 99.9, cureNeed = 100, longStack = true }, warmCellar, "meat")
+    local wet = F.spoilNow({ place = "Basement", dried = 90, cureNeed = 100, longStack = true }, warmCellar, "meat")
+    return dry.perHour == 0 and dry.why == nil and wet.perHour > 0
+end)())
 check("the band gives the fastest rate and the cap", band[2] == "1 of 2 pieces spoiling, up to 3.3% a day, 25% at most", band[2])
 band = { RackUI.band({ { spoiling = true, spoilPerHour = 1 / 48, colour = {} } }, "Basement", {}) }
 check("no cap: the rate alone", band[2] == "1 of 1 pieces spoiling, up to 50% a day", band[2])

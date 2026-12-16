@@ -591,6 +591,8 @@ end
 -- cap = the share a capped harm stops at (fresh fish's frost and wet, salt fish's sun: DAMAGE_CAP) or nil, why =
 -- "Warm" (unsalted fish over RAW_SPOIL_ABOVE), "TooWarm" (meat dry curing over HANG_WARM_ABOVE), "Muggy", "Sun",
 -- "Frost", "Wet" or nil }. Each weighs by how wet the piece still is, as its step does. kind: "cold", "salt", "meat".
+F.SPOIL_SHOWN_PER_DAY = 0.0005   -- 0.05% a day: less is not spoiling (user, 2026-12-16)
+
 function F.spoilNow(modData, ledger, kind)
     local place = F.ledgerPlace(modData)
     local near, mode = F.byFire(modData)
@@ -633,6 +635,8 @@ function F.spoilNow(modData, ledger, kind)
     -- A capped harm adds only below its cap, and the cap is shown only while one is at work.
     if capped > 0 and spoiled < cap then perHour = perHour + capped end
     if capped == 0 then cap = nil end
+    -- Under SPOIL_SHOWN_PER_DAY a day (a piece all but dry) it doesn't count as spoiling: it reads 0.0% a day.
+    if perHour * 24 < F.SPOIL_SHOWN_PER_DAY then perHour, cap = 0, nil end
     if perHour == 0 then why = nil end
     return { perHour = perHour, cap = cap, why = why }
 end
